@@ -1,0 +1,17 @@
+{
+  "snapshotSha256": "dd1a27768e277cf17ff7d2e3caaaabd57eef8f9e986ab53c836070f9049d53ea",
+  "buildings": 858,
+  "roads": 106,
+  "note": "Scenario roles are fictional. centroid/area are the reviewed match for this snapshot; a rebake that moves any of these must fail the audit test.",
+  "sites": {
+    "church":  { "key": "crossroads", "centroid": [0, 0],         "area": 1080 },
+    "bluedoor":{ "key": "ms-608",     "centroid": [-33.3, -99.7], "area": 295 },
+    "neighbors":{ "key": "ms-709",    "centroid": [85.3, -45.7],  "area": 251 },
+    "signal":  { "key": "ms-213",     "centroid": [16.7, 84.7],   "area": 398 },
+    "hall":    { "key": "ms-211",     "centroid": [-70.8, 220.6], "area": 6352 },
+    "yard":    { "key": "ms-32",      "centroid": [-322.6, 148],  "area": 799 },
+    "market":  { "key": "ms-63",      "centroid": [120.2, -366.5],"area": 885 },
+    "north":   { "key": "ms-167",     "centroid": [332.1, 350.8], "area": 1240 },
+    "well":    { "key": "ms-189",     "centroid": [-11, 54],      "area": 98 }
+  }
+}

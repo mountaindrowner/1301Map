@@ -1,0 +1,12 @@
+{
+  "cooling":   { "cost": {}, "power": 2, "shifts": 1, "build": 5, "berths": 6, "socket": true },
+  "radio":     { "cost": {}, "power": 2, "shifts": 1, "build": 5, "socket": true },
+  "water":     { "cost": { "material": 3, "parts": 1 }, "power": 1, "shifts": 1, "build": 20, "batch": 60, "in": {}, "out": { "water": 2 }, "unpowered": 0.5 },
+  "shelter":   { "cost": { "material": 4, "parts": 1 }, "power": 0, "shifts": 1, "build": 30, "berths": 12, "wing": true },
+  "kitchen":   { "cost": { "material": 4, "parts": 1 }, "power": 1, "shifts": 2, "build": 30, "batch": 180, "in": { "produce": 2 }, "out": { "food": 6 }, "wing": true, "gift": { "produce": 4 } },
+  "workshop":  { "cost": { "material": 4, "parts": 1 }, "power": 1, "shifts": 1, "build": 30, "batch": 180, "in": { "scrap": 2 }, "out": { "parts": 1 }, "wing": true, "gift": { "scrap": 4 } },
+  "garden":    { "cost": { "material": 3 }, "power": 0, "shifts": 2, "build": 40, "batch": 180, "in": { "water": 1 }, "out": { "produce": 2 }, "matures": 720 },
+  "generator": { "cost": { "material": 4, "parts": 2 }, "power": 0, "shifts": 0, "build": 30, "supply": 3 },
+  "solar":     { "cost": { "material": 6, "parts": 3 }, "power": 0, "shifts": 0, "build": 45, "solar": 4 },
+  "reuse":     { "cost": { "material": 4 }, "power": 0, "shifts": 2, "build": 40, "batch": 180, "in": { "scrap": 3 }, "out": { "material": 2 } }
+}

@@ -1,0 +1,14 @@
+{
+  "start": {
+    "households": 12, "berths": 12, "trust": 55, "storage": 80, "powerW": 3, "tankMinutes": 360,
+    "stock": { "food": 18, "water": 12, "material": 10, "parts": 4, "fuel": 3, "care": 2 }
+  },
+  "clock": { "startMinute": 1097, "slowMinutes": 120, "slowRate": 8, "rate": 12 },
+  "interval": 360,
+  "speedCmPerMin": { "foot": 7000, "cart": 5000, "truck": 30000 },
+  "capacity": { "foot": 4, "cart": 8, "truck": 24 },
+  "loadMinutes": 5, "unloadMinutes": 1,
+  "truckMetersPerFuel": 6000,
+  "heat": { "first": [150, 270], "dailyStart": 1237, "dailyLength": 240, "warn": 120 },
+  "scrapPerHouseholds": 6
+}

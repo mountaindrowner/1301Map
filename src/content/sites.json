@@ -1,0 +1,11 @@
+{
+  "church":    { "cap": 80, "slots": 2, "options": ["generator", "solar", "water"] },
+  "bluedoor":  { "cap": 24, "slots": 0, "options": [] },
+  "neighbors": { "cap": 24, "slots": 0, "options": [] },
+  "signal":    { "cap": 40, "slots": 1, "options": ["water", "generator"] },
+  "hall":      { "cap": 80, "slots": 4, "options": ["shelter", "kitchen", "workshop", "garden", "solar"] },
+  "yard":      { "cap": 40, "slots": 2, "options": ["reuse", "garden"] },
+  "market":    { "cap": 40, "slots": 0, "options": [] },
+  "north":     { "cap": 40, "slots": 0, "options": [] },
+  "well":      { "cap": 40, "slots": 1, "options": ["water"] }
+}

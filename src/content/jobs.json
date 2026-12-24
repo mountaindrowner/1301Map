@@ -1,0 +1,16 @@
+{
+  "cart": {"site": "neighbors", "solo": 10, "duo": 6, "kind": "repair"},
+  "agree-bluedoor": {"site": "bluedoor", "solo": 12, "duo": 8, "kind": "talk"},
+  "agree-neighbors": {"site": "neighbors", "solo": 12, "duo": 8, "kind": "talk"},
+  "unlock": {"site": "hall", "solo": 20, "duo": 12, "kind": "repair"},
+  "terms": {"site": "hall", "solo": 15, "duo": 10, "kind": "talk", "cost": {"water": 4}},
+  "tow": {"site": "yard", "solo": 45, "duo": 25, "kind": "repair"},
+  "scrap": {"site": "yard", "solo": 60, "duo": 35, "kind": "work"},
+  "market": {"site": "market", "solo": 12, "duo": 8, "kind": "talk"},
+  "strip": {"site": "signal", "solo": 20, "duo": 12, "kind": "repair"},
+  "entrust": {"site": "signal", "solo": 12, "duo": 8, "kind": "talk"},
+  "swap": {"site": "north", "solo": 10, "duo": 6, "kind": "talk", "cost": {"material": 2}},
+  "relief": {"site": "church", "solo": 120, "duo": 70, "kind": "work"},
+  "newcart": {"site": "hall", "solo": 20, "duo": 12, "kind": "repair", "cost": {"material": 3}},
+  "sort": {"site": "church", "solo": 40, "duo": 24, "kind": "work", "cost": {"scrap": 3}}
+}
