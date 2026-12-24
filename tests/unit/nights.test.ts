@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { district } from '../../src/geo/geo';
 import { Nav } from '../../src/geo/nav';
+import fs from 'node:fs';
+import lengths from '../../src/hold/audio/lengths.json';
 import { play } from '../../src/hold/bot';
 import { packSave, readSave } from '../../src/hold/save';
-import { CARDS, KEEPSAKES, type State, clear, command, create, hash, homes, isWhite, lostB, refuse, rules, size, step } from '../../src/hold/sim';
+import { CARDS, KEEPSAKES, ROLES, type State, clear, closes, command, create, hash, homes, isWhite, lamps, lines, lostB, refuse, rules, sees, size, step, strings } from '../../src/hold/sim';
 import words from '../../src/hold/words.json';
 
 const nav = new Nav(district);
@@ -43,5 +45,35 @@ describe('Seven Nights', () => {
   it('has words for every card, keepsake and night', () => {
     for (const c of CARDS) expect(words.cards[c]).toHaveLength(2); expect(words.keepsakes).toHaveLength(KEEPSAKES); expect(words.radio.length).toBe(8); expect(words.morning.length).toBe(8);
     for (const k of Object.keys(rules.build)) expect(words.build[k as keyof typeof words.build]).toHaveLength(2);
+  });
+  it('has a recording for every spoken line, and no spares', () => {
+    const files = fs.readdirSync('src/hold/audio/voice').map((f) => f.replace('.mp3', '')).sort(); expect(Object.keys(words.lines).sort()).toEqual(files); expect(Object.keys(lengths).sort()).toEqual(files);
+    for (const id of [...words.radio.flat(), ...words.morning.flat()]) expect(files).toContain(id);
+  });
+  it('strings overlapping lights together, and they share the strain', () => {
+    const pair = (far: boolean) => { const s = create(nav, { seed: 4 }); s.phase = 'night'; s.minute = 1217; s.kind = 'wall'; s.things = [[60, 40], [far ? -120 : 60, far ? -20 : 100]].map((at, i) => ({ id: 50 + i, kind: 'lamp', at: at as [number, number], b: -1, on: true, hp: i ? 100 : 20, lit: true, fed: 0 })); s.white = s.white.map(() => 0); return s; };
+    const near = pair(false), apart = pair(true); expect(strings(lamps(near)).some(([a, b]) => a + b === 3)).toBe(true); run(near, 20); run(apart, 20); expect(near.things.find((t) => t.id === 51)!.hp).toBeLessThan(100); expect(near.things.find((t) => t.id === 50)!.hp).toBeGreaterThan(20); expect(apart.things.find((t) => t.id === 51)!.hp).toBe(100);
+  });
+  it('gives each past its own head start, once', () => {
+    const plain = create(nav, { seed: 3 }); for (const role of ROLES) { const s = create(nav, { seed: 3 }); expect(command(s, nav, { k: 'role', role, name: 'Rosa' })).toBeNull(); expect(refuse(s, nav, { k: 'role', role, name: '' })).toBe('nothing'); expect(s.scrap + s.power + s.people + +sees(s)).toBeGreaterThan(plain.scrap + plain.power + plain.people); }
+  });
+  it('pays for a finished line on the board', () => {
+    const s = create(nav, { seed: 3 }); s.cards = s.tabla.slice(0, 2); expect(closes(s, s.tabla[2])).toBe(true); expect(closes(s, s.tabla[4])).toBe(false); s.phase = 'dawn'; s.offer = [s.tabla[2]]; const p = s.power; command(s, nav, { k: 'card', card: s.tabla[2] }); expect(lines(s)).toHaveLength(1); expect(s.power).toBeGreaterThanOrEqual(p + rules.line.power);
+  });
+  it('stops the white for the bell, once a night', () => {
+    const s = create(nav, { seed: 3 }); s.things = []; until(s, (q) => q.phase === 'night'); run(s, 30); expect(command(s, nav, { k: 'bell' })).toBeNull(); expect(refuse(s, nav, { k: 'bell' })).toBe('rung'); const w = s.white.slice(); run(s, rules.bell - 1); expect(s.white).toEqual(w); run(s, 20); expect(s.white).not.toEqual(w);
+  });
+  it('lets one battery bring in whoever is at the edge', () => {
+    const s = create(nav, { seed: 11 }); let found = false; for (let i = 0; i < 6000 && !found && s.phase !== 'lost'; i++) { if (s.phase === 'dawn') command(s, nav, { k: 'card', card: s.offer[0] }); run(s, 1); if (s.call) { found = true; s.power = 1; const n = s.people, m = s.call.n; expect(command(s, nav, { k: 'guide' })).toBeNull(); expect(s.people).toBe(n + m); expect(s.power).toBe(0); expect(s.call).toBeNull(); } } expect(found).toBe(true);
+  });
+  it('changes the night, tells the player first, and keeps the first and seventh the same for everyone', () => {
+    for (const seed of [1, 2, 3, 4]) { const s = play(nav, 'road', { seed, level: 'easy', nights: 8 }); expect(s.log[0].kind).toBe('wall'); if (s.log[6]) expect(s.log[6].kind).toBe('wall'); for (let i = 1; i < s.log.length; i++) if (s.log[i].day !== 7) expect(s.log[i].kind).not.toBe(s.log[i - 1].kind); }
+  });
+  it('goes on after the bus is home', () => {
+    const s = create(nav, { seed: 2 }); s.phase = 'won'; s.day = 7; expect(command(s, nav, { k: 'stay' })).toBeNull(); command(s, nav, { k: 'card', card: s.offer[0] }); expect(s.day).toBe(8); expect(s.phase).toBe('day'); expect(s.after).toBe(true);
+  });
+  it('opens games saved by the last version', () => {
+    const s = create(nav, { seed: 9 }); run(s, 200); const old = JSON.parse(packSave(s)); old.s.v = 1; for (const k of ['role', 'name', 'kind', 'call', 'rung', 'bell', 'dog', 'after', 'tabla', 'today', 'log']) delete old.s[k]; delete old.s.tally.guided;
+    const back = readSave(JSON.stringify(old))!; expect(back.v).toBe(2); expect(back.tabla).toHaveLength(9); expect(until(back, (q) => q.phase === 'dawn' || q.phase === 'lost')).toBe(true);
   });
 });

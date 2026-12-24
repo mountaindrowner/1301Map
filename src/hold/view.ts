@@ -6,7 +6,7 @@ import type { Stage } from '../render/Stage';
 import { glow, lampPower, lampTex, paintLamps } from '../render/glow';
 import { rng } from '../render/rand';
 import { MODELS, bird, bus, person, porch, post, towel, truck } from './models';
-import { type Kind, M, ROAD, type State, type Thing, churchIndex, dayEnd, isWhite, lamps, nightEnd, rules, spec } from './sim';
+import { type Kind, M, ROAD, type State, type Thing, churchIndex, dayEnd, isWhite, lamps, nightEnd, rules, spec, strings } from './sim';
 
 const B = district.buildings, NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -30,13 +30,13 @@ export class View {
     const xs: number[] = [-5000, -2600, -1500, -1000, -760]; for (let x = -620; x <= 620; x += low ? 10 : 5) xs.push(x); xs.push(760, 1000, 1500, 2600, 5000);
     const n = xs.length, pos = new Float32Array(n * n * 3), idx: number[] = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { pos[(j * n + i) * 3] = xs[i]; pos[(j * n + i) * 3 + 2] = xs[j]; if (i < n - 1 && j < n - 1) { const a = j * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx);
-    const u = { uW: { value: this.tex }, uT: { value: 0 }, uLum: { value: 1 }, uSky: { value: new T.Color() }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color() }, uLamp: { value: lampTex }, uLampPower: lampPower, uFar: { value: 1700 } };
+    const u = { uW: { value: this.tex }, uT: { value: 0 }, uLum: { value: 1 }, uSky: { value: new T.Color() }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color() }, uLamp: { value: lampTex }, uLampPower: lampPower, uFar: { value: 1700 }, uHaze: { value: 0 } };
     this.sea = new T.ShaderMaterial({ uniforms: u, transparent: true, side: T.DoubleSide,
-      vertexShader: `varying vec3 vP;varying float vW;${NOISE}${SAMPLE}
+      vertexShader: `varying vec3 vP;varying float vW;uniform float uHaze;${NOISE}${SAMPLE}
 void main(){vec3 p=position;float w=sea(p.xz);float a=(raw(p.xz+vec2(38.,0))+raw(p.xz-vec2(38.,0))+raw(p.xz+vec2(0,38.))+raw(p.xz-vec2(0,38.)))*.25;
-float b=fbm(p.xz*.028+vec2(uT*.03,-uT*.02));float s=smoothstep(.04,.85,w);p.y=-1.+s*(7.+26.*a*a)*(.62+.75*b)+s*3.*vn(p.xz*.13-uT*.12);
+float b=fbm(p.xz*.028+vec2(uT*.03,-uT*.02));float s=smoothstep(.04,.85,w);p.y=-1.+s*(7.+26.*a*a)*(.62+.75*b)+s*3.*vn(p.xz*.13-uT*.12);p.y=mix(p.y,p.y*.55,uHaze);
 vP=p;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec3 vP;varying float vW;uniform float uLum,uLampPower,uFar;uniform vec3 uSky,uSun,uSunC;uniform sampler2D uLamp;${NOISE}${SAMPLE}
+      fragmentShader: `varying vec3 vP;varying float vW;uniform float uLum,uLampPower,uFar,uHaze;uniform vec3 uSky,uSun,uSunC;uniform sampler2D uLamp;${NOISE}${SAMPLE}
 void main(){if(vW<.03)discard;vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));if(n.y<0.)n=-n;
 n=normalize(n+.55*(vec3(fbm(vP.xz*.11+uT*.03),.5,fbm(vP.zx*.11-uT*.025))-.5));
 float d=max(0.,dot(n,uSun))*.7+.3,f=fbm(vP.xz*.05+vec2(vP.y*.03-uT*.05,uT*.04)),g=fbm(vP.xz*.017-uT*.012);
@@ -45,7 +45,9 @@ c=mix(vec3(.36,.37,.50),c,smoothstep(-2.,11.,vP.y+f*5.));c*=uLum;
 vec2 lu=vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5;float lp=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?1.:-1.,(i==0||i==2)?1.:-1.)*.012;lp+=texture2D(uLamp,lu+o).r*.25;}
 c+=vec3(1.,.55,.2)*lp*uLampPower*1.15;
 float far=length(vP-cameraPosition);c=mix(c,uSky,smoothstep(uFar*.45,uFar*2.2,far)*.92);
-gl_FragColor=vec4(c,smoothstep(.03,.42,vW));
+// Before the white came, the edge of the mapped ground is only evening haze.
+float rim=smoothstep(-150.,60.,max(abs(vP.x),abs(vP.z))-545.);c=mix(c,uSky,uHaze*.94);
+gl_FragColor=vec4(c,mix(smoothstep(.03,.42,vW),rim,uHaze));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
@@ -70,11 +72,13 @@ c+=vec3(1.,.55,.2)*texture2D(uLamp,vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5)
     this.towels = inst(towel(), 24, cloth);
     const dot = document.createElement('canvas'); dot.width = dot.height = 64; const q = dot.getContext('2d')!, gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,240,210,.75)'); gr.addColorStop(0.4, 'rgba(255,200,130,.16)'); gr.addColorStop(1, 'rgba(255,180,100,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
     const map = new T.CanvasTexture(dot), points = (max: number, size: number, color: string, add = true) => { const p = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(max * 3), 3)), new T.PointsMaterial({ map, size, color, transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); p.frustumCulled = false; p.renderOrder = 6; this.group.add(p); return p; };
-    this.halo = points(900, 17, '#ffb45e'); this.dust = points(low ? 160 : 420, 0.9, '#ffe2b4'); (this.dust.material as T.PointsMaterial).opacity = 0.5;
+    this.halo = points(1700, 17, '#ffb45e'); this.dust = points(low ? 160 : 420, 0.9, '#ffe2b4'); (this.dust.material as T.PointsMaterial).opacity = 0.5;
     const flat = (color: string, opacity: number) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: T.DoubleSide });
     this.marks = inst(new T.RingGeometry(3.1, 4.1, 28).rotateX(-Math.PI / 2), 60, flat('#fff3d8', 0.95)); this.pick = inst(new T.ConeGeometry(1.5, 2.6, 4).rotateX(Math.PI), 8, new T.MeshBasicMaterial({ color: '#ff8a2a' })); this.marks.castShadow = this.pick.castShadow = false; this.marks.renderOrder = 4;
     this.pole = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 13, 6).translate(0, 6.5, 0), new T.MeshStandardMaterial({ color: '#d9d4c6' })); this.flag = new T.Mesh(new T.PlaneGeometry(4.4, 2.5, 10, 1).translate(2.2, 11.6, 0), cloth.clone()); (this.flag.material as T.MeshStandardMaterial).color.set('#e0457b'); (this.flag.material as T.MeshStandardMaterial).emissive.set('#e0457b'); this.pole.add(this.flag); this.pole.visible = false; this.group.add(this.pole);
     this.red = new T.Mesh(new T.SphereGeometry(0.3, 8, 6), new T.MeshBasicMaterial({ color: new T.Color('#ff3a2a').multiplyScalar(2) })); this.red.visible = false; this.group.add(this.red);
+    this.bell = new T.Mesh(new T.RingGeometry(0.88, 1, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color('#ffcf7a').multiplyScalar(1.6), transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.AdditiveBlending })); this.bell.position.y = 6; this.bell.visible = false; this.bell.renderOrder = 7; this.group.add(this.bell);
+    const wire = (color: string, order: number, over: boolean) => { const m = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color, transparent: over, depthTest: !over })); m.frustumCulled = false; m.visible = false; m.renderOrder = order; this.group.add(m); return m; }; this.wires = wire('#2b221c', 2, false); this.tieLine = wire('#ffcf87', 8, true);
     this.ghost.visible = false; this.group.add(this.ghost); stage.scene.add(this.group);
   }
   dispose() { this.stage.scene.remove(this.group); }
@@ -91,21 +95,23 @@ c+=vec3(1.,.55,.2)*texture2D(uLamp,vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5)
   }
   /** alpha: how far we are into the next step. hint: buildings worth pointing at. */
   update(s: State, alpha: number, dt: number, time: number, was: { id: number; pos: EN }[], building: boolean, hint: number[], calm: boolean, sunDir: T.Vector3) {
-    const u = this.sea.uniforms, rate = 1 - Math.exp(-dt * (s.phase === 'night' ? 7 : 1.5)); let moved = false;
+    const u = this.sea.uniforms, rate = 1 - Math.exp(-dt * (this.rate ?? (s.phase === 'night' ? 7 : 1.5))); let moved = false;
     for (let i = 0; i < this.shown.length; i++) { const t = s.white[i] / 100, d = t - this.shown[i]; if (Math.abs(d) > 0.004) { this.shown[i] += d * rate; moved = true; } else this.shown[i] = t; const v = Math.round(this.shown[i] * 255); if (this.white[i * 4] !== v) { this.white[i * 4] = v; moved = true; } }
     if (moved) this.tex.needsUpdate = true;
     u.uT.value = calm ? 0 : time; u.uLum.value = 1.02 - 0.72 * this.stage.night; u.uSky.value.copy(this.stage.scene.background as T.Color); u.uSunC.value.copy(this.stage.sun.color); u.uSun.value.copy(sunDir); u.uFar.value = 1700;
     if ((moved && time - this.frontAt > 0.25) || this.frontAt < 0) { this.frontAt = time; this.front(); }
 
-    if (s.phase !== 'won' && this.beam) { this.beam = null; this.busAt = -1; this.done(this.bus, 0); }
+    if (s.phase !== 'won' && !this.filming && this.beam) this.park(); this.string(s);
     const night = s.phase === 'night', dusk = s.phase === 'day' ? Math.max(0, Math.min(1, (s.minute - dayEnd(s) + 45) / 45)) : 1; lampPower.value = Math.max(this.stage.night, dusk * 0.9);
     const ls = lamps(s, !night), key = ls.map((l) => `${l.id}:${l.r | 0}`).join() + (this.beam ? Math.round(this.busAt * 400) : '');
     if (key !== this.lampKey) { this.lampKey = key; const pools = ls.map((l) => ({ at: l.at, r: l.r, k: l.id === 0 ? 1 : 0.62 + 0.38 * (l.hp / l.max) })); if (this.beam) pools.push({ at: this.beam, r: 34, k: 1.3 }); paintLamps(pools); }
     const lit = new Set(ls.map((l) => l.id)), things = `${s.things.map((t) => t.id).join()}|${s.towels.map((t) => t.b).join()}|${[...lit].join()}|${s.phase}|${s.day}|${Object.entries(s.paint).join()}|${s.mine?.b}`;
     if (things !== this.key) { this.key = things; this.things(s, lit); }
-    const hp = this.halo.geometry.getAttribute('position') as T.BufferAttribute; let h = 0; const spark = (x: number, y: number, n: number) => { if (h < 900) hp.setXYZ(h++, x, y, -n); };
+    const hp = this.halo.geometry.getAttribute('position') as T.BufferAttribute; let h = 0; const spark = (x: number, y: number, n: number) => { if (h < 1700) hp.setXYZ(h++, x, y, -n); };
     if (lampPower.value > 0.15) for (const t of s.things) { if (!lit.has(t.id)) continue; const weak = night && t.hp < maxed(t) * 0.35 && !calm && Math.sin(time * 23 + t.id) > 0.1; if (weak) continue; if (t.kind === 'lamp') { const a = this.turn(t); spark(t.at[0] + Math.cos(a) * 2.85, 11.3, t.at[1] + Math.sin(a) * 2.85); } if (t.kind === 'tower') for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) spark(t.at[0] + x * 1.9, 20.6, t.at[1] + y * 1.9); if (t.kind === 'home') { const p = this.front3(t.b); spark(p[0], 4.6, p[1]); } }
     if (lampPower.value > 0.15) for (const [x, y] of [[-14, -12], [0, -14], [14, -12], [22, 0]]) spark(x, 5, y);
+    if (lampPower.value > 0.15) for (const [x, y, z, a, b] of this.bulbs) if (lit.has(a) && lit.has(b)) spark(x, y, -z);
+    if (s.call && (calm || Math.sin(time * 9) > -0.2)) spark(s.call.at[0] + 1, 3.4, s.call.at[1]);
     this.halo.geometry.setDrawRange(0, h); hp.needsUpdate = true; (this.halo.material as T.PointsMaterial).opacity = lampPower.value;
 
     // Trucks, and the people working beside them.
@@ -117,6 +123,7 @@ c+=vec3(1.,.55,.2)*texture2D(uLamp,vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5)
       const j = s.jobs.find((q) => q.id === c.job); if (j && !c.path.length) for (let q = 0; q < 3 && f < 90; q++) { const g = q * 2.1 + c.id + Math.sin(time * 0.9 + q) * 0.35; this.put(this.folk, f++, j.at[0] + Math.cos(g) * 3, calm ? 0 : Math.abs(Math.sin(time * 5 + q * 2)) * 0.12, j.at[1] + Math.sin(g) * 3, -g + 1.6, 1.25, COLORS[(q + i) % 5]); }
     }); this.done(this.trucks, s.crews.length);
     const idle = Math.min(16, Math.max(3, Math.round(s.people / 4))); for (let i = 0; i < idle && f < 90; i++) { const a = i * 2.4; this.put(this.folk, f++, -9 + (i % 6) * 3.4 + Math.sin(i * 7) * 0.9, 0, -18 - Math.floor(i / 6) * 2.4 - Math.cos(i * 5) * 0.8, a + (calm ? 0 : Math.sin(time * 0.3 + i) * 0.5), 1.25, COLORS[i % 5]); }
+    if (s.call) for (let q = 0; q < s.call.n && f < 90; q++) this.put(this.folk, f++, s.call.at[0] + q * 1.9, 0, s.call.at[1] + (q % 2), q, 1.5, COLORS[(q + 1) % 5]);
     this.done(this.folk, f);
     s.jobs.slice(0, 60).forEach((j, i) => { const on = s.crews.some((c) => c.job === j.id && !c.path.length), at = j.b >= 0 ? B[j.b].centroid : j.at, y = j.b >= 0 ? B[j.b].height + 1.2 : 0.5; this.put(this.marks, i, at[0], y, at[1], 0, (on && !calm ? 1.1 + 0.14 * Math.sin(time * 6) : 1) * 1.15, on ? '#ff9a35' : '#f7efdc'); }); this.done(this.marks, Math.min(60, s.jobs.length));
     const tips = [...s.towels.map((t) => t.b), ...hint].slice(0, 8); tips.forEach((b, i) => this.put(this.pick, i, B[b].centroid[0], B[b].height + 7 + (calm ? 0 : Math.sin(time * 2.4 + i) * 0.8), B[b].centroid[1], time * (calm ? 0 : 0.9), 1.15, i < s.towels.length ? '#ff8a2a' : '#fff1d2')); this.done(this.pick, s.phase === 'day' ? tips.length : 0);
@@ -135,11 +142,28 @@ c+=vec3(1.,.55,.2)*texture2D(uLamp,vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5)
     const p: [number, number, number] = [c[0] + ux * far + Math.cos(a) * 1.3, c[1] + uy * far + Math.sin(a) * 1.3, a]; this.frontCache.set(b, p); return p;
   }
   /** Drives the bus down International, from the top of the map (0) to the church (1). Returns where it is. */
-  arrive(t: number): EN {
-    this.busAt = t; const n = ROAD.length - 1, f = Math.max(0, Math.min(n - 0.001, (1 - t) * n)), i = Math.floor(f), k = f - i, at = (q: number): EN => ROAD[Math.max(0, Math.min(n, q))], a = at(i), b = at(i + 1), p: EN = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], lo = at(i - 1), hi = at(i + 2), yaw = Math.atan2(lo[1] - hi[1], lo[0] - hi[0]);
+  arrive(t: number, north = false): EN {
+    this.busAt = t; const n = ROAD.length - 1, f = Math.max(0, Math.min(n - 0.001, (1 - t) * n)), i = Math.floor(f), k = f - i, at = (q: number): EN => ROAD[Math.max(0, Math.min(n, q))], a = at(i), b = at(i + 1), p: EN = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], lo = at(i - 1), hi = at(i + 2), yaw = Math.atan2(lo[1] - hi[1], lo[0] - hi[0]) + (north ? Math.PI : 0);
     this.put(this.bus, 0, p[0], 0.05, p[1], yaw, 1.7, 1); this.done(this.bus, 1); this.beam = [p[0] + Math.cos(yaw) * 26, p[1] + Math.sin(yaw) * 26]; return p;
   }
   private beam: EN | null = null;
+  /** Scenes set how fast the white follows its data, and may keep the bus on the road. */
+  rate: number | null = null; filming = false;
+  haze(k: number) { this.sea.uniforms.uHaze.value = k; }
+  park() { this.beam = null; this.busAt = -1; this.done(this.bus, 0); }
+  /** Puts the white straight where the state says it is, with no easing. */
+  settle(s: State) { for (let i = 0; i < this.shown.length; i++) this.shown[i] = s.white[i] / 100; this.white.fill(0); this.frontAt = -1; }
+  private bell: T.Mesh; private wires: T.LineSegments; private tieLine: T.LineSegments; private bulbs: [number, number, number, number, number][] = []; private wireKey = '';
+  /** A ring runs out from the church, from 0 to 1. */
+  toll(k: number) { this.bell.visible = k > 0 && k < 1; if (this.bell.visible) { this.bell.scale.setScalar(20 + 520 * (1 - (1 - k) ** 2)); (this.bell.material as T.MeshBasicMaterial).opacity = 0.6 * (1 - k); } }
+  private sag(a: EN, ha: number, b: EN, hb: number, out: number[], bulbs: ((x: number, y: number, z: number) => void) | null) { const n = 10, l = Math.hypot(b[0] - a[0], b[1] - a[1]), dip = Math.min(3.4, l * 0.045); let px = a[0], py = ha, pz = -a[1]; for (let i = 1; i <= n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = ha + (hb - ha) * t - dip * 4 * t * (1 - t), z = -(a[1] + (b[1] - a[1]) * t); out.push(px, py, pz, x, y, z); if (bulbs && i < n && i % 2) bulbs(x, y - 0.35, z); px = x; py = y; pz = z; } }
+  /** Shows what a light in hand would be strung to. */
+  tie(at: EN | null, h: number, to: { at: EN; h: number }[]) { this.tieLine.visible = !!at && to.length > 0; if (!at || !to.length) return; const p: number[] = []; for (const q of to) this.sag(at, h, q.at, q.h, p, null); this.tieLine.geometry.dispose(); this.tieLine.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)); }
+  private string(s: State) {
+    const ls = lamps(s, true), key = ls.map((l) => `${l.id}:${l.full | 0}`).join(); if (key === this.wireKey) return; this.wireKey = key; const p: number[] = []; this.bulbs = [];
+    if (s.mode === 'story') for (const [i, j] of strings(ls)) this.sag(ls[i].at, hang(s, ls[i].id), ls[j].at, hang(s, ls[j].id), p, (x, y, z) => this.bulbs.push([x, y, z, ls[i].id, ls[j].id]));
+    this.wires.geometry.dispose(); this.wires.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)); this.wires.visible = p.length > 0;
+  }
   private things(s: State, lit: Set<number>) {
     const n = new Map<Kind, number>(); let home = 0; this.red.visible = false;
     for (let i = 0; i < B.length; i++) { this.city.setLit(i, 0); this.city.setPaint(i, s.paint[i] ?? null); }
@@ -172,6 +196,9 @@ c+=vec3(1.,.55,.2)*texture2D(uLamp,vec2(vP.x,-vP.z)/${(2 * HALF).toFixed(1)}+.5)
   private motes(time: number, calm: boolean) { const p = this.dust.geometry.getAttribute('position') as T.BufferAttribute, t = this.stage.rig.target; if (calm && p.version > 1) return; for (let i = 0; i < p.count; i++) { const a = i * 12.9898, x = ((Math.sin(a) * 43758.5) % 1) * 130 + ((time * (2 + (i % 5))) % 260), z = ((Math.sin(a * 1.7) * 23421.6) % 1) * 130; p.setXYZ(i, t.x + ((x + 260) % 260) - 130, 2 + ((i * 7) % 40) + Math.sin(time * 0.5 + i) * 2, t.z + z); } p.needsUpdate = true; (this.dust.material as T.PointsMaterial).opacity = 0.42 * (1 - this.stage.night); }
 }
 const SCALE: Partial<Record<Kind, number>> = { lamp: 1.9, tower: 1.6, garden: 1.3, solar: 1.3, tank: 1.6, kitchen: 1.6, mast: 1.9, kiosk: 1.6 };
+/** Where a string of lights ties on, in metres up. */
+export const height = (k: Kind) => (k === 'tower' ? 13 : k === 'home' ? 4.6 : 11);
+const hang = (s: State, id: number) => { const t = s.things.find((q) => q.id === id); return t ? height(t.kind) : 9; };
 const maxed = (t: Thing) => spec(t.kind).hp;
 /** Clock minute for the sky: nights run faster than days so dawn arrives with the last light. Mornings open bright enough to read the map. */
 const MORNING = 490;

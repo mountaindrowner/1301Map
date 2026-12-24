@@ -1,98 +1,860 @@
 {
-  "tagline": "Every night the white closes in. What you keep lit, you keep.",
-  "fiction": "The streets and building outlines are real map data. The disaster, the people and what is inside any building are made up. Nothing here describes a real household, business or congregation.",
-  "intro": [
-    "At 6:17 on a Thursday evening in August, the sky over Laredo went white. It wasn't weather. Whatever it covered was gone.",
-    "That was 211 days ago. For most of that time the white stood still and two miles of city held on inside it. This week it started moving again.",
-    "This is what's left: the church on International, the streets around it, and fifteen people. There's a voice on the radio, too. Nobody knows who she's talking to."
+ "tagline": "Every night the white closes in. What you keep lit, you keep.",
+ "fiction": "The streets and building outlines are real map data. The disaster, the people and what is inside any building are made up. Nothing here describes a real household, business or congregation.",
+ "miles": [
+  34,
+  25,
+  14,
+  9,
+  9,
+  4,
+  2
+ ],
+ "radio": [
+  [
+   "i_n1",
+   "m_n1",
+   "e_n1",
+   "t_n1"
   ],
-  "miles": [34, 25, 14, 9, 9, 4, 2],
-  "radio": [
-    [["RADIO", "…if anybody can hear this. Thirty-four miles left."], ["MARA", "Same voice as last night. Last night she said thirty-eight."], ["ELI", "Thirty-four miles of what?"], ["TOMÁS", "Of world, mijo. She's counting what's left of it."]],
-    [["RADIO", "Twenty-five miles left. They're all asleep. I'm still going."], ["MARA", "Nine gone since yesterday."], ["TOMÁS", "So. We put up another light."]],
-    [["RADIO", "Fourteen miles left. The sign for 83 is still standing, if you can believe that."], ["ELI", "Why would the end of the world have a sign?"], ["TOMÁS", "Go to bed, Eli."]],
-    [["RADIO", "Nine miles left. Just passed Uniroyal."], ["ELI", "That's an exit. Mara, Uniroyal is an exit."], ["MARA", "Say that again."]],
-    [["RADIO", "Nine miles left. Still nine. I can't see the road tonight."], ["RADIO", "If there's anybody there, please. Leave something on."], ["MARA", "We're here. We're here. She can't hear me."], ["TOMÁS", "Then we don't tell her. We show her."]],
-    [["RADIO", "Four miles left. There's a glow. South of the Loop. Is that you?"], ["MARA", "That's us. That's us, that's us."], ["TOMÁS", "Forty-one people and a dog, she says. I'll put more water on."]],
-    [["RADIO", "I'm at the Loop, at International. Two miles left."], ["RADIO", "I've got the headlights and that's all I've got. Show me the road."]],
-    [["RADIO", "Two miles left. I'm not turning around. Show me the road."]]
+  [
+   "i_n2",
+   "m_n2",
+   "t_n2"
   ],
-  "morning": [
-    ["MARA", "Fifteen of us. Orange towel means somebody's alive in there. Get them before dark, then get a light up on the side the zanates are leaving."],
-    ["TOMÁS", "You see it back off at sunrise? It doesn't like a lit street. Put a light at the edge and in the morning you get another block."],
-    ["MARA", "Cenizo's blooming all down the wall. It'll rain. If we had a tinaco up, we'd be rich."],
-    ["ELI", "A house came back this morning. The ice in the glass hadn't melted. They thought it was still Thursday."],
-    ["ELI", "They're mile markers. 83, Uniroyal, the numbers going down. She isn't counting what's left of the world. She's on I-35, and she's coming home."],
-    ["INÉS'S LOG", "Eli found an old bus schedule. Route north, 6:17 p.m., driver I. Garza. It left with 41 aboard. Mara's brother Daniel was one of them."],
-    ["MARA", "Tonight. Church to Shiloh to the top of International, every post lit. If she can see it, she can drive it."],
-    ["TOMÁS", "She waited for us. We light the road tonight, or we light it tomorrow. But we light it."]
+  [
+   "i_n3",
+   "e_n3",
+   "t_n3"
   ],
-  "goals": {
-    "search": ["Search a house", "Click any house near the church. A crew drives over and brings back whatever they find."],
-    "towel": ["Follow the orange towels", "Someone is alive in there. More people means more crews and more homes you can light."],
-    "lamp": ["Light the {side}", "That's where the white pushes hardest tonight. Pick Lamp post below and set it near the edge."],
-    "home": ["Move a family in", "A lived-in house holds back the white for free. Click a house you've searched."],
-    "dusk": ["Get ready for dark", "Keep searching, or let night fall when you're set."],
-    "food": ["Food is short", "You have {have} rations and need {need} at dawn. Search more houses or plant a garden."],
-    "power": ["The batteries won't cover it", "Your lights need {need} power tonight and you have {have}. The farthest ones will stay dark."],
-    "road": ["Light International Boulevard", "She needs to see the road from the top of the map to the church. {lit}% lit."],
-    "night": ["Hold", "Click a flickering light to feed it 1 power. It flares and burns the white back."],
-    "steady": ["Every light is holding", "It's coming in from the {side}. When a light starts to flicker, click it. Use 3× if you don't want to wait."],
-    "free": ["Build what you'd want here", "Everything is free and the white stays put. Click a house to light it or paint it."]
-  },
-  "side": { "north": "north", "east": "east", "south": "south", "west": "west" },
-  "build": {
-    "lamp": ["Lamp post", "Holds back the white around it. Burns 1 power a night."],
-    "tower": ["Light tower", "Nearly twice the reach and much harder to put out. Burns 3 power a night."],
-    "home": ["Home", "Four people move in. Their light holds the white for free."],
-    "solar": ["Solar awning", "Charges 3 power every day."],
-    "garden": ["Garden", "Grows 3 rations a day. Beans, squash, chile."],
-    "tank": ["Tinaco", "Saves 2 rations of water a day, and 7 when it rains."],
-    "kitchen": ["Comedor", "Everyone eats together, and a third less. You only need one."],
-    "mast": ["Radio mast", "Draws a red line where the white will stand by morning. You only need one."],
-    "kiosk": ["Kiosco", "Music at dusk. Crews work a fifth faster. You only need one."]
-  },
-  "size": { "shed": "Shed or garage", "house": "House", "hall": "Big building" },
-  "why": {
-    "dark": "Nobody goes out after dark.", "nothing": "Nothing to do there.", "searched": "Already searched.", "already": "A crew is already on it.", "white": "The white has it.", "shut": "No way in from the street.", "cut": "Cut off. You'd have to walk through the white.",
-    "one": "You only need one.", "search-first": "Search it first.", "people": "You need 4 people without a home yet.", "scrap": "Not enough scrap.", "blocked": "Something's in the way.", "close": "Too close to something else.", "strong": "That light is fine for now.", "power": "The batteries are empty."
-  },
-  "events": {
-    "raspas": ["The raspa cart", "You hear the bell before you see him. A man is pushing a raspa cart up the middle of International with the last block of ice in Laredo. He'd like to make it count.", ["A raspa for everybody", "2 rations. Crews are a quarter faster until dark."], ["Save the ice for food", "+7 rations"]],
-    "pulga": ["La pulga", "By noon there are blankets all over the church lot. Phone chargers, one boot, a blender. Somebody brought the good batteries.", ["Trade 6 scrap for batteries", "+6 power"], ["Set up a table of your own", "+4 rations, +2 scrap"]],
-    "truck": ["The taco truck", "There's a taco truck stuck by Shiloh, and three people living in it. The generator still turns over.", ["Bring the truck, cook and all", "+3 people, +6 rations"], ["Ask for the generator", "+7 power"]],
-    "thursday": ["Which Thursday", "Four people walk out of a street that wasn't there yesterday, carrying groceries. The milk's still cold. They want to know why everybody's staring.", ["Sit them down at the church", "+4 people, +5 rations"], ["Walk them home", "+4 people, and their house at the edge is lit for free"]],
-    "norte": ["El norte", "The north sky goes dark blue and the temperature drops twenty degrees in ten minutes. A norther. Tomás licks his finger and holds it up, like that ever told anybody anything.", ["Tie everything down", "Lose an hour and a half. The white is much weaker tonight."], ["Let it blow", "+12 rations of rain. The white pushes a little harder."]],
-    "porches": ["Porch lights", "They're all standing in the lot with flashlights. Nobody called a meeting. They want to know where you want them.", ["Out along International", "Every light on the road holds twice as long tonight"], ["Home, with the porch light on", "Every home holds twice as long tonight"]]
-  },
-  "cards": {
-    "sol": ["El Sol", "Solar awnings charge 2 more a day. +4 power now."], "luna": ["La Luna", "The white pushes 15% softer, every night."], "gallo": ["El Gallo", "An extra hour of daylight, every day."], "estrella": ["La Estrella", "Lamp posts and towers reach 15% farther."],
-    "mano": ["La Mano", "Crews build 40% faster."], "nopal": ["El Nopal", "Gardens grow 2 more a day. +5 rations now."], "cantaro": ["El Cántaro", "Every tinaco saves 2 more a day. +5 rations now."], "campana": ["La Campana", "The church light reaches a third farther and holds half again as long."],
-    "barril": ["El Barril", "+16 rations, right now."], "musico": ["El Músico", "Crews work a fifth faster."], "escalera": ["La Escalera", "Lamp posts and towers cost 30% less scrap."], "corazon": ["El Corazón", "Homes hold 60% longer."],
-    "mundo": ["El Mundo", "Every light burns back 20 more meters at dawn."], "bota": ["La Bota", "Crews travel 45% faster."]
-  },
-  "keepsakes": [
-    "A grocery list. Tortillas, limes, foil, ice. Ice is underlined twice.",
-    "A quinceañera photo. Everybody's squinting into the sun and nobody cares.",
-    "A key on a bottle-cap ring. The tag says ABUELA.",
-    "A cassette labeled BODA, NO BORRAR.",
-    "A raspa cup. Still blue.",
-    "A kid's height marked up a door frame. The crew brought back the whole door frame.",
-    "A bus schedule. Somebody circled 6:17, then circled it again.",
-    "One lotería card, La Dama. The rest of the deck is out there somewhere.",
-    "A water bill for August. Nobody's asked about it.",
-    "A cowboy hat in its original box, with the receipt.",
-    "A radio with fresh batteries, tuned to nothing. Then, for a second, to her.",
-    "A note on a fridge. Went to get ice. Back in ten minutes."
+  [
+   "i_n4",
+   "e_n4",
+   "m_n4"
   ],
-  "dawn": {
-    "held": "Every light held.", "lost": "{n} things you built are under the white.", "lost1": "One thing you built is under the white.", "gone": "{n} people didn't make it back to the church. The white has them. Push it off their house and they'll walk out.",
-    "home": "{n} people walked out of the white this morning. They think it's still Thursday.", "back": "{n} buildings came back.", "hungry": "There wasn't enough to eat. {n} people packed up and left.", "ate": "Breakfast took {n} rations."
-  },
-  "lost": ["The church went dark.", "Somebody always meant to leave one on. The radio kept talking for a while after that. Two miles left, it said. Two miles left."],
-  "won": {
-    "title": "Two miles left",
-    "lines": [["", "The headlights come over the top of International a little before sunrise. A city bus, one lamp out, forty-one people and a dog. She drives it slowly, post to post, all the way down."], ["INÉS", "What day do you have?"], ["MARA", "Thursday."], ["INÉS", "Which Thursday?"], ["", "Then the back door folds open and Daniel Reyes steps down with a bag of ice he bought 218 days ago. It hasn't melted. Mara doesn't say anything. She holds on."], ["TOMÁS", "We put those up so people could find us."]],
-    "mine": "{name} is still standing. The light's on.", "mineLost": "{name} is still under there. You know where it is."
-  }
+  [
+   "i_n5",
+   "m_n5",
+   "t_n5"
+  ],
+  [
+   "i_n6",
+   "m_n6",
+   "t_n6"
+  ],
+  [
+   "i_n7"
+  ],
+  [
+   "i_n8"
+  ]
+ ],
+ "morning": [
+  [
+   "m_day1"
+  ],
+  [
+   "t_day2"
+  ],
+  [
+   "m_day3"
+  ],
+  [
+   "e_day4"
+  ],
+  [
+   "e_day5",
+   "m_road"
+  ],
+  [
+   "m_day6"
+  ],
+  [
+   "m_day7"
+  ],
+  [
+   "t_day8"
+  ]
+ ],
+ "goals": {
+  "search": [
+   "Search a house",
+   "Click any house near the church. A crew drives over and brings back whatever they find."
+  ],
+  "towel": [
+   "Follow the orange towels",
+   "Someone is alive in there. More people means more crews and more homes you can light."
+  ],
+  "lamp": [
+   "Light the {side}",
+   "Pick Lamp post below and set it near the edge. {night}"
+  ],
+  "home": [
+   "Move a family in",
+   "A lived-in house holds back the white for free. Click a house you've searched."
+  ],
+  "dusk": [
+   "Get ready for dark",
+   "Keep searching, or let night fall when you're set."
+  ],
+  "food": [
+   "Food is short",
+   "You have {have} rations and need {need} at dawn. Search more houses or plant a garden."
+  ],
+  "power": [
+   "The batteries won't cover it",
+   "Your lights need {need} power tonight and you have {have}. The farthest ones will stay dark."
+  ],
+  "road": [
+   "Light International Boulevard",
+   "She needs to see the road from the top of the map to the church. {lit}% lit, and {need}% will do it."
+  ],
+  "night": [
+   "Hold",
+   "Click a flickering light to feed it 1 power. It flares and burns the white back."
+  ],
+  "steady": [
+   "Every light is holding",
+   "{night} When a light starts to flicker, click it."
+  ],
+  "free": [
+   "Build what you'd want here",
+   "Everything is free and the white stays put. Click a house to light it or paint it."
+  ],
+  "after": [
+   "Leave it on",
+   "The bus is home. There are still streets under there, and the nights keep getting stronger. See how far you can push it."
+  ],
+  "string": [
+   "String them together",
+   "Set a light so its circle overlaps another's. You'll see the wire. They hold each other up."
+  ]
+ },
+ "side": {
+  "north": "north",
+  "east": "east",
+  "south": "south",
+  "west": "west"
+ },
+ "build": {
+  "lamp": [
+   "Lamp post",
+   "Holds back the white around it. Burns 1 power a night."
+  ],
+  "tower": [
+   "Light tower",
+   "Nearly twice the reach and much harder to put out. Burns 3 power a night."
+  ],
+  "home": [
+   "Home",
+   "Four people move in. Their light holds the white for free."
+  ],
+  "solar": [
+   "Solar awning",
+   "Charges 3 power every day."
+  ],
+  "garden": [
+   "Garden",
+   "Grows 3 rations a day. Beans, squash, chile."
+  ],
+  "tank": [
+   "Tinaco",
+   "Saves 2 rations of water a day, and 7 when it rains."
+  ],
+  "kitchen": [
+   "Comedor",
+   "Everyone eats together, and a third less. You only need one."
+  ],
+  "mast": [
+   "Radio mast",
+   "Draws a red line where the white will stand by morning. You only need one."
+  ],
+  "kiosk": [
+   "Kiosco",
+   "Music at dusk. Crews work a fifth faster. You only need one."
+  ]
+ },
+ "size": {
+  "shed": "Shed or garage",
+  "house": "House",
+  "hall": "Big building"
+ },
+ "why": {
+  "dark": "Nobody goes out after dark.",
+  "nothing": "Nothing to do there.",
+  "searched": "Already searched.",
+  "already": "A crew is already on it.",
+  "white": "The white has it.",
+  "shut": "No way in from the street.",
+  "cut": "Cut off. You'd have to walk through the white.",
+  "one": "You only need one.",
+  "search-first": "Search it first.",
+  "people": "You need 4 people without a home yet.",
+  "scrap": "Not enough scrap.",
+  "blocked": "Something's in the way.",
+  "close": "Too close to something else.",
+  "strong": "That light is fine for now.",
+  "power": "The batteries are empty.",
+  "rung": "You've rung it tonight. Everybody's awake.",
+  "rations": "Not enough rations."
+ },
+ "events": {
+  "raspas": [
+   "The raspa cart",
+   "You hear the bell before you see him. A man is pushing a raspa cart up the middle of International with the last block of ice in Laredo. He'd like to make it count.",
+   [
+    "A raspa for everybody",
+    "2 rations. Crews are a quarter faster until dark."
+   ],
+   [
+    "Save the ice for food",
+    "+7 rations"
+   ]
+  ],
+  "pulga": [
+   "La pulga",
+   "By noon there are blankets all over the church lot. Phone chargers, one boot, a blender. Somebody brought the good batteries.",
+   [
+    "Trade 6 scrap for batteries",
+    "+6 power"
+   ],
+   [
+    "Set up a table of your own",
+    "+4 rations, +2 scrap"
+   ]
+  ],
+  "truck": [
+   "The taco truck",
+   "There's a taco truck stuck by Shiloh, and three people living in it. The generator still turns over.",
+   [
+    "Bring the truck, cook and all",
+    "+3 people, +6 rations"
+   ],
+   [
+    "Ask for the generator",
+    "+7 power"
+   ]
+  ],
+  "thursday": [
+   "Which Thursday",
+   "Four people walk out of a street that wasn't there yesterday, carrying groceries. The milk's still cold. They want to know why everybody's staring.",
+   [
+    "Sit them down at the church",
+    "+4 people, +5 rations"
+   ],
+   [
+    "Walk them home",
+    "+4 people, and their house at the edge is lit for free"
+   ]
+  ],
+  "norte": [
+   "El norte",
+   "The north sky goes dark blue and the temperature drops twenty degrees in ten minutes. A norther. Tomás licks his finger and holds it up, like that ever told anybody anything.",
+   [
+    "Tie everything down",
+    "Lose an hour and a half. The white is much weaker tonight."
+   ],
+   [
+    "Let it blow",
+    "+12 rations of rain. The white pushes a little harder."
+   ]
+  ],
+  "porches": [
+   "Porch lights",
+   "They're all standing in the lot with flashlights. Nobody called a meeting. They want to know where you want them.",
+   [
+    "Out along International",
+    "Every light on the road holds twice as long tonight"
+   ],
+   [
+    "Home, with the porch light on",
+    "Every home holds twice as long tonight"
+   ]
+  ],
+  "dog": [
+   "Somebody's dog",
+   "A brown dog has been sitting at the edge since sunrise, facing the white, wagging. It isn't sure about you. It's very sure about something in there.",
+   [
+    "Follow the dog",
+    "Two more orange towels to find"
+   ],
+   [
+    "Bring it home",
+    "1 ration. It hears people at the edge, so you'll have twice as long to reach them."
+   ]
+  ],
+  "boda": [
+   "The wedding",
+   "Two people who met in line for water want to get married this afternoon. Tomás has already said he'll play. Nobody asked him.",
+   [
+    "Throw them a wedding",
+    "4 rations and an hour. Crews are a quarter faster, and homes hold half again as long tonight."
+   ],
+   [
+    "Take the chairs apart after",
+    "+5 scrap"
+   ]
+  ],
+  "sonidero": [
+   "The sonidero",
+   "There's a van under a carport with nine speakers in it and one working fuse. Eli would like it known that this is the most important thing anybody has found.",
+   [
+    "Turn it up",
+    "2 power. Crews are a quarter faster, and the white pushes softer tonight."
+   ],
+   [
+    "Strip it for parts",
+    "+9 scrap, +1 power"
+   ]
+  ],
+  "voices": [
+   "Voices",
+   "You can hear people talking in the white, just past the last lamp. It sounds like a kitchen. Somebody laughs.",
+   [
+    "Hold a light there",
+    "2 power, +4 people"
+   ],
+   [
+    "Sing back",
+    "The white pushes a fifth softer tonight. Nobody can say why."
+   ]
+  ]
+ },
+ "cards": {
+  "sol": [
+   "El Sol",
+   "Solar awnings charge 2 more a day. +4 power now."
+  ],
+  "luna": [
+   "La Luna",
+   "The white pushes 15% softer, every night."
+  ],
+  "gallo": [
+   "El Gallo",
+   "An extra hour of daylight, every day."
+  ],
+  "estrella": [
+   "La Estrella",
+   "Lamp posts and towers reach 15% farther."
+  ],
+  "mano": [
+   "La Mano",
+   "Crews build 40% faster."
+  ],
+  "nopal": [
+   "El Nopal",
+   "Gardens grow 2 more a day. +5 rations now."
+  ],
+  "cantaro": [
+   "El Cántaro",
+   "Every tinaco saves 2 more a day. +5 rations now."
+  ],
+  "campana": [
+   "La Campana",
+   "The church light reaches a third farther and holds half again as long."
+  ],
+  "barril": [
+   "El Barril",
+   "+16 rations, right now."
+  ],
+  "musico": [
+   "El Músico",
+   "Crews work a fifth faster."
+  ],
+  "escalera": [
+   "La Escalera",
+   "Lamp posts and towers cost 30% less scrap."
+  ],
+  "corazon": [
+   "El Corazón",
+   "Homes hold 60% longer."
+  ],
+  "mundo": [
+   "El Mundo",
+   "Every light burns back 20 more meters at dawn."
+  ],
+  "bota": [
+   "La Bota",
+   "Crews travel 45% faster."
+  ]
+ },
+ "keepsakes": [
+  "A grocery list. Tortillas, limes, foil, ice. Ice is underlined twice.",
+  "A quinceañera photo. Everybody's squinting into the sun and nobody cares.",
+  "A key on a bottle-cap ring. The tag says ABUELA.",
+  "A cassette labeled BODA, NO BORRAR.",
+  "A raspa cup. Still blue.",
+  "A kid's height marked up a door frame. The crew brought back the whole door frame.",
+  "A bus schedule. Somebody circled 6:17, then circled it again.",
+  "One lotería card, La Dama. The rest of the deck is out there somewhere.",
+  "A water bill for August. Nobody's asked about it.",
+  "A cowboy hat in its original box, with the receipt.",
+  "A radio with fresh batteries, tuned to nothing. Then, for a second, to her.",
+  "A note on a fridge. Went to get ice. Back in ten minutes."
+ ],
+ "dawn": {
+  "held": "Every light held.",
+  "lost": "{n} things you built are under the white.",
+  "lost1": "One thing you built is under the white.",
+  "gone": "{n} people didn't make it back to the church. The white has them. Push it off their house and they'll walk out.",
+  "home": "{n} people walked out of the white this morning. They think it's still Thursday.",
+  "back": "{n} buildings came back.",
+  "hungry": "There wasn't enough to eat. {n} people packed up and left.",
+  "ate": "Breakfast took {n} rations."
+ },
+ "lost": [
+  "The church went dark.",
+  "Somebody always meant to leave one on. The radio kept talking for a while after that. Two miles left, it said. Two miles left."
+ ],
+ "won": {
+  "title": "Two miles left",
+  "lines": [
+   [
+    "",
+    "The headlights come over the top of International a little before sunrise. A city bus, one lamp out, forty-one people and a dog. She drives it slowly, post to post, all the way down."
+   ],
+   [
+    "",
+    "Inés Garza wants to know what day we have. Mara says Thursday. Inés asks which one."
+   ],
+   [
+    "",
+    "Then the back door folds open and Daniel Reyes steps down with a bag of ice he bought 218 days ago. It hasn't melted. Mara doesn't say anything. She holds on."
+   ]
+  ],
+  "mine": "{name} is still standing. Your light's on.",
+  "mineLost": "{name} is still under there. You know where it is."
+ },
+ "lines": {
+  "pro1": [
+   "MARA",
+   "It was a Thursday. A hundred and four out, and everybody in Laredo trying to get home."
+  ],
+  "pro2": [
+   "MARA",
+   "The 6:17 bus came up International like it always did. My brother Daniel was on it, with a bag of ice."
+  ],
+  "pro3": [
+   "MARA",
+   "Then the sky went white."
+  ],
+  "pro4": [
+   "MARA",
+   "It wasn't weather. It didn't break anything. It came down the street, and the street was gone, with whoever was on it."
+  ],
+  "pro5": [
+   "MARA",
+   "The first night, Doña Chelo left her porch light on for her husband. In the morning there was white all the way around her house. And her house was still there."
+  ],
+  "pro6": [
+   "MARA",
+   "That was seven months ago. There are fifteen of us now, in the church on International. We search by day. We keep the lights on at night."
+  ],
+  "pro7": [
+   "MARA",
+   "It used to stay put. This week it started moving again."
+  ],
+  "pro8": [
+   "MARA",
+   "And there's a woman on the radio. We don't know who she is. She's been counting down all week."
+  ],
+  "i_pro": [
+   "RADIO",
+   "Hello? Is anybody still down there? Thirty-eight miles left."
+  ],
+  "m_which": [
+   "MARA",
+   "You've got the lights now. So. Which house is yours?"
+  ],
+  "i_n1": [
+   "RADIO",
+   "If anybody can hear this. Thirty-four miles left."
+  ],
+  "m_n1": [
+   "MARA",
+   "Same voice as last night. Last night it was thirty-eight."
+  ],
+  "e_n1": [
+   "ELI",
+   "Thirty-four miles of what?"
+  ],
+  "t_n1": [
+   "TOMÁS",
+   "Of world, mijo. She's counting what's left of it."
+  ],
+  "i_n2": [
+   "RADIO",
+   "Twenty-five miles left. They're all asleep. I'm still going."
+  ],
+  "m_n2": [
+   "MARA",
+   "Nine gone since yesterday."
+  ],
+  "t_n2": [
+   "TOMÁS",
+   "So we put up another light."
+  ],
+  "i_n3": [
+   "RADIO",
+   "Fourteen miles left. The sign for 83 is still standing, if you can believe that."
+  ],
+  "e_n3": [
+   "ELI",
+   "Why would the end of the world have a sign?"
+  ],
+  "t_n3": [
+   "TOMÁS",
+   "Go to bed, Eli."
+  ],
+  "i_n4": [
+   "RADIO",
+   "Nine miles left. Just passed Uniroyal."
+  ],
+  "e_n4": [
+   "ELI",
+   "That's an exit. Mara, Uniroyal is an exit!"
+  ],
+  "m_n4": [
+   "MARA",
+   "Say that again."
+  ],
+  "i_n5": [
+   "RADIO",
+   "Nine miles left. Still nine. I can't see the road tonight. If there's anybody there, please. Leave something on."
+  ],
+  "m_n5": [
+   "MARA",
+   "We're here. We're here."
+  ],
+  "t_n5": [
+   "TOMÁS",
+   "She can't hear you, mija. So show her."
+  ],
+  "i_n6": [
+   "RADIO",
+   "Four miles left. I've got forty-one people and a dog back here, and there's a glow south of the Loop. Is that you?"
+  ],
+  "m_n6": [
+   "MARA",
+   "That's us. That's us!"
+  ],
+  "t_n6": [
+   "TOMÁS",
+   "Forty-one people and a dog, she says. I'll put more water on."
+  ],
+  "i_n7": [
+   "INÉS",
+   "I'm at the Loop, at International. Two miles left. I've got headlights and that's all I've got. Show me the road."
+  ],
+  "i_n8": [
+   "INÉS",
+   "Two miles left. I'm not turning around. Show me the road."
+  ],
+  "m_day1": [
+   "MARA",
+   "Fifteen of us. An orange towel means somebody's alive in there. Get them before dark, then put a light up on the side the zanates are leaving."
+  ],
+  "t_day2": [
+   "TOMÁS",
+   "You see it back off at sunrise? Put a light at the edge, and in the morning you get another block."
+  ],
+  "m_day3": [
+   "MARA",
+   "Cenizo's blooming all down the wall. That means rain. If we had a tinaco up, we'd be rich."
+  ],
+  "e_day4": [
+   "ELI",
+   "A house came back this morning. The ice in the glass hadn't melted. They thought it was still Thursday."
+  ],
+  "e_day5": [
+   "ELI",
+   "They're mile markers. 83, Uniroyal, the numbers going down. She isn't counting what's left of the world. She's on I-35. She's coming home."
+  ],
+  "m_road": [
+   "MARA",
+   "Then we light the road. All of it."
+  ],
+  "m_day6": [
+   "MARA",
+   "Eli found the schedule. The 6:17, driver Garza, forty-one aboard. It's the same bus. Daniel's on it."
+  ],
+  "m_day7": [
+   "MARA",
+   "Tonight. The church to the top of International, every post lit. If she can see it, she can drive it."
+  ],
+  "t_day8": [
+   "TOMÁS",
+   "She waited for us. We light the road tonight, or we light it tomorrow. But we light it."
+  ],
+  "t_wall": [
+   "TOMÁS",
+   "It's all coming from one side tonight."
+  ],
+  "t_ring": [
+   "TOMÁS",
+   "It's pushing from everywhere at once."
+  ],
+  "t_fingers": [
+   "TOMÁS",
+   "It's feeling around for gaps. Don't leave any."
+  ],
+  "t_hush": [
+   "TOMÁS",
+   "Too quiet. Save the batteries. It'll come late."
+  ],
+  "e_call": [
+   "ELI",
+   "There's somebody out there! By the edge!"
+  ],
+  "i_lost": [
+   "INÉS",
+   "Hello? I don't see you anymore."
+  ],
+  "i_day": [
+   "INÉS",
+   "What day do you have?"
+  ],
+  "m_thursday": [
+   "MARA",
+   "Thursday."
+  ],
+  "i_which": [
+   "INÉS",
+   "Which Thursday?"
+  ],
+  "t_won": [
+   "TOMÁS",
+   "We put those up so people could find us."
+  ],
+  "m_after": [
+   "MARA",
+   "There are more streets out there. Leave it on."
+  ],
+  "m_lit": [
+   "MARA",
+   "Your light's on. I can see it from the steps."
+  ],
+  "m_under": [
+   "MARA",
+   "Your house went under last night. We'll get it back."
+  ],
+  "m_go1": [
+   "MARA",
+   "On it."
+  ],
+  "m_go2": [
+   "MARA",
+   "I'll go look."
+  ],
+  "m_guide": [
+   "MARA",
+   "You went out and got them. Thank you."
+  ],
+  "m_homes": [
+   "MARA",
+   "You keep putting people in houses. I like that about you."
+  ],
+  "t_go1": [
+   "TOMÁS",
+   "Ahí voy."
+  ],
+  "t_go2": [
+   "TOMÁS",
+   "I'll put it up."
+  ],
+  "t_road": [
+   "TOMÁS",
+   "Look at that. You're already lighting the road."
+  ],
+  "t_loteria": [
+   "TOMÁS",
+   "¡Lotería!"
+  ],
+  "t_out": [
+   "TOMÁS",
+   "We lost one!"
+  ],
+  "t_bell": [
+   "TOMÁS",
+   "That'll hold it a minute."
+  ],
+  "e_go1": [
+   "ELI",
+   "I'm going."
+  ],
+  "e_go2": [
+   "ELI",
+   "Already running."
+  ],
+  "e_saved": [
+   "ELI",
+   "We got somebody!"
+  ],
+  "e_quiet": [
+   "ELI",
+   "It's quiet out there. I don't like it."
+  ]
+ },
+ "kinds": {
+  "wall": [
+   "The wall",
+   "It all comes from the {side}. Put your strongest lights there."
+  ],
+  "ring": [
+   "The ring",
+   "It pushes from every side at once. Don't leave a thin spot."
+  ],
+  "fingers": [
+   "The fingers",
+   "It reaches in along three narrow lines. Strings of lights stop it better than one big one."
+  ],
+  "hush": [
+   "The hush",
+   "Hardly anything until the middle of the night, then all of it. Save your batteries."
+  ]
+ },
+ "roles": {
+  "hands": [
+   "I fixed things",
+   "+6 scrap. Crews build a quarter faster."
+  ],
+  "heart": [
+   "I looked after people",
+   "+3 people, +5 rations. Homes hold a quarter longer."
+  ],
+  "map": [
+   "I drove these streets",
+   "You can see where the white will stand by morning. Crews travel a fifth faster."
+  ],
+  "spark": [
+   "I kept the lights on",
+   "+5 power. Feeding a light goes half again as far."
+  ]
+ },
+ "notes": {
+  "hands": [
+   "Somebody left a box fan outside your door with a note taped on. It says PLEASE?",
+   "There are four things outside your door now. One is a tricycle."
+  ],
+  "heart": [
+   "There's a chair by the generator that nobody sits in. They're keeping it for you.",
+   "The kids have started saving you a plate."
+  ],
+  "map": [
+   "Eli's drawing the streets from memory and keeps asking you what comes after what.",
+   "Eli's map is up on the church wall. The parts you told them about are in pen."
+  ],
+  "spark": [
+   "Doña Chelo asked you to show her how the breaker works. She had it apart before you finished talking.",
+   "Somebody painted LUZ on the generator, and your initials under it."
+  ]
+ },
+ "ending": {
+  "hands": "The box fan works. So does the tricycle.",
+  "heart": "There are more plates than there is table. Nobody minds.",
+  "map": "Eli's map goes to the top of International now, all of it in pen.",
+  "spark": "You could turn the generator down now. You don't."
+ },
+ "leads": {
+  "Mara": [
+   "Searches fast",
+   "Ran the front desk at the church before. Her brother Daniel was on the bus. She remembers everyone's name, including yours."
+  ],
+  "Tomás": [
+   "Builds fast",
+   "Forty years an electrician, retired for two of them. Says the worst part of the end of the world is the extension cords."
+  ],
+  "Eli": [
+   "Travels fast",
+   "Fourteen. Has read every sign in Laredo, twice. The lotería deck is theirs."
+  ],
+  "Doña Chelo": [
+   "Finds more food",
+   "Left her porch light on for her husband the first night. That's how anybody knows light works. She still leaves it on."
+  ],
+  "Beto": [
+   "Finds more scrap",
+   "Sold used parts off 359 and can tell you what a thing is worth by how it lands in the truck."
+  ]
+ },
+ "joins": {
+  "Doña Chelo": "Doña Chelo is taking a crew out. She finds food nobody else does.",
+  "Beto": "Beto is taking a crew out. He finds scrap nobody else does."
+ },
+ "caller": [
+  "The woman on the radio",
+  "Nobody knows who she is. Every evening at 6:17 her number is smaller.",
+  "Inés Garza",
+  "Drives the 6:17. For her it has been one long night on I-35 with forty-one people and a dog, and the only thing she can read is the signs."
+ ],
+ "how": [
+  [
+   "Search",
+   "By day, click a house. A crew drives over and brings back food, scrap and batteries. Orange towels are people."
+  ],
+  [
+   "Build",
+   "Spend scrap on lights and on whatever keeps people fed. A lived-in house is a light that burns nothing."
+  ],
+  [
+   "Hold",
+   "After dark the white pushes in and wears your lights down. Click one to feed it 1 power. Lose the church and it's over."
+  ],
+  [
+   "Draw",
+   "At sunrise every light you kept pushes the white back, and streets come out from under it. Draw one card. It stays with you."
+  ]
+ ],
+ "deep": [
+  [
+   "Strings",
+   "Lights whose circles overlap are strung together. A light in trouble draws strength from the ones it's strung to, up to three. A chain is stronger than the same lights scattered."
+  ],
+  [
+   "Kinds of night",
+   "A wall, a ring, fingers or a hush. You're told in the morning, so you have the day to build for it."
+  ],
+  [
+   "The bell",
+   "Once a night, ring the church bell and the white stops for half an hour."
+  ],
+  [
+   "People at the edge",
+   "Some nights somebody is out there. One battery lights their way in. It's the same battery your lights want."
+  ],
+  [
+   "Who you send",
+   "Mara searches fast, Tomás builds fast, Eli travels fast. The best crew for the job goes by itself, or pick a name first."
+  ],
+  [
+   "Your board",
+   "Nine of the fourteen cards are on your lotería board. Three in a row makes every light hold a fifth longer for good, with 6 power and 8 rations on top."
+  ],
+  [
+   "Your house",
+   "It holds twice as long as any other."
+  ]
+ ],
+ "posts": [
+  [
+   "34",
+   "MILES"
+  ],
+  [
+   "25",
+   "MILES"
+  ],
+  [
+   "14",
+   "US 83"
+  ],
+  [
+   "9",
+   "UNIROYAL"
+  ]
+ ],
+ "lotto": [
+  "¡Lotería!",
+  "Three in a row. Every light holds a fifth longer from now on. +6 power, +8 rations."
+ ]
 }

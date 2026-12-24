@@ -41,6 +41,12 @@ Where the build departs from `GAME.md`, or fills a gap it leaves open.
 | No character, note or event is tied to an address. The player may name a house; the name stays in their browser. | Real people live here. |
 | Cards use traditional lotería names with new drawings. | The well-known card art belongs to someone. |
 | `lost` saves reload from the last morning. | Losing a week to one bad night is not fun. |
+| Audio is recorded and kept in the repository, and packed into the one file (about 10 MB). | The game must still run from disk with no network. |
+| Doña Chelo's house in the opening is picked by distance alone and its street is never shown. | No character is tied to an address. |
+| The opening shows the mapped area as it was, with haze past the edge. | No invented streets, even in a scene set before the white. |
+| Mile signs in the day 5 scene stand in the white, not on the map. | They are what Inés reads, not places. |
+| The kind of night is told in the morning, not at dusk. | A surprise you can't build for is only bad luck. |
+| The road needs 70, 80 or 85% lit by difficulty, was 85% for all. | Gentle was as slow to win as Tense. |
 | The new mode has its own simulation, save and screen code. | Sharing Dispatch's state would have meant migrating it for no gain. |
 
 ## Playtest evidence

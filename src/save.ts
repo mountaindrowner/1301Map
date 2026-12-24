@@ -2,7 +2,7 @@ import { aliases } from './geo/geo';
 import type { State } from './sim/types';
 import { hash } from './sim/world';
 
-export const GAME_VERSION = '0.4.0';
+export const GAME_VERSION = '0.5.0';
 export interface SaveFile { header: { game: string; schema: number; map: string; tick: number; saved: number; hash: string; slot: string }; state: State }
 
 export function pack(state: State, slot: string): SaveFile {

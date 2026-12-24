@@ -13,7 +13,7 @@ export function play(nav: Nav, style: Style, o: { seed?: number; level?: Level; 
     if (s.event) { if (command(s, nav, { k: 'answer', a: s.event === 'norte' || s.event === 'pulga' || s.event === 'porches' ? 0 : 1 })) command(s, nav, { k: 'answer', a: 1 }); }
     if (s.phase === 'dawn') { each?.(s); command(s, nav, { k: 'card', card: PICK.find((c) => s.offer.includes(c)) ?? s.offer[0] }); continue; }
     if (style !== 'idle' && s.phase === 'day' && s.minute % 15 === 0) plan(s, nav, style);
-    if (style !== 'idle' && s.phase === 'night' && s.minute % 5 === 0) for (const l of lamps(s)) if (l.hp < l.max * 0.35) command(s, nav, { k: 'feed', id: l.id });
+    if (style !== 'idle' && s.phase === 'night' && s.minute % 5 === 0) { const ls = lamps(s); if (!s.rung && ls.filter((l) => l.hp < l.max * 0.4).length > 1) command(s, nav, { k: 'bell' }); if (s.call && s.power > 3) command(s, nav, { k: 'guide' }); for (const l of ls) if (l.hp < l.max * 0.35) command(s, nav, { k: 'feed', id: l.id }); }
     step(s, nav);
   }
   each?.(s); return s;
@@ -21,7 +21,7 @@ export function play(nav: Nav, style: Style, o: { seed?: number; level?: Level; 
 function plan(s: State, nav: Nav, style: Style) {
   const busy = s.jobs.length, free = s.crews.length - busy; if (free <= 0) return;
   for (const t of s.towels) if (!s.jobs.some((j) => j.b === t.b)) command(s, nav, { k: 'search', b: t.b });
-  const count = (k: Kind) => s.things.filter((t) => t.kind === k).length + s.jobs.filter((j) => j.kind === k).length, spare = s.power - burns(s);
+  const count = (k: Kind) => s.things.filter((t) => t.kind === k).length + s.jobs.filter((j) => j.kind === k).length, keep = Math.min(8, s.day * 1.5), spare = s.power - burns(s) - keep;
   const spot = (r: number, road: boolean): EN | null => {
     const ls = lamps(s, true), aim = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] }[s.side]; let best: EN | null = null, v = -1e9;
     const pool: EN[] = road ? ROAD.flatMap((p) => [p, [p[0] + 9, p[1]] as EN]) : []; if (!road) for (let j = 2; j < M - 2; j += 2) for (let i = 2; i < M - 2; i += 2) pool.push([i * 10 - HALF + 5, j * 10 - HALF + 5]);
@@ -36,7 +36,7 @@ function plan(s: State, nav: Nav, style: Style) {
       const ls = lamps(s, true); const b = s.searched.filter((i) => size(i) !== 'shed' && !lostB(s, i)).map((i) => ({ i, m: Math.min(...ls.map((q) => d(B[i].centroid, q.at) - q.full)) })).filter((x) => x.m > -25 && x.m < 25).sort((a, c) => (B[c.i].centroid[1] - B[a.i].centroid[1]) || c.i - a.i)[0];
       if (b) command(s, nav, { k: 'build', kind: 'home', at: B[b.i].centroid, b: b.i });
     }
-    if (count('solar') < 2 + s.day && income.power < burns(s) + 2 && s.scrap >= cost(s, 'solar')) put('solar');
+    if (count('solar') < 2 + s.day * 1.5 && income.power < burns(s) + 2 + keep && s.scrap >= cost(s, 'solar')) put('solar');
     if (spare >= 3 && s.scrap >= cost(s, 'tower') && s.day > 2) put('tower', s.day > from) || put('tower');
     if (spare >= 1 && s.scrap >= cost(s, 'lamp')) put('lamp', s.day > from) || put('lamp');
   }

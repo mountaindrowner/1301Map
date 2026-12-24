@@ -6,7 +6,7 @@ Every night the white closes in. What you keep lit, you keep.
 
 | Mode | What it is |
 |---|---|
-| **Seven Nights** | The story. **Search** houses by day, **build** lights and homes, **hold** them through the night, **draw** a card at dawn. Three difficulties. |
+| **Seven Nights** | The story, voiced and scored. **Search** houses by day, **build** lights and homes, **hold** them through the night, **draw** a card at sunrise. Three difficulties, and more nights after the ending. |
 | **Build freely** | No white and no costs. Light, paint and name real houses on real streets. |
 | **Dispatch** | The first version of the game: two crews, supply routes and power over one evening, about 35 minutes. |
 
@@ -30,7 +30,9 @@ In Seven Nights, click a house to send a crew. Pick something from the bar at th
 | Space | Pause and resume |
 | 1 to 9 | Pick something to build |
 | F | Feed the weakest light |
-| Escape | Close or cancel |
+| B | Ring the church bell, once a night |
+| G | Light the way for somebody at the edge |
+| Escape | Close, cancel, or skip a scene |
 
 Dispatch uses 1, 2 and 3 for speed, and Shift-click to add a waypoint. Every mode saves itself in the browser.
 
@@ -46,10 +48,11 @@ npm run simulate 10      # the same for Dispatch, ten game days
 
 ## Where things are
 
-- `docs/GAME.md`: the design guide (contains spoilers for the whole campaign)
+- `docs/direction.md`: what Seven Nights is, its loop, story, scenes and music, and why (spoilers)
+- `docs/GAME.md`: the original design guide (contains spoilers for the whole campaign)
 - `PROGRESS.md`: what is built, the evidence, and what comes next
 - `docs/decisions.md`: where the build departs from the guide, and why
 - `docs/map-provenance.md`: map sources and licences
 - `legacy/`: the original viewer and its map data, unchanged. Open `legacy/Preview.html`
 
-Map data © OpenStreetMap contributors and Microsoft Global ML Building Footprints, under ODbL. Three.js is MIT licensed. Barlow and Barlow Condensed are under the SIL Open Font License.
+Map data © OpenStreetMap contributors and Microsoft Global ML Building Footprints, under ODbL. Three.js is MIT licensed. Barlow and Barlow Condensed are under the SIL Open Font License. Music, voices and four sound effects were generated with ElevenLabs; the voices are synthetic.

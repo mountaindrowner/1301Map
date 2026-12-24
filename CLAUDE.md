@@ -1,6 +1,6 @@
 # Two Miles Left
 
-Read `PROGRESS.md` first, then the part of `docs/GAME.md` for the current gate. Record departures from the guide in `docs/decisions.md`.
+Read `PROGRESS.md` first. For Seven Nights read `docs/direction.md`; for Dispatch, the part of `docs/GAME.md` for the current gate. Record departures from the guide in `docs/decisions.md`.
 
 The game opens on Seven Nights (`src/hold/`). The original game, Dispatch, is `src/sim/`, `src/ui/`, `src/content/` and `src/game.ts`, reached with `#dispatch`.
 
@@ -16,7 +16,7 @@ The game opens on Seven Nights (`src/hold/`). The original game, Dispatch, is `s
 - `src/sim/` is the whole game: plain JSON state, no DOM or Three.js imports, no `Math.random` or `Date`
 - `src/content/` holds numbers and every player-facing string that is data. Tune here before changing code
 - `src/render/` and `src/ui/` read state and never change it. Player actions go through `command()` in `src/sim/step.ts`
-- `src/hold/`: `sim.ts` is all the rules (plain state, no DOM), `rules.json` the numbers, `words.json` every line of text, `view.ts` draws, `game.ts` runs the screen and input
+- `src/hold/`: `sim.ts` is all the rules (plain state, no DOM), `rules.json` the numbers, `words.json` every line of text, `view.ts` draws, `game.ts` runs the screen and input, `cinema.ts` the scenes, `score.ts` recorded music and voices (`audio/`)
 - `src/geo/` loads the map and finds paths
 
 ## Rules
@@ -25,6 +25,8 @@ The game opens on Seven Nights (`src/hold/`). The original game, Dispatch, is `s
 - Never show invented geography as Laredo. Beyond the baked map is the white wall
 - One step is one game minute. Same seed and commands must give the same state hash
 - In `src/hold/`, lit and paint changes need `city.flush()`, and panels update through `morph` so a click is never lost to a redraw
+- Every spoken line is a key in `words.json` `lines`, a file in `audio/voice/` and a length in `audio/lengths.json`. Captions match the recording word for word, so changing a line means recording it again
+- New depth in Seven Nights goes inside Search, Build, Hold or Draw, never beside them
 - Reservations are worked out from units' remaining steps. Do not store them separately
 - Anything that adds stock goes through `made`, `add` with the ledger, or a unit's unload, so the ledger test keeps balancing
 - Check shelf room with `space` and `fits`. When a job uses up stock first, pass it as `freed`, or the building can jam

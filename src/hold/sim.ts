@@ -13,30 +13,45 @@ export type Level = keyof typeof rules.levels;
 export type Side = 'north' | 'east' | 'south' | 'west';
 export type Card = 'sol' | 'luna' | 'gallo' | 'estrella' | 'mano' | 'nopal' | 'cantaro' | 'campana' | 'barril' | 'musico' | 'escalera' | 'corazon' | 'mundo' | 'bota';
 export const CARDS: Card[] = ['sol', 'luna', 'gallo', 'estrella', 'mano', 'nopal', 'cantaro', 'campana', 'barril', 'musico', 'escalera', 'corazon', 'mundo', 'bota'];
-export type EventId = 'raspas' | 'pulga' | 'truck' | 'thursday' | 'norte' | 'porches';
-const EVENTS: Record<number, EventId> = { 2: 'raspas', 3: 'pulga', 4: 'truck', 5: 'thursday', 6: 'norte', 7: 'porches' };
+export type EventId = 'raspas' | 'pulga' | 'truck' | 'thursday' | 'norte' | 'porches' | 'dog' | 'boda' | 'sonidero' | 'voices';
+/** Two possible noons for most days, so a second run is not the first one again. Days 5 and 7 belong to the story. */
+const EVENTS: Record<number, EventId[]> = { 2: ['raspas', 'dog'], 3: ['pulga', 'boda'], 4: ['truck', 'sonidero'], 5: ['thursday'], 6: ['norte', 'voices'], 7: ['porches'] };
+const eventFor = (s: State): EventId | undefined => { const e = EVENTS[s.day] ?? []; return e[Math.floor(roll(s.seed, s.day, 61) * e.length)]; };
+/** How the white behaves tonight. The player is told in the morning and builds for it. */
+export type NightKind = 'wall' | 'ring' | 'fingers' | 'hush';
+/** Who the player was before. A head start in one direction, never a wall in another. */
+export type Role = 'hands' | 'heart' | 'map' | 'spark';
+export const ROLES: Role[] = ['hands', 'heart', 'map', 'spark'];
+/** Each crew has somebody in front, and they are not all good at the same thing. */
+export const LEADS: { name: string; search: number; build: number; drive: number; find: Partial<Record<'rations' | 'scrap' | 'power', number>> }[] = [
+  { name: 'Mara', search: 1.3, build: 1, drive: 1, find: {} }, { name: 'Tomás', search: 1, build: 1.5, drive: 1, find: {} }, { name: 'Eli', search: 1, build: 1, drive: 1.4, find: {} },
+  { name: 'Doña Chelo', search: 1, build: 1, drive: 1, find: { rations: 1 } }, { name: 'Beto', search: 1, build: 1, drive: 1, find: { scrap: 1 } },
+];
+export interface Call { at: EN; until: number; n: number }
+export interface Page { day: number; kind: NightKind; street: string; searched: number; saved: number; built: number; lost: number; back: number; gone: number; home: number }
 
-export interface Job { id: number; kind: 'search' | Kind; b: number; at: EN; work: number; left: number; paid: number }
+export interface Job { id: number; kind: 'search' | Kind; b: number; at: EN; work: number; left: number; paid: number; who?: number }
 export interface Crew { id: number; pos: EN; path: EN[]; job: number | null }
 export interface Thing { id: number; kind: Kind; at: EN; b: number; on: boolean; hp: number; lit: boolean; fed: number }
 export interface Towel { b: number; n: number }
 export interface Dawn { day: number; ate: number; hungry: number; left: number; made: { rations: number; power: number }; lost: number; back: number; home: number; gone: number; road: number }
 export type Phase = 'day' | 'night' | 'dawn' | 'won' | 'lost';
 export interface State {
-  v: 1; mode: Mode; level: Level; seed: number; day: number; phase: Phase; minute: number; steps: number;
+  v: 2; mode: Mode; level: Level; seed: number; day: number; phase: Phase; minute: number; steps: number;
   people: number; missing: { b: number; n: number }[]; rations: number; scrap: number; power: number;
   /** 0 clear .. 100 white, one per 10 m cell, west to east then south to north. */
   white: number[]; searched: number[]; towels: Towel[]; things: Thing[]; jobs: Job[]; crews: Crew[]; next: number;
   side: Side; rain: boolean; cards: Card[]; offer: Card[]; event: EventId | null; seen: EventId[]; ease: number; quick: boolean; roadHold: number; homeHold: number;
   church: number; mine: { b: number; name: string } | null; paint: Record<number, string>; dawn: Dawn | null; found: number[]; cause: string;
-  tally: { searched: number; rescued: number; best: number };
+  tally: { searched: number; rescued: number; best: number; guided: number; fed: number };
+  role: Role | null; name: string; kind: NightKind; call: Call | null; rung: boolean; bell: number; dog: boolean; after: boolean; tabla: Card[]; today: { streets: Record<string, number>; searched: number; saved: number; built: number }; log: Page[];
 }
 export type Command =
-  | { k: 'search'; b: number } | { k: 'street'; b: number } | { k: 'build'; kind: Kind; at: EN; b?: number } | { k: 'cancel'; job: number }
+  | { k: 'search'; b: number; who?: number } | { k: 'street'; b: number } | { k: 'build'; kind: Kind; at: EN; b?: number; who?: number } | { k: 'cancel'; job: number }
   | { k: 'switch'; id: number } | { k: 'remove'; id: number } | { k: 'feed'; id: number } | { k: 'dusk' } | { k: 'card'; card: Card } | { k: 'answer'; a: 0 | 1 }
-  | { k: 'mine'; b: number; name: string } | { k: 'paint'; b: number; color: string };
+  | { k: 'role'; role: Role; name: string } | { k: 'guide' } | { k: 'bell' } | { k: 'stay' } | { k: 'gentle' } | { k: 'mine'; b: number; name: string } | { k: 'paint'; b: number; color: string };
 /** What just happened, for the view and the sound. Never saved. */
-export interface Note { k: 'found' | 'saved' | 'built' | 'fed' | 'out' | 'lost' | 'back' | 'keepsake' | 'ready'; at: EN; text: Record<string, number>; b?: number }
+export interface Note { k: 'found' | 'saved' | 'call' | 'gone' | 'built' | 'fed' | 'out' | 'lost' | 'back' | 'keepsake' | 'ready'; at: EN; text: Record<string, number>; b?: number }
 
 export const M = (2 * HALF) / rules.cell;
 const C = rules.cell, mid = (c: number) => (c + 0.5) * C - HALF;
@@ -124,19 +139,49 @@ export function lamps(s: State, all = false): Lamp[] {
   return out;
 }
 const churchLight: EN = [0, -8];
-const churchHp = (s: State) => rules.church.hp * (has(s, 'campana') ? 1.5 : 1);
+// ---- the tabla ----
+const ROWS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+/** Finished lines on the player's lotería board. Each one makes every light hold longer for the rest of the game. */
+export const lines = (s: State) => ROWS.filter((l) => l.every((i) => s.cards.includes(s.tabla[i])));
+/** Cards that would finish a line if drawn now. */
+export const closes = (s: State, c: Card) => !s.cards.includes(c) && ROWS.some((l) => l.some((i) => s.tabla[i] === c) && l.every((i) => s.tabla[i] === c || s.cards.includes(s.tabla[i])));
+const luck = (s: State) => 1 + rules.line.hold * lines(s).length;
+const churchHp = (s: State) => rules.church.hp * (has(s, 'campana') ? 1.5 : 1) * luck(s);
 export const onRoad = (p: EN) => ROAD.some((q) => dist(p, q) < 40);
-export const maxHp = (s: State, t: Thing) => spec(t.kind).hp * (t.kind === 'home' ? (has(s, 'corazon') ? 1.6 : 1) * (1 + s.homeHold) * (s.mine && s.mine.b === t.b ? 2 : 1) : 1) * (s.roadHold && onRoad(t.at) ? 1 + s.roadHold : 1);
+export const maxHp = (s: State, t: Thing) => spec(t.kind).hp * (t.kind === 'home' ? (has(s, 'corazon') ? 1.6 : 1) * (1 + s.homeHold) * (s.mine && s.mine.b === t.b ? 2 : 1) * (s.role === 'heart' ? 1.25 : 1) : 1) * (s.roadHold && onRoad(t.at) ? 1 + s.roadHold : 1) * luck(s);
+let strungKey = '', strung: [number, number][] = [];
+/** Lights close enough for their circles to touch are strung together, each to at most three others. Returns pairs of places in the list. */
+export function strings(ls: Lamp[]): [number, number][] {
+  const key = ls.map((l) => `${l.id},${l.at[0]},${l.at[1]},${l.full}`).join(';'); if (key === strungKey) return strung;
+  const all: [number, number, number][] = [], n = ls.map(() => 0), out: [number, number][] = [];
+  for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) { const d = dist(ls[i].at, ls[j].at); if (d <= (ls[i].full + ls[j].full) * rules.string.reach) all.push([d, i, j]); }
+  all.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]); for (const [, i, j] of all) if (n[i] < 3 && n[j] < 3) { n[i]++; n[j]++; out.push([i, j]); }
+  strungKey = key; strung = out; return out;
+}
+/** A light in trouble draws on the ones it is strung to. The church lends, but never past half. */
+function lend(s: State, ls: Lamp[]) {
+  for (const [i, j] of strings(ls)) {
+    const a = ls[i], b = ls[j], gap = a.hp / a.max - b.hp / b.max, from = gap > 0 ? a : b, to = gap > 0 ? b : a; if (Math.abs(gap) < 0.02 || (from.id === 0 && from.hp < from.max / 2)) continue;
+    const n = Math.min(Math.abs(gap) * rules.string.lend * Math.min(a.max, b.max), from.hp - 1); if (n <= 0) continue; give(s, from.id, -n); give(s, to.id, n); from.hp -= n; to.hp += n;
+  }
+}
+function give(s: State, id: number, n: number) { if (id === 0) s.church = Math.min(churchHp(s), s.church + n); else { const t = s.things.find((q) => q.id === id); if (t) t.hp = Math.min(maxHp(s, t), t.hp + n); } }
 /** Share of the way home that is lit. */
 export function roadLit(s: State, all = false): number { const l = lamps(s, all); return ROAD.filter((p) => !isWhite(s, p) && l.some((q) => dist(p, q.at) <= q.r + 6)).length / ROAD.length; }
 
 const SIDES: Side[] = ['north', 'east', 'south', 'west'];
 const DIR: Record<Side, EN> = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] };
 const nightIndex = (s: State) => Math.min(rules.nights, s.day) - 1;
-/** How hard the white pushes at a place: about three times harder on tonight's side than on the far one. */
-function force(s: State, x: number, y: number): number {
-  const l = Math.hypot(x, y) || 1, d = DIR[s.side], a = (x * d[0] + y * d[1]) / l;
-  return (0.85 + 0.6 * a) * rules.levels[s.level] * (has(s, 'luna') ? 0.85 : 1) * s.ease;
+/** On a night of fingers, the three directions it reaches in from, as angles from east. */
+export function prongs(s: State): number[] { const d = DIR[s.side], a = Math.atan2(d[1], d[0]) + (roll(s.seed, s.day, 71) - 0.5) * 0.9, turn = 1.75 + roll(s.seed, s.day, 72) * 0.6; return [a, a + turn, a - turn]; }
+/** How hard the white pushes at a place, t running 0 to 1 through the night. Each kind of night asks for a different layout. */
+function force(s: State, x: number, y: number, t: number): number {
+  const l = Math.hypot(x, y) || 1, d = DIR[s.side], a = (x * d[0] + y * d[1]) / l; let k: number;
+  if (s.kind === 'ring') k = 0.95;
+  else if (s.kind === 'fingers') { const w = Math.atan2(y, x); k = 0.5; for (const p of prongs(s)) { const q = Math.atan2(Math.sin(w - p), Math.cos(w - p)) / 0.34; k += 1.35 * Math.exp(-q * q); } }
+  else if (s.kind === 'hush') k = (0.85 + 0.3 * a) * (t < rules.hush.wait ? rules.hush.before : rules.hush.after);
+  else k = 0.85 + 0.6 * a;
+  return k * rules.levels[s.level] * (has(s, 'luna') ? 0.85 : 1) * s.ease;
 }
 let coverKey = '', covered: (number[] | undefined)[] = [];
 /** Which lights reach each cell. Radii move slowly, so most minutes reuse the last answer. */
@@ -147,14 +192,14 @@ function cover(ls: Lamp[]): (number[] | undefined)[] {
     for (let j = Math.max(0, cy - r); j <= Math.min(M - 1, cy + r); j++) for (let i = Math.max(0, cx - r); i <= Math.min(M - 1, cx + r); i++) if (Math.hypot(mid(i) - l.at[0], mid(j) - l.at[1]) <= R) (covered[j * M + i] ??= []).push(l.id); }
   return covered;
 }
-function flow(s: State, w: number[], ls: Lamp[], hurt: ((i: number, n: number) => void) | null) {
+function flow(s: State, w: number[], ls: Lamp[], hurt: ((i: number, n: number) => void) | null, t: number) {
   const near = cover(ls), n = nightIndex(s), late = 1 + 0.12 * Math.max(0, s.day - rules.nights), step = (100 * rules.reach[n] * (s.day > rules.nights ? 1 + 0.05 * (s.day - rules.nights) : 1)) / (C * rules.nightLength), was = w.slice();
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
     const c = j * M + i; if (was[c] >= 100) continue;
     const side = (i > 0 && was[c - 1] >= 100) || (i < M - 1 && was[c + 1] >= 100) || (j > 0 && was[c - M] >= 100) || (j < M - 1 && was[c + M] >= 100);
     const corner = !side && ((i > 0 && j > 0 && was[c - M - 1] >= 100) || (i < M - 1 && j > 0 && was[c - M + 1] >= 100) || (i > 0 && j < M - 1 && was[c + M - 1] >= 100) || (i < M - 1 && j < M - 1 && was[c + M + 1] >= 100));
     if (!side && !corner) continue;
-    const f = force(s, mid(i), mid(j)), over = near[c];
+    const f = force(s, mid(i), mid(j), t), over = near[c];
     if (over) { if (side && hurt) for (const id of over) hurt(id, (f * rules.pressure[n] * late * rules.drain) / over.length); if (was[c] > 0) w[c] = Math.max(0, was[c] - 4); continue; }
     w[c] = Math.min(100, was[c] + step * f * (0.55 + 0.9 * roll(s.seed, c, s.day, 5)) * (corner ? 0.7 : 1));
   }
@@ -162,21 +207,27 @@ function flow(s: State, w: number[], ls: Lamp[], hurt: ((i: number, n: number) =
 /** Where the white would be by morning if nothing else were built and every light held. */
 export function forecast(s: State): number[] {
   const w = s.white.slice(), l = lamps({ ...s, church: churchHp(s) }, true).map((q) => ({ ...q, r: q.full }));
-  for (let i = 0; i < rules.nightLength; i++) flow(s, w, l, null); return w;
+  for (let i = 0; i < rules.nightLength; i++) flow(s, w, l, null, i / rules.nightLength); return w;
 }
 
 // ---- start ----
-export function create(nav: Nav, o: { seed?: number; mode?: Mode; level?: Level } = {}): State {
+export function create(nav: Nav, o: { seed?: number; mode?: Mode; level?: Level; role?: Role } = {}): State {
   const seed = o.seed ?? 617, mode = o.mode ?? 'story', q = rules.start;
   const white: number[] = [];
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = mid(i), y = mid(j), a = Math.atan2(y, x); white.push(mode === 'story' && Math.hypot(x, y) > rules.startRadius + 22 * Math.sin(a * 3 + 1) + 14 * Math.sin(a * 7 + seed) + 14 * roll(seed, j * M + i, 1) ? 100 : 0); }
   const s: State = {
-    v: 1, mode, level: o.level ?? 'normal', seed, day: 1, phase: 'day', minute: rules.dayStart, steps: 0, people: mode === 'free' ? 60 : q.people, missing: [], rations: q.rations, scrap: q.scrap, power: q.power,
+    v: 2, mode, level: o.level ?? 'normal', seed, day: 1, phase: 'day', minute: rules.dayStart, steps: 0, people: mode === 'free' ? 60 : q.people, missing: [], rations: q.rations, scrap: q.scrap, power: q.power,
     white, searched: [churchIndex], towels: [], things: [], jobs: [], crews: [], next: 1, side: 'west', rain: false, cards: [], offer: [], event: null, seen: [], ease: 1, quick: false, roadHold: 0, homeHold: 0,
-    church: rules.church.hp, mine: null, paint: {}, dawn: null, found: [], cause: '', tally: { searched: 0, rescued: 0, best: 0 },
+    church: rules.church.hp, mine: null, paint: {}, dawn: null, found: [], cause: '', tally: { searched: 0, rescued: 0, best: 0, guided: 0, fed: 0 },
+    role: null, name: '', kind: 'wall', call: null, rung: false, bell: 0, dog: false, after: false, tabla: tablaFor(seed), today: { streets: {}, searched: 0, saved: 0, built: 0 }, log: [],
   };
+  if (o.role) become(s, o.role);
   muster(s, nav); if (mode === 'story') towels(s, nav, 3, 170); s.tally.best = clear(s); return s;
 }
+export const tablaFor = (seed: number): Card[] => [...CARDS].sort((a, b) => roll(seed, CARDS.indexOf(a), 77) - roll(seed, CARDS.indexOf(b), 77)).slice(0, 9);
+function become(s: State, r: Role) { s.role = r; if (r === 'hands') s.scrap += 6; if (r === 'heart') { s.people += 3; s.rations += 5; } if (r === 'spark') s.power += 5; }
+/** Whether the red line showing where the white will stand by morning can be drawn. */
+export const sees = (s: State) => s.role === 'map' || s.things.some((t) => t.kind === 'mast');
 export const clear = (s: State) => B.reduce((a, _, i) => a + (lostB(s, i) ? 0 : 1), 0);
 function muster(s: State, nav: Nav) { const n = crewCount(s); while (s.crews.length < n) s.crews.push({ id: s.crews.length + 1, pos: nav.access.church, path: [], job: null }); while (s.crews.length > n) { const c = s.crews.pop()!; c.job = null; } }
 /** Someone alive hangs something orange outside. The far ones are worth the walk before dark. */
@@ -208,7 +259,12 @@ export function refuse(s: State, nav: Nav, c: Command): string | null {
     case 'feed': { const l = lamps(s).find((q) => q.id === c.id); return s.phase !== 'night' || !l ? 'nothing' : l.hp > l.max * 0.92 ? 'strong' : s.power < 1 ? 'power' : null; }
     case 'dusk': return s.phase === 'day' && !s.event ? null : 'nothing';
     case 'card': return s.phase === 'dawn' && s.offer.includes(c.card) ? null : 'nothing';
-    case 'answer': return s.event ? (s.event === 'pulga' && c.a === 0 && s.scrap < 6 ? 'scrap' : null) : 'nothing';
+    case 'answer': return !s.event ? 'nothing' : c.a === 1 ? null : s.event === 'pulga' && s.scrap < 6 ? 'scrap' : (s.event === 'sonidero' || s.event === 'voices') && s.power < 2 ? 'power' : s.event === 'boda' && s.rations < 4 ? 'rations' : null;
+    case 'role': return ROLES.includes(c.role) && !s.role && s.day === 1 && s.steps === 0 && s.mode === 'story' ? null : 'nothing';
+    case 'guide': return s.phase !== 'night' || !s.call ? 'nothing' : s.power < 1 ? 'power' : null;
+    case 'bell': return s.phase !== 'night' || s.mode !== 'story' ? 'nothing' : s.rung ? 'rung' : null;
+    case 'gentle': return s.phase === 'day' && s.mode === 'story' && s.ease === 1 && s.minute === rules.dayStart ? null : 'nothing';
+    case 'stay': return s.phase === 'won' ? null : 'nothing';
     case 'mine': return B[c.b] && c.b !== churchIndex && size(c.b) !== 'shed' ? null : 'nothing';
     case 'paint': return B[c.b] && !lostB(s, c.b) && /^#[0-9a-f]{6}$|^$/.test(c.color) ? null : 'nothing';
   }
@@ -224,21 +280,26 @@ function joined(s: State): Uint8Array {
   return join;
 }
 export const street = (s: State, nav: Nav, b: number) => B.map((_, i) => i).filter((i) => streetOf[i] === streetOf[b] && refuse(s, nav, { k: 'search', b: i }) === null).sort((x, y) => dist(B[x].centroid, B[b].centroid) - dist(B[y].centroid, B[b].centroid) || x - y).slice(0, 8);
-const addJob = (s: State, kind: Job['kind'], b: number, at: EN, work: number, paid: number) => { s.jobs.push({ id: s.next++, kind, b, at, work, left: work, paid }); };
+const addJob = (s: State, kind: Job['kind'], b: number, at: EN, work: number, paid: number, who?: number) => { s.jobs.push({ id: s.next++, kind, b, at, work, left: work, paid, ...(who ? { who } : {}) }); };
 
 export function command(s: State, nav: Nav, c: Command): string | null {
   const no = refuse(s, nav, c); if (no) return no;
   switch (c.k) {
-    case 'search': addJob(s, 'search', c.b, door(nav, c.b)!, rules.search[size(c.b)], 0); break;
+    case 'search': addJob(s, 'search', c.b, door(nav, c.b)!, rules.search[size(c.b)], 0, c.who); break;
     case 'street': for (const b of street(s, nav, c.b)) addJob(s, 'search', b, door(nav, b)!, rules.search[size(b)], 0); break;
-    case 'build': { const p = cost(s, c.kind); s.scrap -= p; addJob(s, c.kind, c.b ?? -1, c.kind === 'home' ? door(nav, c.b!)! : c.at, s.mode === 'free' ? 8 : spec(c.kind).work * (has(s, 'mano') ? 0.6 : 1), p); break; }
+    case 'build': { const p = cost(s, c.kind); s.scrap -= p; addJob(s, c.kind, c.b ?? -1, c.kind === 'home' ? door(nav, c.b!)! : c.at, s.mode === 'free' ? 8 : spec(c.kind).work * (has(s, 'mano') ? 0.6 : 1), p, c.who); break; }
     case 'cancel': { const j = s.jobs.find((q) => q.id === c.job)!; s.scrap += j.paid; s.jobs = s.jobs.filter((q) => q !== j); for (const w of s.crews) if (w.job === j.id) { w.job = null; w.path = []; } break; }
     case 'switch': { const t = s.things.find((q) => q.id === c.id)!; t.on = !t.on; break; }
     case 'remove': { const t = s.things.find((q) => q.id === c.id)!; s.things = s.things.filter((q) => q !== t); s.scrap += Math.floor(cost(s, t.kind) / 2); break; }
-    case 'feed': { s.power--; if (c.id === 0) s.church = Math.min(churchHp(s), s.church + churchHp(s) * 0.3); else { const t = s.things.find((q) => q.id === c.id)!, m = maxHp(s, t); t.hp = Math.min(m, t.hp + m * rules.feed); t.fed++; } const l = lamps(s).find((q) => q.id === c.id)!; burnBack(s, l.at, l.r + 24); break; }
+    case 'feed': { s.power--; s.tally.fed++; const f = rules.feed * (s.role === 'spark' ? 1.5 : 1); if (c.id === 0) s.church = Math.min(churchHp(s), s.church + churchHp(s) * f * 0.55); else { const t = s.things.find((q) => q.id === c.id)!, m = maxHp(s, t); t.hp = Math.min(m, t.hp + m * f); t.fed++; } const l = lamps(s).find((q) => q.id === c.id)!; burnBack(s, l.at, l.r + 24); break; }
     case 'dusk': s.minute = dayEnd(s); break;
     case 'card': take(s, c.card); morning(s, nav); break;
     case 'answer': answer(s, nav, c.a); break;
+    case 'role': become(s, c.role); s.name = c.name.slice(0, 20); muster(s, nav); break;
+    case 'guide': { const q = s.call!; s.power--; s.people += q.n; s.tally.rescued += q.n; s.tally.guided += q.n; s.today.saved += q.n; s.call = null; muster(s, nav); break; }
+    case 'bell': s.rung = true; s.bell = rules.bell; break;
+    case 'gentle': s.ease = 0.75; s.power += 3; break;
+    case 'stay': s.after = true; s.phase = 'dawn'; deal(s); if (!s.offer.length) morning(s, nav); break;
     case 'mine': s.mine = { b: c.b, name: c.name.slice(0, 24) }; break;
     case 'paint': if (c.color) s.paint[c.b] = c.color; else delete s.paint[c.b]; break;
   }
@@ -257,9 +318,13 @@ function answer(s: State, nav: Nav, a: 0 | 1) {
   }
   if (e === 'norte') { if (a === 0) { s.ease = 0.72; s.minute = Math.min(dayEnd(s) - 1, s.minute + 90); } else { s.ease = 1.12; s.rations += 12; } }
   if (e === 'porches') { if (a === 0) s.roadHold = 1; else s.homeHold = 1; }
+  if (e === 'dog') { if (a === 0) towels(s, nav, 2, 150); else { s.rations = Math.max(0, s.rations - 1); s.dog = true; } }
+  if (e === 'boda') { if (a === 0) { s.rations -= 4; s.quick = true; s.homeHold = 0.5; s.minute = Math.min(dayEnd(s) - 1, s.minute + 60); } else s.scrap += 5; }
+  if (e === 'sonidero') { if (a === 0) { s.power -= 2; s.quick = true; s.ease = 0.85; } else { s.scrap += 9; s.power += 1; } }
+  if (e === 'voices') { if (a === 0) { s.power -= 2; s.people += 4; s.tally.rescued += 4; s.today.saved += 4; } else s.ease = 0.8; }
   muster(s, nav);
 }
-function take(s: State, c: Card) { s.cards.push(c); if (c === 'barril') s.rations += 16; if (c === 'sol') s.power += 4; if (c === 'nopal') s.rations += 5; if (c === 'cantaro') s.rations += 5; s.offer = []; }
+function take(s: State, c: Card) { const had = lines(s).length; s.cards.push(c); const won = lines(s).length - had; if (won > 0) { s.power += rules.line.power * won; s.rations += rules.line.rations * won; } if (c === 'barril') s.rations += 16; if (c === 'sol') s.power += 4; if (c === 'nopal') s.rations += 5; if (c === 'cantaro') s.rations += 5; s.offer = []; }
 
 // ---- time ----
 export function step(s: State, nav: Nav, notes: Note[] = []): void {
@@ -267,33 +332,44 @@ export function step(s: State, nav: Nav, notes: Note[] = []): void {
   s.steps++;
   if (s.phase === 'day') {
     work(s, nav, notes); s.minute++;
-    if (s.mode === 'story' && s.minute === 720 && EVENTS[s.day] && !s.seen.includes(EVENTS[s.day])) s.event = EVENTS[s.day];
+    if (s.mode === 'story' && s.minute === 720 && eventFor(s) && !s.seen.includes(eventFor(s)!)) s.event = eventFor(s)!;
     if (s.minute >= dayEnd(s)) nightfall(s, nav);
   } else {
     s.minute++; const drains = new Map<number, number>();
-    if (s.mode === 'story') flow(s, s.white, lamps(s), (id, n) => drains.set(id, (drains.get(id) ?? 0) + n));
+    if (s.mode === 'story') { const ls = lamps(s); if (s.bell > 0) s.bell--; else flow(s, s.white, ls, (id, n) => drains.set(id, (drains.get(id) ?? 0) + n), (s.minute - dayEnd(s)) / rules.nightLength); lend(s, ls); knock(s, notes); }
     for (const [id, n] of drains) { if (id === 0) s.church -= n; else { const t = s.things.find((q) => q.id === id)!; t.hp -= n; if (t.hp <= 0) { t.hp = 0; t.lit = false; notes.push({ k: 'out', at: t.at, text: {} }); } } }
     if (s.church <= 0 || s.white[cellAt(churchLight)] >= 60) { s.church = 0; s.phase = 'lost'; s.cause = 'church'; return; }
     if (s.minute >= nightEnd(s)) sunrise(s, nav, notes);
   }
 }
+/** Somebody at the edge of the light, calling. Lighting their way costs a battery you may want later. */
+function knock(s: State, notes: Note[]) {
+  const t = s.minute - dayEnd(s);
+  if (s.call) { if (s.minute >= s.call.until || isWhite(s, s.call.at)) { notes.push({ k: 'gone', at: s.call.at, text: {} }); s.call = null; } return; }
+  if (s.day < 2 || !(t === 55 + Math.floor(roll(s.seed, s.day, 81) * 40) || (s.day > 3 && t === 165 + Math.floor(roll(s.seed, s.day, 82) * 40)))) return;
+  let best = -1, v = -1; for (let j = 2; j < M - 2; j++) for (let i = 2; i < M - 2; i++) { const c = j * M + i; if (s.white[c] >= 30) continue; if (![2, -2, 2 * M, -2 * M].some((d) => s.white[c + d] >= 60) || [1, -1, M, -M].some((d) => s.white[c + d] >= 60)) continue; const q = roll(s.seed, c, s.day, t); if (q > v) { v = q; best = c; } }
+  if (best < 0) return; const at: EN = [mid(best % M), mid(Math.floor(best / M))]; s.call = { at, until: s.minute + rules.call * (s.dog ? 2 : 1), n: 2 + (roll(s.seed, s.day, t) > 0.6 ? 1 : 0) }; notes.push({ k: 'call', at, text: { n: s.call.n } });
+}
 export const nightEnd = (s: State) => dayEnd(s) + rules.nightLength;
+export const lead = (c: { id: number }) => LEADS[(c.id - 1) % LEADS.length];
 function work(s: State, nav: Nav, notes: Note[]) {
-  const free = s.mode === 'free', speed = rules.walk * (has(s, 'bota') ? 1.45 : 1) * (s.quick ? 1.25 : 1) * (free ? 5 : 1), pace = (has(s, 'musico') ? 1.2 : 1) * (s.things.some((t) => t.kind === 'kiosk') ? 1.2 : 1) * (s.quick ? 1.25 : 1);
+  const free = s.mode === 'free', speed = rules.walk * (has(s, 'bota') ? 1.45 : 1) * (s.role === 'map' ? 1.2 : 1) * (s.quick ? 1.25 : 1) * (free ? 5 : 1), pace = (has(s, 'musico') ? 1.2 : 1) * (s.things.some((t) => t.kind === 'kiosk') ? 1.2 : 1) * (s.quick ? 1.25 : 1);
   for (const j of s.jobs) {
     if (s.crews.some((c) => c.job === j.id)) continue;
-    const c = s.crews.filter((q) => q.job === null).sort((a, b) => dist(a.pos, j.at) - dist(b.pos, j.at) || a.id - b.id)[0]; if (!c) break;
+    // Whoever would be done first takes it, unless the player asked for somebody.
+    const eta = (c: Crew) => dist(c.pos, j.at) / (speed * lead(c).drive) + j.left / (pace * (j.kind === 'search' ? lead(c).search : lead(c).build * (s.role === 'hands' ? 1.25 : 1)));
+    const c = s.crews.filter((q) => q.job === null && (!j.who || j.who === q.id || !s.crews.some((x) => x.id === j.who))).sort((a, b) => eta(a) - eta(b) || a.id - b.id)[0]; if (!c) continue;
     c.job = j.id; c.path = nav.route(c.pos, j.at, 'truck')?.points.slice(1) ?? [j.at];
   }
   for (const c of s.crews) {
     const j = s.jobs.find((q) => q.id === c.job); if (!j) { c.job = null; continue; }
-    let go = speed;
+    let go = speed * lead(c).drive;
     while (c.path.length && go > 0) { const t = c.path[0], d = dist(c.pos, t); if (d <= go) { c.pos = t; c.path.shift(); go -= d; } else { c.pos = [c.pos[0] + ((t[0] - c.pos[0]) * go) / d, c.pos[1] + ((t[1] - c.pos[1]) * go) / d]; go = 0; } }
     if (c.path.length) continue;
-    j.left -= pace; if (j.left > 0) continue;
+    j.left -= pace * (j.kind === 'search' ? lead(c).search : lead(c).build * (s.role === 'hands' ? 1.25 : 1)); if (j.left > 0) continue;
     s.jobs = s.jobs.filter((q) => q !== j); c.job = null;
-    if (j.kind === 'search') loot(s, nav, j, notes);
-    else { const at = j.kind === 'home' ? B[j.b].centroid : j.at; s.things.push({ id: s.next++, kind: j.kind, at, b: j.b, on: true, hp: spec(j.kind).hp, lit: false, fed: 0 }); notes.push({ k: 'built', at, text: {}, b: j.b }); }
+    if (j.kind === 'search') loot(s, nav, j, lead(c), notes);
+    else { s.today.built++; const at = j.kind === 'home' ? B[j.b].centroid : j.at; s.things.push({ id: s.next++, kind: j.kind, at, b: j.b, on: true, hp: spec(j.kind).hp, lit: false, fed: 0 }); notes.push({ k: 'built', at, text: {}, b: j.b }); }
   }
 }
 export function finds(s: State, b: number): { rations: number; scrap: number; power: number } {
@@ -303,14 +379,14 @@ export function finds(s: State, b: number): { rations: number; scrap: number; po
   return { rations: 4 + Math.floor(r(1) * 5), scrap: 5 + Math.floor(r(2) * 4), power: 2 + Math.floor(r(3) * 3) };
 }
 export const KEEPSAKES = 12;
-function loot(s: State, nav: Nav, j: Job, notes: Note[]) {
-  s.searched.push(j.b); s.tally.searched++;
-  const f = finds(s, j.b), at = B[j.b].centroid; s.rations += f.rations; s.scrap += f.scrap; s.power += f.power; notes.push({ k: 'found', at, text: { ...f }, b: j.b });
-  const t = s.towels.find((q) => q.b === j.b); if (t) { s.towels = s.towels.filter((q) => q !== t); s.people += t.n; s.tally.rescued += t.n; notes.push({ k: 'saved', at, text: { people: t.n }, b: j.b }); muster(s, nav); }
+function loot(s: State, nav: Nav, j: Job, by: (typeof LEADS)[number], notes: Note[]) {
+  s.searched.push(j.b); s.tally.searched++; s.today.searched++; s.today.streets[streetOf[j.b]] = (s.today.streets[streetOf[j.b]] ?? 0) + 1;
+  const f = finds(s, j.b); for (const k of ['rations', 'scrap', 'power'] as const) f[k] += by.find[k] ?? 0; const at = B[j.b].centroid; s.rations += f.rations; s.scrap += f.scrap; s.power += f.power; notes.push({ k: 'found', at, text: { ...f }, b: j.b });
+  const t = s.towels.find((q) => q.b === j.b); if (t) { s.towels = s.towels.filter((q) => q !== t); s.people += t.n; s.tally.rescued += t.n; s.today.saved += t.n; notes.push({ k: 'saved', at, text: { people: t.n }, b: j.b }); muster(s, nav); }
   if (s.found.length < KEEPSAKES && s.tally.searched % 7 === 4) { s.found.push(j.b); notes.push({ k: 'keepsake', at, text: { n: s.found.length - 1 }, b: j.b }); }
 }
 function nightfall(s: State, nav: Nav) {
-  s.phase = 'night'; s.minute = dayEnd(s); s.church = churchHp(s);
+  s.phase = 'night'; s.minute = dayEnd(s); s.church = churchHp(s); s.rung = false; s.bell = 0; s.call = null;
   for (const c of s.crews) { c.pos = nav.access.church; c.path = []; c.job = null; }
   // Nearest the church first, so a short battery bank darkens the edge and not the middle.
   for (const t of [...s.things].sort((a, b) => Math.hypot(...a.at) - Math.hypot(...b.at) || a.id - b.id)) { const q = spec(t.kind); t.fed = 0; t.lit = false; if (!q.r || !t.on) continue; if (s.mode === 'free' || s.power >= q.burn) { if (s.mode === 'story') s.power -= q.burn; t.lit = true; t.hp = maxHp(s, t); } }
@@ -330,15 +406,19 @@ function sunrise(s: State, nav: Nav, notes: Note[]) {
   const want = eats(s), ate = Math.min(want, s.rations), hungry = s.mode === 'free' ? 0 : want - ate; s.rations -= s.mode === 'free' ? 0 : ate;
   const left = hungry ? Math.min(Math.max(0, s.people - 4), Math.ceil(hungry * 0.7)) : 0; s.people -= left;
   s.tally.best = Math.max(s.tally.best, clear(s)); for (const t of s.things) t.lit = false;
+  s.call = null; s.log.push({ day: s.day, kind: s.kind, street: Object.entries(s.today.streets).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '', searched: s.today.searched, saved: s.today.saved, built: s.today.built, lost, back, gone, home });
   s.dawn = { day: s.day, ate, hungry, left, made: m, lost, back, home, gone, road }; notes.push({ k: 'ready', at: [0, 0], text: {} });
-  if (s.mode === 'story' && s.day >= rules.nights && road >= rules.roadNeeded) { s.phase = 'won'; return; }
+  if (s.mode === 'story' && !s.after && s.day >= rules.nights && road >= rules.roadNeeded[s.level]) { s.phase = 'won'; return; }
   s.phase = 'dawn';
   if (s.mode === 'free') { morning(s, nav); return; }
-  s.offer = CARDS.filter((c) => !s.cards.includes(c)).sort((a, b) => roll(s.seed, CARDS.indexOf(a), s.day, 31) - roll(s.seed, CARDS.indexOf(b), s.day, 31)).slice(0, 3);
-  if (!s.offer.length) morning(s, nav);
+  deal(s); if (!s.offer.length) morning(s, nav);
 }
+function deal(s: State) { s.offer = CARDS.filter((c) => !s.cards.includes(c)).sort((a, b) => roll(s.seed, CARDS.indexOf(a), s.day, 31) - roll(s.seed, CARDS.indexOf(b), s.day, 31)).slice(0, 3); }
+/** The first and seventh nights are always a wall, one to learn on and one to finish on. Between them the seed decides, and no kind comes twice running. */
+function kindFor(s: State): NightKind { if (s.day === 1 || s.day === 7) return 'wall'; const pool = (['ring', 'fingers', 'hush', 'wall'] as NightKind[]).filter((k) => k !== s.kind && !(k === 'wall' && s.day === 6)); return pool[Math.floor(roll(s.seed, s.day, 47) * pool.length)]; }
 function morning(s: State, nav: Nav) {
   s.day++; s.phase = 'day'; s.minute = rules.dayStart; s.ease = 1; s.quick = false; s.roadHold = 0; s.homeHold = 0; s.church = churchHp(s);
+  s.kind = kindFor(s); s.today = { streets: {}, searched: 0, saved: 0, built: 0 };
   const last = s.side, order = SIDES.filter((q) => q !== last); s.side = s.day === 7 ? 'north' : order[Math.floor(roll(s.seed, s.day, 41) * order.length)];
   s.rain = s.day === 3 || (s.day !== 1 && roll(s.seed, s.day, 43) > 0.75); muster(s, nav);
   if (s.mode === 'story') towels(s, nav, 2, 150 + 30 * s.day);

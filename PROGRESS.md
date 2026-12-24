@@ -1,22 +1,28 @@
 # Progress
 
-**Version** 0.4.0. The game opens on **Seven Nights** (`src/hold/`), the main mode since the user asked for a clearer loop, a post-apocalyptic look and a story. The original one-evening game is now **Dispatch**, behind `#dispatch`.
+**Version** 0.5.0. The game opens on **Seven Nights** (`src/hold/`). `docs/direction.md` says what it is and why. The original one-evening game is **Dispatch**, behind `#dispatch`.
 
 ## Seven Nights
 
 | Part | State |
 |---|---|
 | Search, build, hold, draw; three difficulties | Done, played by scripted players and browser tests |
-| Story, radio, six midday choices, 14 cards, 12 keepsakes, arrival scene | Done |
+| Strings of lights, four kinds of night, bell, rescues at the edge, crew leads, lotería board | Done |
+| Name, past, and house chosen from the town as it was | Done |
+| Opening and seven other scenes, captioned and skippable, with a still version | Done |
+| Seven music tracks, 67 spoken lines, four recorded effects, separate volumes | Done, inside the one file. Measured, never listened to |
+| Story so far, who's who, how it works, the church wall | Done |
+| Nights after the ending, and an easier retry | Done |
 | Build freely, paint, name a house, street finder | Done |
-| Sound | Done, generated in the browser. Never heard on real speakers |
 | Phone portrait and landscape | Done in emulated Chromium |
 
-Scripted players on normal: doing nothing always loses (nights 5 to 10 over nine seeds). A player who builds toward International Boulevard won on night 7, on night 10, and not by night 10, across three seeds. On hard, none had won by night 10. Easy forgives a lot.
+**Save version** 2. Version 1 games open and carry on.
 
-**Not verified:** no person has played it, so pace, fun and difficulty are guesses. No real graphics card, real phone or Safari has been tried.
+Scripted players on Tense: doing nothing loses on night 4. Building toward the road with a few batteries kept back won on night 7 or 8 over six seeds. Spending every battery usually takes ten nights or more. On Cruel the careful player won on nights 7 and 9.
 
-**Next:** watch three people play the first two nights, ideally people from Laredo, and fix whatever they misread.
+**Not verified:** no person has played it or heard it. Fun, pace, voices and music are unjudged. No real graphics card, real phone or Safari has been tried. The file is about 10 MB, so the first load on a slow phone may take a while.
+
+**Next:** listen to all of it once, with someone from Laredo. Then watch three people play the first two nights and fix whatever they misread.
 
 # Dispatch
 

@@ -21,14 +21,16 @@ const act = (p, a, arg) => p.locator(`[data-act="${a}"]${arg === undefined ? '' 
 // Seven Nights: what a player does, by mouse or finger.
 const hit = (p, a, v) => p.locator(`[data-a="${a}"]${v === undefined ? '' : `[data-v="${v}"]`}`).first();
 const tapHouse = async (p, touch, pick) => { const q = await p.evaluate(`(() => { const b = (${pick})(game); const c = game.where(b); const r = game.stage.project(c, 4); return { b, x: r.x, y: r.y, top: document.elementFromPoint(r.x, r.y)?.tagName }; })()`); check(q.top === 'CANVAS', `building ${q.b} is not behind a panel (${q.top} at ${Math.round(q.x)}, ${Math.round(q.y)})`); await (touch ? p.touchscreen.tap(q.x, q.y) : p.mouse.click(q.x, q.y)); return q.b; };
-const run = (p, until) => p.evaluate(`(() => { let i = 0; const f = ${until}; while (!f(game.state) && i++ < 2500) { if (game.state.event) game.do({ k: 'answer', a: 1 }) || game.do({ k: 'answer', a: 0 }); game.stepOnce(); } game.draw(); return f(game.state); })()`);
+const run = (p, until) => p.evaluate(`(() => { let i = 0; const f = ${until}; while (!f(game.state) && i++ < 2500) { if (game.film) game.act('skip', ''); if (game.state.event) game.do({ k: 'answer', a: 1 }) || game.do({ k: 'answer', a: 0 }); game.stepOnce(); } if (game.film) game.act('skip', ''); game.draw(); return f(game.state); })()`);
 const settled = async (p) => { let a = ''; for (let i = 0; i < 40; i++) { await p.waitForTimeout(250); const b = await p.evaluate(() => { const r = game.stage.rig; return [r.dist, r.target.x, r.target.z, r.pitch].map((n) => n.toFixed(0)).join(); }); if (a === b && i > 2) return; a = b; } };
+/** Past the opening, the questions and the house, to the first morning. */
+const morning = async (p, touch) => { const go = async (a, v) => (touch ? hit(p, a, v).tap() : hit(p, a, v).click()); await go('story'); check(await p.evaluate(() => game.film?.name === 'prologue'), 'the story opens on its opening'); await go('skip'); await go('met'); await go('later'); };
 const small = (p) => p.evaluate(() => [...document.querySelectorAll('#hold button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5); }).map((b) => b.textContent.trim() || b.ariaLabel));
 
 const scenarios = {
   async 'nights: search, build, hold, draw, reload'(b) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx, { nights: true });
-    await hit(p, 'story').click(); await hit(p, 'modal', '').click(); await hit(p, 'speed', '0').click(); await settled(p);
+    await morning(p); await hit(p, 'speed', '0').click(); await settled(p);
     const h = await tapHouse(p, false, '(g) => g.near()[0]'); check((await state(p, '(s) => s.jobs.map((j) => j.b)')).includes(h), 'one click sends a crew to the house');
     check(await run(p, `(s) => s.searched.includes(${h})`), 'the crew gets there and searches it');
     const scrap = await state(p, '(s) => s.scrap'); await p.evaluate(() => { const g = game, d = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] }[g.state.side]; g.stage.rig.fly([d[0] * 190, d[1] * 190], 260, false, 0, 0.9); g.stage.rig.snap(); }); await hit(p, 'tool', 'lamp').click();
@@ -48,14 +50,25 @@ const scenarios = {
   },
   async 'nights: phone portrait by touch'(b) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await open(ctx, { nights: true });
-    check(!(await small(p)).length, 'title targets are at least 44 px'); await hit(p, 'story').tap(); await hit(p, 'modal', '').tap(); await hit(p, 'speed', '0').tap(); await settled(p);
+    check(!(await small(p)).length, 'title targets are at least 44 px'); await morning(p, true); await hit(p, 'speed', '0').tap(); await settled(p);
     const h = await tapHouse(p, true, '(g) => g.near().find((b) => { const q = g.stage.project(g.where(b), 4); return document.elementFromPoint(q.x, q.y)?.tagName === "CANVAS"; }) ?? g.near()[0]'); check((await state(p, '(s) => s.jobs.map((j) => j.b)')).includes(h), 'a tap sends a crew');
     const s = await small(p); check(!s.length, `touch targets under 44 px: ${s}`); check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing overflows sideways');
     await hit(p, 'close').tap(); await hit(p, 'tool', 'lamp').tap(); await p.touchscreen.tap(195, 480); check(await p.evaluate(() => game.tool !== null || game.state.jobs.some((j) => j.kind === 'lamp')), 'a tap places or explains'); await p.screenshot({ path: `${out}/nights-phone.png` }); return p;
   },
   async 'nights: larger text and a short landscape phone'(b) {
     const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), p = await open(ctx, { nights: true, prefs: { text: 1.2 } });
-    await hit(p, 'story').tap(); await hit(p, 'modal', '').tap(); await p.waitForTimeout(500); const s = await small(p); check(!s.length, `touch targets under 44 px: ${s}`); check(await p.evaluate(() => { const r = (i) => document.getElementById(i).getBoundingClientRect(); return r('h-mid').right <= r('h-stock').left && r('h-goal').bottom <= innerHeight; }), 'the bars do not collide'); await p.screenshot({ path: `${out}/nights-landscape.png` }); return p;
+    await morning(p, true); await p.waitForTimeout(500); const s = await small(p); check(!s.length, `touch targets under 44 px: ${s}`); check(await p.evaluate(() => { const r = (i) => document.getElementById(i).getBoundingClientRect(); return r('h-mid').right <= r('h-stock').left && r('h-goal').bottom <= innerHeight; }), 'the bars do not collide'); await p.screenshot({ path: `${out}/nights-landscape.png` }); return p;
+  },
+
+  async 'nights: the opening plays through, then asks who you are and which house is yours'(b) {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx, { nights: true, prefs: { sound: true } });
+    await hit(p, 'story').click(); const said = await p.evaluate(() => { const f = game.film, all = new Set(), hand = f.hand, voice = hand.voice; hand.voice = (id) => all.add(id); let n = 0; while (!f.over && n++ < 2000) f.update(0.1); hand.voice = voice; return { all: [...all], len: f.time }; });
+    check(said.all.length === 9 && said.len > 60 && said.len < 100, `every line is spoken once in about a minute and a quarter (${said.all.length}, ${said.len})`);
+    await hit(p, 'role', 'map').click(); await p.locator('#h-modal input').fill('Rosa <b>'); await hit(p, 'met').click(); check(await state(p, "(s) => s.role === 'map' && s.name === 'Rosa <b>'"), 'the game knows who is playing');
+    const h = await tapHouse(p, false, "(g) => [...Array(858).keys()].find((b) => { const c = g.where(b), q = g.stage.project(c, 4); return Math.hypot(...c) > 120 && q.y < 480 && q.y > 60 && g.building(q.x, q.y) === b && document.elementFromPoint(q.x, q.y)?.tagName === 'CANVAS'; })");
+    await p.locator('#h-info input').fill('Our house'); await hit(p, 'mine').click(); check(await state(p, `(s) => s.mine.b === ${h} && s.day === 1`), 'a house is chosen and the first day begins');
+    await p.waitForFunction(() => game.sound.score?.now.live.includes('day') && game.sound.score.now.speaking, null, { timeout: 20000 }); await p.waitForFunction(() => /Fifteen of us/.test(document.getElementById('h-radio').textContent), null, { timeout: 25000 });
+    await run(p, "(s) => s.phase === 'night'"); await p.waitForFunction(() => game.sound.score.now.live.includes('night') && game.sound.score.now.live.includes('danger'), null, { timeout: 20000 }); await hit(p, 'bell').click(); check(await state(p, '(s) => s.rung && s.bell > 0'), 'the bell rings once'); check(await hit(p, 'bell').isDisabled(), 'and only once'); return p;
   },
 
   async 'first trip, double click, save and reload mid-trip'(b) {
@@ -117,10 +130,13 @@ const scenarios = {
   },
 };
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }); let bad = 0; const only = process.argv[2];
-  await Promise.all(Object.entries(scenarios).filter(([n]) => !only || n.includes(only)).map(async ([name, f]) => {
-    const t = Date.now();
+  let bad = 0; const only = process.argv[2];
+  // Three at a time, each in its own browser. Pages in one browser share a single drawing process, and without a graphics card they starve each other.
+  const queue = Object.entries(scenarios).filter(([n]) => !only || n.includes(only)), one = async ([name, f]) => {
+    const t = Date.now(), b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
     try { const p = await f(b); check(!p.errors.length, p.errors.join('; ')); console.log(`ok    ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { bad++; console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 6).join(' | ')}`); }
-  }));
-  await b.close(); process.exit(bad ? 1 : 0);
+    await b.close();
+  };
+  await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift()); }));
+  process.exit(bad ? 1 : 0);
 })();

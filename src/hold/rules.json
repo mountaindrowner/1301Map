@@ -1,9 +1,9 @@
 {
   "cell": 10, "startRadius": 235,
-  "dayStart": 390, "dayEnd": 1217, "nightLength": 300, "nights": 7, "roadNeeded": 0.85,
+  "dayStart": 390, "dayEnd": 1217, "nightLength": 300, "nights": 7, "roadNeeded": { "easy": 0.7, "normal": 0.8, "hard": 0.85 },
   "walk": 14, "crewSize": 5, "maxCrews": 5, "homeSize": 4,
   "start": { "people": 15, "rations": 14, "scrap": 14, "power": 7 },
-  "reach": [70, 82, 94, 106, 118, 130, 142], "pressure": [1, 1.2, 1.4, 1.62, 1.85, 2.1, 2.3],
+  "reach": [70, 82, 94, 106, 118, 130, 142], "pressure": [1.1, 1.45, 1.8, 2.2, 2.6, 3, 3.3],
   "levels": { "easy": 0.72, "normal": 1, "hard": 1.3 },
   "search": { "shed": 75, "house": 125, "hall": 260 },
   "build": {
@@ -18,5 +18,8 @@
     "kiosk": { "scrap": 9, "work": 70, "one": true }
   },
   "church": { "r": 88, "push": 30, "hp": 230 },
-  "drain": 0.036, "feed": 0.55
+  "drain": 0.046, "feed": 0.55, "call": 80, "bell": 30,
+  "string": { "reach": 0.82, "lend": 0.014 },
+  "hush": { "wait": 0.5, "before": 0.2, "after": 1.75 },
+  "line": { "hold": 0.2, "power": 6, "rations": 8 }
 }
