@@ -92,7 +92,7 @@ export function dark(real: State, hand: Stagehand, calm: boolean): Film {
 /** The bus is standing at the church. */
 export function thursday(hand: Stagehand, calm: boolean): Film {
   const say = cues(['i_day', 'm_thursday', 'i_which'], 0.9, 0.7), end = after(say, 1.6);
-  const p = ROAD[0]; return new Film('thursday', null, hand, [{ len: end, say, cam: (t) => ({ at: [p[0] - 6, p[1] + 2], dist: mix(74, 58, t), yaw: mix(-0.5, -0.2, t), pitch: 0.34 }) }, { len: voiceLength('t_won') + 3, say: [[1, 't_won']], cam: (t) => ({ at: [mix(40, 100, t), mix(-10, 150, smooth(t))], dist: mix(150, 420, smooth(t)), yaw: mix(-0.2, 0.1, t), pitch: mix(0.4, 0.62, t) }) }], calm);
+  const p = ROAD[0]; return new Film('thursday', null, hand, [{ len: end, say, cam: (t) => ({ at: [p[0] - 6, p[1] + 2], dist: mix(80, 66, t), yaw: mix(-0.5, -0.2, t), pitch: 0.62 }) }, { len: voiceLength('t_won') + 3, say: [[1, 't_won']], cam: (t) => ({ at: [mix(40, 100, t), mix(-10, 150, smooth(t))], dist: mix(150, 420, smooth(t)), yaw: mix(-0.2, 0.1, t), pitch: mix(0.4, 0.62, t) }) }], calm);
 }
 /** One line for the wall, from what actually happened. */
 export const page = (p: State['log'][number]) => { const n = (k: number, one: string, many: string) => (k ? `${k} ${k === 1 ? one : many}` : ''), day = [p.searched ? `${n(p.searched, 'building', 'buildings')} searched${p.street ? `, mostly on ${p.street}` : ''}` : '', n(p.saved, 'person found', 'people found'), p.built ? `${p.built} built` : ''].filter(Boolean).join('. '), night = p.lost ? `Lost ${p.lost}.` : 'Every light held.'; return `${day ? `${day}. ` : ''}${words.kinds[p.kind][0]} came. ${night}${p.home ? ` ${n(p.home, 'person', 'people')} walked home.` : ''}`; };
