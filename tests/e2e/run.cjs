@@ -9,8 +9,10 @@ async function open(ctx, settings = {}) {
   const p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
   p.on('request', (r) => { if (/^https?:/.test(r.url())) p.errors.push(`network request: ${r.url()}`); });
-  await p.addInitScript((s) => { if (!localStorage.getItem('tml-settings')) localStorage.setItem('tml-settings', JSON.stringify(s)); if (!localStorage.getItem('tml-prefs')) localStorage.setItem('tml-prefs', JSON.stringify({ quality: 'low', sound: false, ...(s.prefs ?? {}) })); }, { quality: 'low', motion: true, ...settings });
-  await p.goto(file('dist/offline/TwoMilesLeft.html') + (settings.nights ? '' : '#dispatch')); await p.waitForFunction(() => !!window.game, null, { timeout: 30000 });
+  // Settings go in from the page itself, then it loads again. An init script that reads localStorage makes Chromium return empty storage on some reloads, even on a blank page.
+  const url = file('dist/offline/TwoMilesLeft.html') + (settings.nights ? '' : '#dispatch'); await p.goto(url);
+  await p.evaluate((s) => { localStorage.setItem('tml-settings', JSON.stringify(s)); localStorage.setItem('tml-prefs', JSON.stringify({ quality: 'low', sound: false, ...(s.prefs ?? {}) })); }, { quality: 'low', motion: true, ...settings });
+  await p.reload(); await p.waitForFunction(() => !!window.game, null, { timeout: 30000 });
   return p;
 }
 const spot = (p, site) => p.evaluate((id) => { const g = game, a = g.nav.access[id]; return g.stage.project(a, 0.5); }, site);
@@ -35,9 +37,7 @@ const scenarios = {
     check(await run(p, "(s) => s.things.some((t) => t.kind === 'lamp')"), 'and it gets built'); await hit(p, 'dusk').click(); check(await run(p, "(s) => s.phase === 'night' && s.things[0].hp < 0.6 * 100"), 'the white wears down a light at the edge');
     const w = await state(p, '(s) => [s.power, s.things[0].hp]'); await hit(p, 'weak').click(); const w2 = await state(p, '(s) => [s.power, s.things[0].hp]'); check(w2[0] === w[0] - 1 && w2[1] > w[1], 'feeding costs one power and brings it back');
     check(await run(p, "(s) => s.phase === 'dawn'"), 'dawn comes'); await p.screenshot({ path: `${out}/nights-dawn.png` }); await p.locator('.cards button').first().click(); check(await state(p, '(s) => s.day === 2 && s.cards.length === 1'), 'one card drawn, day two begins');
-    const before = await state(p, '(s) => JSON.stringify(s.things)');
-    // Headless Chromium on a starved machine can hand a page all-empty storage if it reloads right on the heels of a write.
-    await p.waitForTimeout(1500); await p.reload(); await p.waitForFunction(() => !!window.game); await hit(p, 'continue').click(); check((await state(p, '(s) => JSON.stringify(s.things)')) === before, 'a reload keeps the city'); return p;
+    const before = await state(p, '(s) => JSON.stringify(s.things)'); await p.reload(); await p.waitForFunction(() => !!window.game); await hit(p, 'continue').click(); check((await state(p, '(s) => JSON.stringify(s.things)')) === before, 'a reload keeps the city'); return p;
   },
   async 'nights: build freely, light, name and paint a house'(b) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx, { nights: true });
