@@ -30,6 +30,19 @@ Where the build departs from `GAME.md`, or fills a gap it leaves open.
 - On portrait phones the opening camera pulls back so both first leads are in view, and hints move under the top bar.
 - Export to a file is hidden when the game runs inside another page, where browsers block downloads.
 
+## Seven Nights
+
+| Decision | Why |
+|---|---|
+| A new main mode with a one-sentence loop; the guide's game stays as Dispatch. | The user could not tell what the loop was. |
+| Buildings look ruined. The guide wants most of them sound. | The user asked for post-apocalyptic. Damage is picked by building number and says nothing about a real place. |
+| The white covers streets that are on the map. Nothing outside the map is ever drawn. | Same rule as before: no invented geography. |
+| Radio distances (34, 25, 14, 9, 4, 2 miles) are approximate and nobody in the game calls them exact. | They follow I-35 landmarks but were not measured. |
+| No character, note or event is tied to an address. The player may name a house; the name stays in their browser. | Real people live here. |
+| Cards use traditional lotería names with new drawings. | The well-known card art belongs to someone. |
+| `lost` saves reload from the last morning. | Losing a week to one bad night is not fun. |
+| The new mode has its own simulation, save and screen code. | Sharing Dispatch's state would have meant migrating it for no gain. |
+
 ## Playtest evidence
 
 None yet. Add dated notes here, using the table in guide §16.

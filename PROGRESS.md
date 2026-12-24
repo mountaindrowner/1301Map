@@ -1,8 +1,28 @@
 # Progress
 
+**Version** 0.4.0. The game opens on **Seven Nights** (`src/hold/`), the main mode since the user asked for a clearer loop, a post-apocalyptic look and a story. The original one-evening game is now **Dispatch**, behind `#dispatch`.
+
+## Seven Nights
+
+| Part | State |
+|---|---|
+| Search, build, hold, draw; three difficulties | Done, played by scripted players and browser tests |
+| Story, radio, six midday choices, 14 cards, 12 keepsakes, arrival scene | Done |
+| Build freely, paint, name a house, street finder | Done |
+| Sound | Done, generated in the browser. Never heard on real speakers |
+| Phone portrait and landscape | Done in emulated Chromium |
+
+Scripted players on normal: doing nothing always loses (nights 5 to 10 over nine seeds). A player who builds toward International Boulevard won on night 7, on night 10, and not by night 10, across three seeds. On hard, none had won by night 10. Easy forgives a lot.
+
+**Not verified:** no person has played it, so pace, fun and difficulty are guesses. No real graphics card, real phone or Safari has been tried.
+
+**Next:** watch three people play the first two nights, ideally people from Laredo, and fix whatever they misread.
+
+# Dispatch
+
 **Playable now:** Gates 0 to 3 of `docs/GAME.md` §15. One evening in the supplied 1.1 km square, from the first radio call to the street celebration at 00:17, about 35 real minutes at normal speed. Play can continue after that, but no new story follows.
 
-**Version** 0.3.0 · **save schema** 1 · **map** `legacy/district.json`, unchanged (checksum tested)
+**Save schema** 1 · **map** `legacy/district.json`, unchanged (checksum tested)
 
 ## Gates
 
@@ -39,7 +59,7 @@ The cause was a dead end: garden produce filled the hall, so the kitchen had no 
 
 ## Known gaps
 
-- No sound. English only. No Story or Hard modes. The seed is saved but does not vary the scenario.
+- No sound in Dispatch. English only. No Story or Hard modes. The seed is saved but does not vary the scenario.
 - See `docs/decisions.md` for every departure from the guide.
 
 ## Next playable task

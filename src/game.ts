@@ -136,6 +136,7 @@ export class Game {
     if (!['load', 'restart'].includes(a)) ui.confirm = null;
     switch (a) {
       case 'begin': this.begin(); break;
+      case 'leave': location.hash = ''; location.reload(); break;
       case 'continue': this.tryLoad(ui.saves[0]); break;
       case 'modal': ui.modal = arg as Modal; if (arg === 'routes') ui.route.error = ''; break;
       case 'close': ui.modal = null; break;

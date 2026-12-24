@@ -1,4 +1,4 @@
-import './style.css';
+import css from './style.css?inline';
 import { SITE_IDS, type SiteId, siteBuilding } from '../geo/geo';
 import type { Travel } from '../geo/nav';
 import type { Game } from '../game';
@@ -21,6 +21,7 @@ export class UI {
   saves: SaveFile[] = []; confirm: string | null = null;
   route = { from: 'well' as SiteId, to: 'church' as SiteId, vehicle: 'foot' as Travel, cargo: { water: 4 } as Inv, back: {} as Inv, error: '' };
   constructor(private g: Game) {
+    document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
     $('ui').innerHTML = `<div id="top"><div id="clock" class="panel"></div><div id="needs" class="panel"></div></div>
 <div id="left"><div id="tabs"></div><div id="crews" style="display:grid;gap:8px"></div></div>
 <div id="dock"><div id="toast" class="panel hidden" role="status"></div><div id="coach" class="panel hidden"></div><div id="draft" class="panel hidden"></div></div>
@@ -67,7 +68,7 @@ export class UI {
   private title() {
     const cont = this.saves[0];
     return `<div><h1>${tr.title}</h1><p class="lead">The world ends two miles from your front door. Bring it back one neighborhood at a time.</p>
-<div class="rowx">${cont ? bt('continue', `Continue from ${hhmm(cont.header.tick)}, day ${Math.floor((cont.header.tick + balance.clock.startMinute) / 1440) + 1}`, { cls: 'go' }) + bt('begin', 'Start a new evening') : bt('begin', 'Begin the first evening', { cls: 'go' })}${bt('modal', 'Settings and credits', { arg: 'menu' })}</div>
+<div class="rowx">${cont ? bt('continue', `Continue from ${hhmm(cont.header.tick)}, day ${Math.floor((cont.header.tick + balance.clock.startMinute) / 1440) + 1}`, { cls: 'go' }) + bt('begin', 'Start a new evening') : bt('begin', 'Begin the first evening', { cls: 'go' })}${bt('modal', 'Settings and credits', { arg: 'menu' })}${bt('leave', 'All games')}</div>
 <p class="small">${tr.fiction}</p><p class="small dim" style="margin-top:.6rem">Map data © OpenStreetMap contributors and Microsoft Global ML Building Footprints, under ODbL.</p></div>`;
   }
   private clock() {

@@ -1,6 +1,6 @@
 {
   "name": "two-miles-left",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,12 +14,15 @@
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.cjs",
     "simulate": "vite-node scripts/simulate.ts",
+    "nights": "vite-node scripts/nights.ts",
     "pack": "vite build && node scripts/package-offline.mjs"
   },
   "dependencies": {
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@types/node": "22.20.8",
     "@types/three": "0.188.0",
     "typescript": "7.1.2",

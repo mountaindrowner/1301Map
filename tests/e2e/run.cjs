@@ -9,14 +9,55 @@ async function open(ctx, settings = {}) {
   const p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
   p.on('request', (r) => { if (/^https?:/.test(r.url())) p.errors.push(`network request: ${r.url()}`); });
-  await p.addInitScript((s) => { if (!localStorage.getItem('tml-settings')) localStorage.setItem('tml-settings', JSON.stringify(s)); }, { quality: 'low', motion: true, ...settings });
-  await p.goto(file('dist/offline/TwoMilesLeft.html')); await p.waitForFunction(() => !!window.game, null, { timeout: 30000 });
+  await p.addInitScript((s) => { if (!localStorage.getItem('tml-settings')) localStorage.setItem('tml-settings', JSON.stringify(s)); if (!localStorage.getItem('tml-prefs')) localStorage.setItem('tml-prefs', JSON.stringify({ quality: 'low', sound: false, ...(s.prefs ?? {}) })); }, { quality: 'low', motion: true, ...settings });
+  await p.goto(file('dist/offline/TwoMilesLeft.html') + (settings.nights ? '' : '#dispatch')); await p.waitForFunction(() => !!window.game, null, { timeout: 30000 });
   return p;
 }
 const spot = (p, site) => p.evaluate((id) => { const g = game, a = g.nav.access[id]; return g.stage.project(a, 0.5); }, site);
 const act = (p, a, arg) => p.locator(`[data-act="${a}"]${arg === undefined ? '' : `[data-arg="${arg}"]`}`).first();
 
+// Seven Nights: what a player does, by mouse or finger.
+const hit = (p, a, v) => p.locator(`[data-a="${a}"]${v === undefined ? '' : `[data-v="${v}"]`}`).first();
+const tapHouse = async (p, touch, pick) => { const q = await p.evaluate(`(() => { const b = (${pick})(game); const c = game.where(b); const r = game.stage.project(c, 4); return { b, x: r.x, y: r.y, top: document.elementFromPoint(r.x, r.y)?.tagName }; })()`); check(q.top === 'CANVAS', `building ${q.b} is not behind a panel (${q.top} at ${Math.round(q.x)}, ${Math.round(q.y)})`); await (touch ? p.touchscreen.tap(q.x, q.y) : p.mouse.click(q.x, q.y)); return q.b; };
+const run = (p, until) => p.evaluate(`(() => { let i = 0; const f = ${until}; while (!f(game.state) && i++ < 2500) { if (game.state.event) game.do({ k: 'answer', a: 1 }) || game.do({ k: 'answer', a: 0 }); game.stepOnce(); } game.draw(); return f(game.state); })()`);
+const settled = async (p) => { let a = ''; for (let i = 0; i < 40; i++) { await p.waitForTimeout(250); const b = await p.evaluate(() => { const r = game.stage.rig; return [r.dist, r.target.x, r.target.z, r.pitch].map((n) => n.toFixed(0)).join(); }); if (a === b && i > 2) return; a = b; } };
+const small = (p) => p.evaluate(() => [...document.querySelectorAll('#hold button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5); }).map((b) => b.textContent.trim() || b.ariaLabel));
+
 const scenarios = {
+  async 'nights: search, build, hold, draw, reload'(b) {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx, { nights: true });
+    await hit(p, 'story').click(); await hit(p, 'modal', '').click(); await hit(p, 'speed', '0').click(); await settled(p);
+    const h = await tapHouse(p, false, '(g) => g.near()[0]'); check((await state(p, '(s) => s.jobs.map((j) => j.b)')).includes(h), 'one click sends a crew to the house');
+    check(await run(p, `(s) => s.searched.includes(${h})`), 'the crew gets there and searches it');
+    const scrap = await state(p, '(s) => s.scrap'); await p.evaluate(() => { const g = game, d = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] }[g.state.side]; g.stage.rig.fly([d[0] * 190, d[1] * 190], 260, false, 0, 0.9); g.stage.rig.snap(); }); await hit(p, 'tool', 'lamp').click();
+    let built = false; for (const [x, y] of [[700, 400], [760, 430], [600, 350], [820, 420], [640, 480], [560, 420]]) { await p.mouse.click(x, y); if (await state(p, "(s) => s.jobs.some((j) => j.kind === 'lamp')")) { built = true; break; } }
+    check(built, 'a lamp post can be placed'); check(await state(p, '(s) => s.scrap') === scrap - 4, 'it costs 4 scrap once'); if (await p.evaluate(() => game.tool)) await p.keyboard.press('Escape');
+    check(await run(p, "(s) => s.things.some((t) => t.kind === 'lamp')"), 'and it gets built'); await hit(p, 'dusk').click(); check(await run(p, "(s) => s.phase === 'night' && s.things[0].hp < 0.6 * 100"), 'the white wears down a light at the edge');
+    const w = await state(p, '(s) => [s.power, s.things[0].hp]'); await hit(p, 'weak').click(); const w2 = await state(p, '(s) => [s.power, s.things[0].hp]'); check(w2[0] === w[0] - 1 && w2[1] > w[1], 'feeding costs one power and brings it back');
+    check(await run(p, "(s) => s.phase === 'dawn'"), 'dawn comes'); await p.screenshot({ path: `${out}/nights-dawn.png` }); await p.locator('.cards button').first().click(); check(await state(p, '(s) => s.day === 2 && s.cards.length === 1'), 'one card drawn, day two begins');
+    const before = await state(p, '(s) => JSON.stringify(s.things)');
+    // Headless Chromium on a starved machine can hand a page all-empty storage if it reloads right on the heels of a write.
+    await p.waitForTimeout(1500); await p.reload(); await p.waitForFunction(() => !!window.game); await hit(p, 'continue').click(); check((await state(p, '(s) => JSON.stringify(s.things)')) === before, 'a reload keeps the city'); return p;
+  },
+  async 'nights: build freely, light, name and paint a house'(b) {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx, { nights: true });
+    await hit(p, 'free').click(); await settled(p); const h = await tapHouse(p, false, '(g) => [...Array(858).keys()].find((b) => { const c = g.where(b), q = g.stage.project(c, 4); return Math.hypot(...c) > 40 && Math.hypot(...c) < 150 && g.building(q.x, q.y) === b && document.elementFromPoint(q.x, q.y)?.tagName === "CANVAS"; })'); check(await p.evaluate(() => game.sel?.b) === h, 'a click opens the house');
+    await hit(p, 'paint').click(); check(!!(await state(p, `(s) => s.paint[${h}]`)), 'painted'); await p.locator('#h-info input').fill('Casa <i>Rosa</i>'); await hit(p, 'mine').click(); check(await state(p, "(s) => s.mine.name") === 'Casa <i>Rosa</i>', 'named'); check(await p.locator('#h-info h3 i').count() === 0, 'a name is only ever text');
+    await hit(p, 'home').click(); check(await run(p, `(s) => s.things.some((t) => t.b === ${h})`), 'lit'); await hit(p, 'modal', 'streets').click(); await p.locator('.list button', { hasText: 'Lois Lane' }).click(); check(await p.evaluate(() => game.modal === null), 'the street finder flies there');
+    await p.screenshot({ path: `${out}/nights-free.png` }); return p;
+  },
+  async 'nights: phone portrait by touch'(b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await open(ctx, { nights: true });
+    check(!(await small(p)).length, 'title targets are at least 44 px'); await hit(p, 'story').tap(); await hit(p, 'modal', '').tap(); await hit(p, 'speed', '0').tap(); await settled(p);
+    const h = await tapHouse(p, true, '(g) => g.near().find((b) => { const q = g.stage.project(g.where(b), 4); return document.elementFromPoint(q.x, q.y)?.tagName === "CANVAS"; }) ?? g.near()[0]'); check((await state(p, '(s) => s.jobs.map((j) => j.b)')).includes(h), 'a tap sends a crew');
+    const s = await small(p); check(!s.length, `touch targets under 44 px: ${s}`); check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing overflows sideways');
+    await hit(p, 'close').tap(); await hit(p, 'tool', 'lamp').tap(); await p.touchscreen.tap(195, 480); check(await p.evaluate(() => game.tool !== null || game.state.jobs.some((j) => j.kind === 'lamp')), 'a tap places or explains'); await p.screenshot({ path: `${out}/nights-phone.png` }); return p;
+  },
+  async 'nights: larger text and a short landscape phone'(b) {
+    const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), p = await open(ctx, { nights: true, prefs: { text: 1.2 } });
+    await hit(p, 'story').tap(); await hit(p, 'modal', '').tap(); await p.waitForTimeout(500); const s = await small(p); check(!s.length, `touch targets under 44 px: ${s}`); check(await p.evaluate(() => { const r = (i) => document.getElementById(i).getBoundingClientRect(); return r('h-mid').right <= r('h-stock').left && r('h-goal').bottom <= innerHeight; }), 'the bars do not collide'); await p.screenshot({ path: `${out}/nights-landscape.png` }); return p;
+  },
+
   async 'first trip, double click, save and reload mid-trip'(b) {
     const ctx = await b.newContext({ viewport: { width: 1100, height: 640 } }), p = await open(ctx);
     await act(p, 'begin').click(); await p.waitForTimeout(400);

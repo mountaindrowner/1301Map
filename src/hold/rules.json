@@ -1,0 +1,22 @@
+{
+  "cell": 10, "startRadius": 235,
+  "dayStart": 390, "dayEnd": 1217, "nightLength": 300, "nights": 7, "roadNeeded": 0.85,
+  "walk": 14, "crewSize": 5, "maxCrews": 5, "homeSize": 4,
+  "start": { "people": 15, "rations": 14, "scrap": 14, "power": 7 },
+  "reach": [70, 82, 94, 106, 118, 130, 142], "pressure": [1, 1.2, 1.4, 1.62, 1.85, 2.1, 2.3],
+  "levels": { "easy": 0.72, "normal": 1, "hard": 1.3 },
+  "search": { "shed": 75, "house": 125, "hall": 260 },
+  "build": {
+    "lamp":  { "scrap": 4,  "work": 40, "r": 50, "push": 45, "hp": 100, "burn": 1 },
+    "tower": { "scrap": 11, "work": 90, "r": 92, "push": 70, "hp": 240, "burn": 3 },
+    "home":  { "scrap": 2,  "work": 35, "r": 30, "push": 34, "hp": 90,  "burn": 0 },
+    "solar": { "scrap": 7,  "work": 60, "power": 3 },
+    "garden":{ "scrap": 5,  "work": 60, "rations": 3 },
+    "tank":  { "scrap": 5,  "work": 45, "rations": 2, "rain": 7 },
+    "kitchen": { "scrap": 9, "work": 70, "one": true },
+    "mast":  { "scrap": 8, "work": 70, "one": true },
+    "kiosk": { "scrap": 9, "work": 70, "one": true }
+  },
+  "church": { "r": 88, "push": 30, "hp": 230 },
+  "drain": 0.036, "feed": 0.55
+}

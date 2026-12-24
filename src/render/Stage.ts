@@ -40,8 +40,8 @@ export class CameraRig {
 
 // minute, sky, sun colour, sun strength, ambient strength
 const KEYS: [number, string, string, number, number][] = [
-  [0, '#16243a', '#8fa9d8', 0.85, 0.95], [330, '#1b2a42', '#8fa9d8', 0.8, 0.95], [400, '#c99a7c', '#ffb27a', 1.5, 1.0], [480, '#dcc9a8', '#ffe0b0', 2.8, 1.15],
-  [720, '#e2dcc8', '#fff2d8', 3.6, 1.3], [1020, '#e4cfa8', '#ffe2b0', 3.3, 1.15], [1130, '#dfb98f', '#ffcf98', 3.1, 1.25], [1200, '#c98f70', '#ffb07c', 2.2, 1.15], [1245, '#6a5a78', '#c9a0a6', 1.0, 1.05], [1290, '#1d2c47', '#8fa9d8', 0.8, 0.95], [1440, '#16243a', '#8fa9d8', 0.85, 0.95],
+  [0, '#121a26', '#8098c4', 0.62, 0.62], [330, '#161f2c', '#8098c4', 0.6, 0.62], [395, '#b58a68', '#ffa268', 1.7, 0.85], [480, '#cdb48c', '#ffd6a0', 2.7, 0.95],
+  [720, '#d6c6a2', '#fff0d0', 3.3, 1.05], [1020, '#d4b988', '#ffd9a2', 3.1, 0.95], [1130, '#cf9f6c', '#ffbd7c', 3.0, 0.95], [1200, '#b5704c', '#ff9558', 2.3, 0.85], [1245, '#54424e', '#b98a92', 0.95, 0.8], [1290, '#18212f', '#8098c4', 0.6, 0.65], [1440, '#121a26', '#8098c4', 0.62, 0.62],
 ];
 
 export class Stage {
@@ -53,7 +53,7 @@ export class Stage {
   private composer: EffectComposer | null = null;
   private bloom: UnrealBloomPass | null = null;
   private edge: T.ShaderMaterial; private plain: T.ShaderMaterial;
-  night = 0;
+  night = 0; /** Below 1, nights lose moonlight, so only lamps show the way. */ moon = 1; readonly far: T.Object3D[] = []; reachOf = 3600;
   constructor(host: HTMLElement, public quality: Quality) {
     this.renderer = new T.WebGLRenderer({ antialias: quality !== 'high', powerPreference: 'high-performance' });
     this.renderer.toneMapping = T.ACESFilmicToneMapping; this.renderer.shadowMap.type = T.PCFShadowMap;
@@ -76,7 +76,7 @@ c=mix(c,sky,smoothstep(350.,2900.,length(p)));gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-    const plain = new T.Mesh(new T.CircleGeometry(HORIZON_M + 40, 96).rotateX(-Math.PI / 2), this.plain); plain.position.y = -0.05; this.scene.add(plain);
+    const plain = new T.Mesh(new T.CircleGeometry(HORIZON_M + 40, 96).rotateX(-Math.PI / 2), this.plain); plain.position.y = -0.05; this.scene.add(plain); this.far.push(plain);
     this.edge = new T.ShaderMaterial({
       side: T.BackSide, transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, sky: { value: new T.Color() }, lum: { value: 1 } },
       vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -86,7 +86,7 @@ float top=smoothstep(900.,240.,p.y+w*26.);gl_FragColor=vec4(mix(sky,c,.35+.65*to
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-    const edge = new T.Mesh(new T.CylinderGeometry(HORIZON_M, HORIZON_M, 1000, 128, 1, true).translate(0, 500, 0), this.edge); edge.renderOrder = -1; this.scene.add(edge);
+    const edge = new T.Mesh(new T.CylinderGeometry(HORIZON_M, HORIZON_M, 1000, 128, 1, true).translate(0, 500, 0), this.edge); edge.renderOrder = -1; this.scene.add(edge); this.far.push(edge);
     if (quality === 'high') {
       const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
       this.composer = new EffectComposer(this.renderer, rt);
@@ -110,14 +110,14 @@ float top=smoothstep(900.,240.,p.y+w*26.);gl_FragColor=vec4(mix(sky,c,.35+.65*to
     const day = minute > 385 && minute < 1250;
     this.night = 1 - clamp(Math.min((minute - 370) / 60, (1260 - minute) / 75), 0, 1);
     const p = day ? (minute - 385) / 865 : 0.32, az = lerp(-1.75, 1.75, p), el = day ? 0.2 + 0.95 * Math.sin(Math.PI * p) : 0.95;
-    this.sun.color.copy(col); this.sun.intensity = lerp(a[3], b[3], t) * (1 + heat * 0.15);
+    this.sun.color.copy(col); const dim = lerp(1, this.moon, this.night); this.sun.intensity = lerp(a[3], b[3], t) * (1 + heat * 0.15) * dim;
     const c = this.rig, r = clamp(c.dist * 0.95, 80, 620), dir = new T.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el) * 0.75 + 0.25).normalize();
     // Snap the shadow frame to its own texels so edges do not crawl while panning.
     const q = (2 * r) / this.sun.shadow.mapSize.x * 8, tx = Math.round(c.target.x / q) * q, tz = Math.round(c.target.z / q) * q;
     this.sun.target.position.set(tx, 0, tz); this.sun.position.set(tx, 0, tz).addScaledVector(dir, 900);
     const sc = this.sun.shadow.camera; if (Math.abs(sc.right - r) > r * 0.04) { sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.near = 100; sc.far = 1900; sc.updateProjectionMatrix(); }
-    this.hemi.color.copy(sky).lerp(new T.Color('#bcd0ff'), 0.45); this.hemi.groundColor.set('#8a7458').lerp(new T.Color('#2a3350'), this.night); this.hemi.intensity = lerp(a[4], b[4], t) * 1.25;
-    (this.scene.background as T.Color).copy(sky); const fog = this.scene.fog as T.Fog; fog.color.copy(sky); fog.near = 500 + c.dist; fog.far = 3600 + c.dist;
+    this.hemi.color.copy(sky).lerp(new T.Color('#bcd0ff'), 0.45); this.hemi.groundColor.set('#8a7458').lerp(new T.Color('#2a3350'), this.night); this.hemi.intensity = lerp(a[4], b[4], t) * 1.25 * dim;
+    (this.scene.background as T.Color).copy(sky); const fog = this.scene.fog as T.Fog; fog.color.copy(sky); fog.near = Math.min(500, this.reachOf * 0.25) + c.dist * 0.7; fog.far = this.reachOf + c.dist;
     const lum = lerp(1, 0.2, this.night);
     this.plain.uniforms.sky.value.copy(sky); this.plain.uniforms.lum.value = lum; this.edge.uniforms.sky.value.copy(sky); this.edge.uniforms.lum.value = lum; this.edge.uniforms.t.value = time;
     if (this.bloom) this.bloom.strength = 0.12 + 0.4 * this.night;
