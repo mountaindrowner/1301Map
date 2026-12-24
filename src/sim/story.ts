@@ -9,7 +9,7 @@ const know = (id: SiteId, status: 'observed' | 'surveyed' = 'observed') => (s: S
 
 /** Typed predicates only: content chooses from these, it never runs script. Order here is objective order. */
 export const BEATS: Beat[] = [
-  { id: 'towel', site: 'bluedoor', when: () => true, done: (s) => (s.hauls['bluedoor>church'] ?? 0) >= 8 },
+  { id: 'towel', site: 'bluedoor', when: () => true, done: (s) => (s.hauls['bluedoor>church'] ?? 0) >= 8 || s.sites.bluedoor.households > 0 },
   { id: 'cart', site: 'neighbors', when: () => true, done: (s) => f(s, 'cart') !== undefined },
   { id: 'well', site: 'well', when: (s) => since(s, 'lead'), done: (s) => has(s, 'water', 'well'), onOpen: know('well', 'surveyed') },
   { id: 'socket', site: 'church', when: (s) => since(s, 'lead', 3), done: (s) => f(s, 'socket') !== undefined, reward: 0 },

@@ -93,15 +93,24 @@ export const isGoods = (r: Resource) => GOODS.includes(r);
 const goods = (i: Inv) => GOODS.reduce((a, r) => a + (i[r] ?? 0), 0);
 /** Building stock may fill at most this share of a shelf, so lumber can never crowd out drinking water. */
 export const GOODS_SHARE = 0.6;
-export interface Space { any: number; goods: number }
-export function space(s: State, site: SiteId, withIncoming = true): Space {
-  const held = add({ ...s.sites[site].stock }, withIncoming ? incoming(s, site) : {}), cap = SITES[site].cap;
-  return { any: cap - sum(held), goods: Math.floor(cap * GOODS_SHARE) - goods(held) };
+/** Raw produce waits for a kitchen. Without a limit a garden fills the hall and leaves the cook no room to work. */
+export const PRODUCE_SHARE = 0.25;
+/** Room every shelf keeps open for food, and again for water, whatever else arrives. */
+export const STAPLE_SHARE = 0.15;
+export interface Space { any: number; goods: number; produce: number; food: number; water: number }
+/** Free room at a site. `freed` is what a workshop is about to use up before it puts its output down. */
+export function space(s: State, site: SiteId, withIncoming = true, freed: Inv = {}): Space {
+  const held = add({ ...s.sites[site].stock }, withIncoming ? incoming(s, site) : {}), cap = SITES[site].cap, keep = Math.floor(cap * STAPLE_SHARE);
+  for (const r of RESOURCES) if (freed[r]) held[r] = (held[r] ?? 0) - freed[r]!;
+  return { any: cap - sum(held), goods: Math.floor(cap * GOODS_SHARE) - goods(held), produce: Math.floor(cap * PRODUCE_SHARE) - (held.produce ?? 0), food: Math.max(0, keep - (held.food ?? 0)), water: Math.max(0, keep - (held.water ?? 0)) };
 }
 /** Take up to n of r out of the remaining space. */
 export function fit(sp: Space, r: Resource, n: number): number {
-  const k = Math.max(0, Math.min(n, sp.any, isGoods(r) ? sp.goods : Infinity));
+  const kept = (r === 'food' ? 0 : sp.food) + (r === 'water' ? 0 : sp.water);
+  const k = Math.max(0, Math.min(n, sp.any - kept, isGoods(r) ? sp.goods : r === 'produce' ? sp.produce : Infinity));
   sp.any -= k; if (isGoods(r)) sp.goods -= k;
+  if (r === 'produce') sp.produce -= k;
+  if (r === 'food' || r === 'water') sp[r] = Math.max(0, sp[r] - k);
   return k;
 }
 export function fits(sp: Space, i: Inv): boolean { const q = { ...sp }; return RESOURCES.every((r) => fit(q, r, i[r] ?? 0) === (i[r] ?? 0)); }

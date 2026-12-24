@@ -1,0 +1,90 @@
+{
+  "title": "Two Miles Left",
+  "fiction": "The streets and building outlines are real Laredo map data. Everything that happens here is invented: the people, the uses given to buildings, the supplies and the events. None of it describes a real household, business or congregation.",
+  "sites": {
+    "church": ["Crossroads", "Dispatch, shelter and the only generator still running."],
+    "bluedoor": ["Blue Door", "Volunteers have been filling jugs since the power dropped."],
+    "neighbors": ["The Neighbors", "A garage with a half-built handcart and a lot of opinions."],
+    "signal": ["Signal House", "Radio gear in the back room. The family is still deciding whether to stay."],
+    "hall": ["The Big Hall", "Four wings under one roof. Nobody has the keys, but somebody has bolt cutters."],
+    "yard": ["West Yard", "A delivery truck stalled against the fence, with tools inside."],
+    "market": ["South Market", "The shelves are thin, but the growers still know where to come."],
+    "north": ["North Exchange", "The radio says this block is empty. Its lights say otherwise."],
+    "well": ["Service point", "A utility tap behind the church. Fix the pump and it keeps giving."]
+  },
+  "status": { "unknown": "No contact", "observed": "Seen", "surveyed": "Surveyed", "recovered": "Open", "online": "Working", "entrusted": "Run by residents" },
+  "res": { "water": "water", "food": "food", "produce": "produce", "material": "material", "parts": "parts", "fuel": "fuel", "care": "care packs", "scrap": "scrap" },
+  "crew": { "neighbors": ["Neighbors crew", "Quick to load and to talk"], "repair": ["Repair crew", "Repairs take a quarter less time"] },
+  "vehicle": { "foot": "On foot", "cart": "Handcart", "truck": "Truck" },
+  "facility": {
+    "cooling": ["Cooling room", "6 more heat-safe places. Uses 2 W."],
+    "radio": ["Radio bench", "Hears the stalled truck early. Uses 2 W."],
+    "water": ["Water pump", "12 water every six hours. Hand-cranked, it makes half."],
+    "shelter": ["Cooling shelter", "12 more berths. Families stay together, but they need supplies brought in."],
+    "kitchen": ["Public kitchen", "Turns 4 produce into 12 food every six hours. Someone has to bring the produce."],
+    "workshop": ["Fabrication", "Turns 4 scrap into 2 parts, and can build more carts. Feeds nobody tonight."],
+    "garden": ["Garden", "4 produce every six hours, after 12 hours to take root. Drinks 2 water."],
+    "generator": ["Second generator", "3 W more. Burns 1 fuel every six hours while it is needed."],
+    "solar": ["Solar canopy", "4 W from 07:00 to 19:00, and the generator rests while it can."],
+    "reuse": ["Reuse yard", "Turns 6 scrap into 4 material every six hours."]
+  },
+  "job": {
+    "cart": ["Finish the handcart", "Doubles what one trip carries."],
+    "agree-bluedoor": ["Sign the block agreement", "4 households join. They bring 2 shifts and need 2 food and 2 water delivered every six hours."],
+    "agree-neighbors": ["Sign the block agreement", "2 households join. They bring 1 shift and need 1 food and 1 water delivered every six hours."],
+    "unlock": ["Open the hall", "Shade for the waiting families tonight. Four wings to use later."],
+    "terms": ["Agree terms with the families", "They will join, but they keep one shift for themselves."],
+    "tow": ["Tow the truck home", "Comes back carrying the yard's 6 material and 2 parts."],
+    "scrap": ["Sort scrap", "Leaves 4 scrap here, ready to carry."],
+    "market": ["Talk to the growers", "8 food each settlement. The first two are free, then 2 material each."],
+    "strip": ["Strip it for parts", "2 parts tonight. Reopening the shell later costs 2 extra material."],
+    "entrust": ["Leave it to the family", "They run a phone tree: you hear about trouble without spending power."],
+    "swap": ["Trade for fuel", "2 material for 2 fuel, once a day."],
+    "relief": ["Emergency relief shift", "Covers half of the neediest block's next settlement. It cannot be saved up."],
+    "newcart": ["Build another cart", "One more handcart for a crew or a route."],
+    "sort": ["Pull usable lumber from scrap", "3 scrap becomes 2 material. Slow, but always possible."]
+  },
+  "report": {
+    "towel": ["Somebody answered", "MARA", "If you can hear me, put something bright outside. Anything. A towel will do.", "Blue Door has 8 water to share."],
+    "cart": ["A cart, nearly", "NEIGHBOR", "We have the wheels. We have the frame. We do not have anyone who can read the instructions.", "A handcart doubles every load."],
+    "well": ["Water behind the church", "TOMÁS", "There's a tap back there the city forgot about. Pump's seized. Pumps like being asked twice.", "Water that does not run out. Needs 3 material and 1 part."],
+    "socket": ["One socket", "TOMÁS", "Three watts to spare and two things that want two. I don't make the numbers.", "Choose a cooling room or a radio bench at Crossroads. You can switch later in five minutes."],
+    "group": ["Families outside the Big Hall", "MARA", "Six households, sitting in the last of the shade. They think someone is coming with a key.", "Open the hall, or bring them home by truck, before the heat arrives."],
+    "yard": ["A truck at West Yard", "INÉS", "It stopped at 6:17 like everything else. The driver walked home. The keys are still in it.", "Tow it back with whatever is inside."],
+    "terms": ["They made their own shade", "MARA", "They waited, then they stopped waiting. They'll talk. They'd like it noted that they managed.", "Open the hall, then bring 4 water and agree terms."],
+    "hall": ["What is the hall for?", "ELI", "The cold room still works. The floor's big enough for anything. That's the problem, isn't it?", "Pick a first wing. You can change your mind once for free."],
+    "signal": ["Signal House", "MARA", "The family says take what you need. They said it the way people do when they hope you won't.", "Strip it, adapt it, or leave it to them."],
+    "market": ["Food from the south", "INÉS", "A grower on the radio says her stall is open. She'd like to be paid eventually.", "A steady 8 food each settlement, if someone carries it."],
+    "route": ["Stop carrying it yourself", "INÉS", "Same street, same jugs, same two people. That's not an errand. That's a route.", "Set up a repeating delivery and get your crews back."],
+    "block-a": ["The street behind Blue Door", "MARA", "Four households want in. They're asking what in means.", "Sign an agreement, then keep them supplied."],
+    "block-b": ["Next door to the cart", "NEIGHBOR", "Two of us can help. Two of us are eighty. Same two.", "Sign an agreement, then keep them supplied."],
+    "lights": ["Get this street through the night", "MARA", "If both blocks eat and nobody has to ask, I think people would like to put some lights up.", "Supply both blocks at a settlement and keep one route running."],
+    "north": ["Lights in an empty place", "TOMÁS", "We put those lights up so people could find us. I didn't think anybody else would put theirs up.", "Walk to North Exchange and see who answered."]
+  },
+  "log": {
+    "socket-cooling": "Cooling room going in at Crossroads. Ready in 5 minutes.", "socket-radio": "Radio bench going in at Crossroads. Ready in 5 minutes.",
+    "service-start": "New route: {from} to {to}.", "steward": "{site} has a steward. Its deliveries now run on its own labour.",
+    "built-water": "The pump at {site} is running.", "built-shelter": "The hall opens as a cooling shelter.", "built-kitchen": "The hall kitchen lights its stoves.", "built-workshop": "The hall workshop starts its first batch.", "built-garden": "Garden planted at {site}. First harvest in about 15 hours.", "built-generator": "A second generator is ready at {site}.", "built-solar": "Solar canopy up at {site}.", "built-reuse": "West Yard is sorting scrap into lumber.",
+    "cart": "The handcart works. One crew now carries 8.", "newcart": "Another handcart is ready at Crossroads.",
+    "agree-bluedoor": "The street behind Blue Door joined: {n} households.", "agree-neighbors": "The Neighbors' block joined: {n} households.",
+    "unlocked": "The Big Hall is open.", "terms": "The families at the hall joined on their own terms.", "tow": "The truck is moving.", "scrap": "4 scrap sorted at West Yard.", "contract": "South Market agreed: 8 food each settlement.",
+    "strip": "Signal House stripped. 2 parts coming home.", "entrust": "The family is keeping Signal House, and the phone tree is live.", "swap": "North Exchange traded 2 fuel.", "relief": "Relief packed for {site}.", "sort": "2 material pulled from scrap.",
+    "queue-dropped": "A queued order no longer worked and was dropped: {why}", "boarded": "The families are on the truck.", "arrived": "{n} households arrived at {site}.", "delivered": "{n} delivered to {site}.",
+    "refuel": "The generator took 1 fuel. {n} left.", "dark": "The generator is out of fuel.", "idle-staff": "{facility} at {site} stopped: not enough hands.", "idle-power": "{facility} at {site} stopped: not enough power.", "idle-input": "{facility} at {site} stopped: nothing left to work with.", "idle-full": "{facility} at {site} stopped: its shelf is full.", "idle-off": "{facility} at {site} switched off.", "idle-starting": "{facility} at {site} is starting.",
+    "short1": "{site} came up short by {food} food and {water} water.", "short2": "{site} short again. Some volunteers are staying home until it is supplied.", "short3": "{site} has gone short three times. Send a relief shift or start a route.",
+    "settled": "Everyone was fed. {n} households.", "settled-short": "Not everyone was fed.", "market-wait": "South Market is holding food nobody has collected.", "market-unpaid": "South Market is waiting for 2 material.",
+    "heat-warning": "Heat expected in two hours.", "heat-start": "The heat is here.", "heat-care": "A care pack went to {site}.", "heat-cost": "{n} households at {site} were out in the heat. It cost {water} water.", "heat-end": "The heat has passed.",
+    "group-late": "Nobody reached the hall before the heat. The families found their own shade.", "party": "Both blocks ate, and the lights went up across the boulevard."
+  },
+  "error": {
+    "unknown": "That is not available.", "unknown-site": "No contact with that place yet.", "unsuitable": "That building does not suit it.", "entrusted": "Residents run this place now.", "stripped": "It has already been stripped.", "locked": "Something has to happen here first.", "done": "Already done.", "slots": "No free space here.", "lead-first": "Finish one of the first two errands.", "daily": "They trade once a day.", "not-needed": "Nobody is short right now.",
+    "no-crew": "Pick a crew.", "cost": "Needs {need} {resource}. Crossroads has {have} free.", "reserved": "Only {have} {resource} free there.", "nothing": "Nothing to carry.", "full": "Not enough shelf space: room for {n}.", "shelf-full": "No shelf space for more material.", "no-cart": "No free handcart.", "no-truck": "No free truck.", "no-fuel": "The truck needs fuel.", "unreachable": "No clear way to get there on the map.",
+    "busy": "That crew is already out. Hold Shift to queue.", "queue-full": "Two orders already queued.", "queue-pair": "Pairs cannot be queued.", "idle": "That crew has no order.", "duplicate-command": "Already sent.", "edge": "Already at the end of the list.", "capacity": "Too much for one trip.", "duplicate": "That route already runs.", "not-stable": "Needs two supplied settlements, a running route and a full reserve."
+  },
+  "fstatus": { "running": "Working", "starting": "Getting ready", "off": "Switched off", "staff": "Not enough hands", "power": "Not enough power", "input": "Missing supplies", "full": "Shelf is full", "fuel": "No fuel", "night": "Waiting for sun" },
+  "coach": {
+    "pick": "Click the marigold towel at Blue Door.", "send": "Choose what to do there, then send the crew.", "second": "They are walking. Send the Repair crew to the Neighbors.", "well": "Water behind the church never runs out. Repair the pump.", "socket": "Crossroads can power one thing. Open it and choose.", "route": "Open Routes and let someone else make the trip.", "time": "Space pauses. You can give orders while paused."
+  },
+  "party": ["The lights go up", "Extension cords cross the boulevard, porch to porch. Someone carries a table out. Far to the north, where the radio says there is nobody, a second string of lights comes on.", "The two blocks have named a council: the Boulevard Table. Autosaved. You can stay and keep improving this street; the wider city is not built yet."],
+  "sandbox": "Neighborhood sandbox"
+}

@@ -3,7 +3,7 @@ import { newFacility, preview, planFor } from '../../src/sim/orders';
 import { command, create, step } from '../../src/sim/step';
 import { forecast, staffed } from '../../src/sim/economy';
 import type { Command, State } from '../../src/sim/types';
-import { available, balance, households, need, power, sum, unit } from '../../src/sim/world';
+import { available, balance, fit, fits, households, need, power, space, sum, unit } from '../../src/sim/world';
 import { conserved, nav } from './helpers';
 
 const ok = (s: State, c: Command) => expect(command(s, nav, c)).toBeNull();
@@ -92,6 +92,19 @@ describe('services', () => {
     expect(command(s, nav, { kind: 'haul', crew: 'repair', from: 'bluedoor', to: 'church', cargo: { water: 8 }, vehicle: 'foot' })).toBeNull();
     s.sites.bluedoor.stock.material = 4;
     expect(command(s, nav, { kind: 'haul', crew: 'neighbors', from: 'bluedoor', to: 'church', cargo: { material: 4 }, vehicle: 'foot' })).toBe('full');
+  });
+  it('a hall full of produce still leaves the cook room, and the garden stops first', () => {
+    const s = create(nav), hall = s.sites.hall; hall.stock = { produce: 68, water: 12 };
+    expect(fits(space(s, 'hall'), { food: 1 }), 'no room before cooking').toBe(false);
+    expect(fits(space(s, 'hall', true, { produce: 2 }), { food: 2 }), 'ingredients make room as they are used').toBe(true);
+    hall.stock = { produce: 20, water: 11 };
+    expect(fits(space(s, 'hall'), { produce: 2 }), 'garden rests').toBe(false); expect(fits(space(s, 'hall'), { food: 6 }), 'kitchen works').toBe(true);
+    hall.stock = {}; const sp = space(s, 'hall'); fit(sp, 'water', 500); expect(fit(sp, 'food', 500), 'water cannot take the food shelf').toBe(12);
+  });
+  it('a shelf full of scrap can always be sorted into building material', () => {
+    const s = create(nav); s.flags.lead = 0; s.sites.church.stock = { scrap: 48 };
+    expect(command(s, nav, { kind: 'job', crews: ['neighbors'], job: 'sort' })).toBeNull(); for (let i = 0; i < 80; i++) step(s, nav);
+    expect(s.sites.church.stock.material).toBe(2); expect(s.sites.church.stock.scrap).toBe(45);
   });
   it('a missed delivery is forecast before it hurts', () => {
     const s = create(nav); s.sites.church.stock.water = 0; const f = forecast(s);

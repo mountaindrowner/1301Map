@@ -54,7 +54,7 @@ export function allocate(s: State, stops: string[]) {
       const grid = drawsGrid(s, f);
       if (grid && watts < d.power && !d.unpowered) f.status = 'power';
       else if (d.batch && !ready(site.stock, d.in ?? {})) f.status = 'input';
-      else if (d.batch && !fits(space(s, site.id), d.out ?? {})) f.status = 'full';
+      else if (d.batch && !fits(space(s, site.id, true, d.in), d.out ?? {})) f.status = 'full';
       else {
         f.status = 'running'; hands -= d.shifts;
         if (grid) { if (watts >= d.power) watts -= d.power; else f.manual = true; }
@@ -141,7 +141,7 @@ function market(s: State) {
   else if ((s.sites.church.stock.material ?? 0) >= 2) use(s, 'church', { material: 2 });
   else { note(s, 'market-unpaid', 'market'); return; }
   made(s, 'market', { food: 8 });
-  if (has(s, 'kitchen')) made(s, 'market', { produce: 4 });
+  if (has(s, 'kitchen')) { const n = fit(space(s, 'market'), 'produce', 4); if (n > 0) made(s, 'market', { produce: n }); }
 }
 
 /** Heat costs exposed households water once, at the end of the pulse. */

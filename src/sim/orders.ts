@@ -1,7 +1,7 @@
 import { type EN, type SiteId } from '../geo/geo';
 import type { Nav, Travel } from '../geo/nav';
 import {
-  FACILITIES, INTERVAL, SITES, add, available, balance, capacityOf, covers, fits, flag, has, isGoods, jobDef, need, nextSettlement,
+  FACILITIES, INTERVAL, SITES, add, available, balance, capacityOf, covers, fit, fits, flag, has, jobDef, need, nextSettlement,
   note, remember, space, speedOf, sum, unit, vehiclesFree, visual,
 } from './world';
 import { type Command, type CrewId, type Facility, type FacilityKind, type Inv, RESOURCES, type State, type Step, type Unit } from './types';
@@ -40,7 +40,7 @@ export function jobBlocked(s: State, id: string): Refusal | null {
   if (id.startsWith('agree-') && f.lead === undefined) return 'lead-first';
   if (id === 'newcart' && !has(s, 'workshop')) return 'locked';
   if (id === 'swap' && f.swapUsed !== undefined && s.tick - f.swapUsed < 1440) return 'daily';
-  if (id === 'sort' && !fits(space(s, 'church'), { material: 2 })) return 'shelf-full';
+  if (id === 'sort' && !fits(space(s, 'church', true, { scrap: 3 }), { material: 2 })) return 'shelf-full';
   if (id === 'sort' && f.lead === undefined) return 'lead-first';
   if (id === 'relief' && !reliefTarget(s)) return 'not-needed';
   return null;
@@ -90,7 +90,7 @@ export function planFor(s: State, nav: Nav, cmd: Command): Plan {
     if (s.sites[from].status === 'unknown' || s.sites[to].status === 'unknown') return refuse('unknown-site');
     if (!covers(available(s, from), want)) return refuse('reserved', missing(want, available(s, from)));
     const sp = space(s, to);
-    if (!fits(sp, want)) return refuse('full', { n: Math.max(0, RESOURCES.some((r) => isGoods(r) && want[r]) ? Math.min(sp.any, sp.goods) : sp.any) });
+    if (!fits(sp, want)) return refuse('full', { n: RESOURCES.reduce((n, r) => n + fit(sp, r, want[r] ?? 0), 0) });
     const steps: Step[] = [], v = vehicleSteps(s, cmd.vehicle);
     if (v.error) return refuse(v.error);
     steps.push(...v.steps);
