@@ -13,7 +13,7 @@
   model `eleven_multilingual_v2`, then sped up 1.3x and 1.4x with the pitch rising too (ffmpeg `asetrate`).
 
 ## Waiting on
-- STOP (Step 6): which narrator voice.
+- Whether the test video looks and sounds right (STOP, Step 7).
 - Whether the names Max and Kevin are safe to use.
 
 ## Notes
@@ -26,3 +26,7 @@
 
 ## Choices
 - OK given to run the engine and install its tools.
+- **Narrator (every video): ElevenLabs Adam at 1.4x with the pitch raised.** Recipe is in Step 6 above.
+- Church photos (kept locally in `reference/`) guide the building at the end of Main Street: cream stucco, gabled front,
+  tall open arch with a cross on top, arched doorway and windows, red tile roofs, palms, round hedges, low entrance sign.
+- `logo.png` made from the logo screenshot (blank background patched where the app's pencil button was). Local only.
