@@ -43,7 +43,7 @@
 - Step 8c/8d preview sent; user answered "Full resolution" = go for the final render. No date given, so none on the end card (reminder done).
 - Step 8e DONE: all 12 parts at true 1080x1920, finished and checked (45.5 s, 24 fps, -14.3 LUFS, peak -3.5 dB, every shot and cut looked at). Local copy: `empty-chair/out/the_empty_chair_FINAL.mp4` (not in git).
 
-- Pastor redesign (user asked after seeing the final): side part + faded sides, mustache a bit lower, black t-shirt, jeans, Latino. Built by `main-street/pastor_look.py` (run by `make_cast.py`). Redrawing only his shots with `empty-chair/fix_shots.py` (log `out/fix.log`), then `fix_shots.py use`, `finish.py final`, check, deliver. Old version kept as `out/the_empty_chair_v1_suit_pastor.mp4`.
+- Pastor redesign (user asked after seeing the final): side part + faded sides, mustache a bit lower, black t-shirt, jeans, Latino. Built by `main-street/pastor_look.py` (run by `make_cast.py`). DONE: his shots redrawn with `empty-chair/fix_shots.py`, video rebuilt, checked, and saved as `out/the_empty_chair_FINAL.mp4` (sound identical to the first version). Old version kept as `out/the_empty_chair_v1_suit_pastor.mp4`.
 
 ## Waiting on
 - User to listen to the sound and check night, time and address on the end card before posting. Next video, in a new session: "It's Illegal to Sit Alone".
