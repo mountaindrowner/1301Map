@@ -1,9 +1,10 @@
 """Makes this story's costumes from the engine's own characters:  python make_cast.py <town-story-engine folder>
-pastor = principal + sunglasses, king = gary + crown and cape, celeb = lily + big sunglasses."""
+pastor = pastor_look.py + sunglasses, king = gary + crown and cape, celeb = lily + big sunglasses."""
 import json
 import math
 import os
 import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -64,7 +65,8 @@ def shades(k=1.0, frame=DARK):
 
 
 shades()
-save("principal", "pastor", "Head", "Sunglasses", 1301)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.realpath(__file__)), "pastor_look.py"), sys.argv[1]], check=True)
+save("pastor_bare", "pastor", "Head", "Sunglasses", 1301)
 shades(1.18, GOLD)
 save("lily", "celeb", "Head", "Star sunglasses", 1302)
 for k in range(12):                                      # crown: a ring of gold plates with points and gems

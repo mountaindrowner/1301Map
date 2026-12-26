@@ -192,7 +192,7 @@ def ladle(g):                                                     # 4: the pasto
     rel, hit = w[45] + .05, w[46] + .17
     g.prop("empty_chair", 0, 0)
     p = g.actor("pastor", "pastor", -3.1, -1.0, 0)
-    p.face(0, "neutral")
+    p.face(0, "pastor_neutral")
     A.pose(p, -1, {"rarm.swing": 30, "rarm.raise": 4})
     A.pose(p, g.t(w[43]) - .12, {"rarm.swing": 98, "rarm.raise": 6})
     p.held = [["ladle", 0.0, round(g.t(rel), 3)]]
@@ -347,7 +347,7 @@ def howlong(g):                                                   # 9: the pasto
     A.pose(m, g.t(w[96]) - .05, {"arms.swing": (60, 60), "arms.raise": (30, 30), "torso.pitch": 8, "head.nod": 0}, face="joy")
     g.shot(STARTS[8], on=[m], tx=2.2, ty=.1, tz=4.2, dist=7.8, az=8, el=13, fov=46, drift=dict(dist=-1.3))
     p = g.actor("pastor", "pastor", 5.0, -2.9, 6, show=b)
-    A.pose(p, -1, {"rarm.swing": 98, "rarm.raise": 4}, face="neutral")
+    A.pose(p, -1, {"rarm.swing": 98, "rarm.raise": 4}, face="pastor_neutral")
     p.held = [["ladle", 0.0, 9.0]]
     A.pose(m, g.t(b) + .28, {"arms.swing": (8, 8), "arms.raise": (10, 10), "torso.pitch": 0}, face="worriedsoft")
     A.look(m, g.t(b) + .5, turn=-46, nod=-10)
@@ -363,12 +363,12 @@ def dude(g):                                                      # 10: your fri
     g.prop("chair_max", 0, 0)
     X, Y = 4.6, -2.9
     p = g.actor("pastor", "pastor", X, Y, 6, hide=off)
-    A.pose(p, -1, {"rarm.swing": 98, "rarm.raise": 4}, face="neutral")
+    A.pose(p, -1, {"rarm.swing": 98, "rarm.raise": 4}, face="pastor_neutral")
     p.held = [["ladle", 0.0, round(g.t(w[98]), 3)]]
-    q = g.actor("pastor2", "principal", X, Y, 6, show=off)
+    q = g.actor("pastor2", "pastor_bare", X, Y, 6, show=off)
     face_up = {"rarm.swing": 146, "rarm.twist": 34, "rarm.raise": 0, "head.nod": 8}
     A.pose(p, g.t(w[99]) - .05, face_up)
-    A.pose(q, -1, face_up, face="happy")
+    A.pose(q, -1, face_up, face="pastor_happy")
     q.held = [["shades", 0.0, round(g.t(c) - .05, 3)]]
     A.pose(q, g.t(off) + .06, {"rarm.swing": 62, "rarm.twist": 0, "rarm.raise": 14, "head.nod": 0, "head.tilt": 5})
     g.shot(STARTS[9], on=[p, q], tx=X, ty=Y, tz=4.9, dist=7.0, az=-3, el=0, fov=44, drift=dict(dist=-.9))
@@ -377,13 +377,13 @@ def dude(g):                                                      # 10: your fri
     m.face(g.t(b) + .45, "tearysoft")
     A.pose(m, g.t(b) + .5, {"arms.swing": (24, 24), "arms.raise": (10, 10), "head.tilt": 8, "head.nod": -8})
     g.shot(b, on=[m], tx=2.4, ty=-.1, tz=4.1, dist=6.8, az=168, el=3, fov=44, drift=dict(dist=-.9))
-    A.pose(q, g.t(c) - .02, {"rarm.swing": 0, "larm.swing": 78, "larm.raise": 52, "head.turn": 20, "head.tilt": 6, "torso.twist": 8}, face="happy")
+    A.pose(q, g.t(c) - .02, {"rarm.swing": 0, "larm.swing": 78, "larm.raise": 52, "head.turn": 20, "head.tilt": 6, "torso.twist": 8}, face="pastor_happy")
     g.shot(c, on=[q], tx=3.3, ty=-1.6, tz=4.6, dist=11, az=2, el=3, fov=50, drift=dict(dist=-.9))
     s0 = w[107] + .02
     g.prop("fries", .3, 9.6, 3.1, scale=.8, path=[(s0 + .62 * j / 8, .3 + .65 * j / 8, 9.6 - 6.3 * (1 - (1 - j / 8) ** 2), 0, 3.1) for j in range(9)], show=d)
     g.shot(d, tx=.25, ty=2.6, tz=3.7, dist=7.4, az=22, el=15, fov=48, drift=dict(dist=-1.0))
     g.sfx(s0, "whoosh", .35), g.sfx(s0 + .55, "plate", .55)
-    A.pose(q, g.t(e) - .1, {"larm.swing": 0, "larm.raise": 4, "head.turn": 0, "torso.twist": 0, "head.tilt": 4}, face="happy")
+    A.pose(q, g.t(e) - .1, {"larm.swing": 0, "larm.raise": 4, "head.turn": 0, "torso.twist": 0, "head.tilt": 4}, face="pastor_happy")
     A.nod(q, g.t(e) + .35)
     g.shot(e, on=[q], tx=X, ty=Y, tz=4.75, dist=6.8, az=5, el=2, fov=44, drift=dict(dist=-.7))
     g.alive(p, q, m)
@@ -409,7 +409,7 @@ def sat(g):                                                       # 11: So I sat
         return {"root.z": 1.15 + 1.6 * u - 2.75 * u * u}
     g.shot(STARTS[10], on=[m], tx=0, ty=.2, tz=3.9, dist=8.6, az=8, el=10, fov=48, drift=dict(dist=-1.0))
     g.sfx(w[115] - .02, "hit_soft_light", .6)
-    p = g.actor("pastor", "principal", -3.9, -1.6, -8, show=b)
+    p = g.actor("pastor", "pastor_bare", -3.9, -1.6, -8, show=b)
     cheer(p, g.t(b) - .1, 9, 5), cheer(m, max(done, g.t(b) - .05), 9, 2)
     for k, a in P.diners(g.S, 14).items():
         a.visible = [(0.0, False), (g.t(b), True)]
@@ -443,8 +443,8 @@ def you(g):                                                       # 12: another 
     turn = w[127] - .02
     path += [(turn, cx, cy, 178, 0), (turn + .2, cx, cy, 60, .25), (turn + .36, cx, cy, -8, .05), (turn + .46, cx, cy, 0, 0)]
     g.prop("chair_you", x0, -1.9, 0, yaw=178, path=path, show=b)
-    p = g.actor("pastor", "principal", -3.7, -1.7, -6, show=b)
-    A.pose(p, -1, {"arms.swing": (0, 0), "arms.raise": (4, 4)}, face="happy")
+    p = g.actor("pastor", "pastor_bare", -3.7, -1.7, -6, show=b)
+    A.pose(p, -1, {"arms.swing": (0, 0), "arms.raise": (4, 4)}, face="pastor_happy")
     D = P.diners(g.S, 4)
     for q, a in D.items():
         a.visible = [(0.0, False)]
