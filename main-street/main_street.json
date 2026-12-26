@@ -1,0 +1,10 @@
+{
+  "use": "Main Street at dinner time: one long table down the middle of the street, shops both sides, Church of the Crossroads at the end (look dusk / night / day)",
+  "look": "dusk",
+  "surface": "concrete",
+  "ambience": ["amb_night", 34],
+  "stage": [-13, -14, 13, 2],
+  "regions": [[[-300, -200, 300, -20], "grass"]],
+  "lanes": [],
+  "spots": []
+}

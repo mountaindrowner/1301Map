@@ -17,12 +17,22 @@
 - To do: the caption and colour step takes about 1.1 s a frame; split it across processors for the long video.
 
 - Step 8a: script approved exactly as written (140 words). Kevin = `jax` (blond, blue hoodie). Max = `ben` (brown hair, orange shirt).
-- Step 8b: narration recorded. `empty-chair/build_voice.py` assembles it (about 48 s with the end card). Lunch lady options:
-  1 = `d1` (designed voice `1nVDPkQ8ZNH8TQcOOoBF`), 2 = `carol` (library), 3 = `d2` (`XWcM2B3Tk1ZQpkgK7b61`), 4 = `d3` (`uHLBp63E7372VMnzoZSY`).
+- Script changes the user asked for (these replace the approved lines):
+  - The lunch lady is now **the pastor** (a man): "The pastor guards it with a ladle. He doesn't miss."
+  - "It was mine!" is a big excited moment, then: I said, "For how long?!" He said, "Since before you moved in, dude. Sit down. Your fries are getting cold."
+  - The end stays excited: "So I sat down! And before I even took a bite, they pulled up another empty chair!"
+- Step 8b: re-recorded (45.5 s with the end card). `empty-chair/build_voice.py <jon|paul|jamar> out` assembles it.
+  Pastor voices: 1 = Jon `Cz0K1kOv9tD8l0b5Qu53`, 2 = Paul `yPPPvy89s6x00I9xDhZC`, 3 = Jamar `xdevVyQ8uiISD5fUWcJy`.
+- Scene built: `main-street/` (reusable for later videos). To use it with a fresh engine copy: link `main_street.py` and
+  `main_street.json` into `town-story-engine/bounce/render/setlib/`, then run `make_pastor.py town-story-engine`.
+  - `main_street.py`: the street, long table, string lights and the church (from the user's photos).
+  - `street_props.py`: empty chair, MAX and YOU chairs, ladle, seated townspeople, the blue night look (`LATE`).
+  - `stills.py`: test pictures. Pastor = `principal` + sunglasses; without glasses use `principal`.
+  - The empty chair is at (0, 0) facing the camera, church behind it. Use `empty_chair` until the name is revealed.
 
 ## Waiting on
-- STOP (Step 8b): does the narration sound right, and which lunch lady.
-- Next: build the Main Street set with the church, then the shot plan and preview (Step 8c).
+- STOP (Step 8b): is the new narration right, which pastor voice, and does the church look right.
+- Next: still to make: backpack, sandwich, crown, ranch bottle, soda can. Then the shot plan, contact sheet and preview (Step 8c).
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
