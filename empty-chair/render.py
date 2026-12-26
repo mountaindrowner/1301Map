@@ -13,8 +13,9 @@ sys.path.insert(0, HERE)
 import story  # noqa: E402
 
 tag = sys.argv[1]
-RES, SMP, Q, JOBS = dict(preview=("324x576", "4", "preview", 4), final=("1080x1920", "6", "final", 2))[tag]
+RES, SMP, Q, JOBS = dict(preview=("324x576", "4", "preview", 4), final=("1080x1920", "6", "final", 3))[tag]
 count = lambda i: (lambda f: f[1] - f[0])(story.frames_of(*story.SEGMENTS[i][1:3]))
+# TSE_NATIVE: draw at the true 1080x1920 instead of enlarging from 720x1280 (sharper, about twice as long)
 redo = [int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else None
 todo = redo if redo is not None else range(len(story.BUILD))
 
@@ -26,7 +27,7 @@ def one(i):
     t = time.time()
     r = subprocess.run([sys.executable, os.path.join(story.ENG, "bounce", "run.py"), os.path.join(HERE, "story.py"), "--fps", "24",
                         "--sheet-only", "--res", RES, "--samples", SMP, "--quality", Q, "--out", out],
-                       env=dict(os.environ, SEG=str(i)), capture_output=True, text=True)
+                       env=dict(os.environ, SEG=str(i), TSE_NATIVE="1"), capture_output=True, text=True)
     good = len(glob.glob(out + "/frames/*.png")) == count(i) and "done ->" in r.stdout
     print("part", i, story.NAMES[i], count(i), "frames", "ok" if good else "FAILED " + r.stdout[-800:] + r.stderr[-800:], "%ds" % (time.time() - t), flush=True)
     if good:

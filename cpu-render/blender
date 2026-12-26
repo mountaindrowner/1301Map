@@ -6,7 +6,7 @@ args=("$@"); up=""; outdir=""
 for i in "${!args[@]}"; do case "${args[$i]}" in
   */bounce/render/blender_render.py) export TSE_RENDER_SCRIPT="${args[$i]}"; args[$i]="$HERE/cycles_render.py";;
   --) outdir="${args[$((i+2))]}";;
-  --res) [ "${args[$((i+1))]}" = 1080x1920 ] && { up=1080x1920; args[$((i+1))]=720x1280; };;
+  --res) [ -z "$TSE_NATIVE" ] && [ "${args[$((i+1))]}" = 1080x1920 ] && { up=1080x1920; args[$((i+1))]=720x1280; };;
   --samples) [ "${args[$((i+1))]}" -gt 6 ] && args[$((i+1))]=6;;
 esac; done
 if [ -z "$TSE_RENDER_SCRIPT" ]; then exec "$BLENDER" "$@"; fi

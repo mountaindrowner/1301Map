@@ -40,10 +40,11 @@
   - `end_card.py`: navy and gold end card (uses the local `logo.png`).
   - Costumes from `make_cast.py`: pastor, king, celebrity, and softer sad faces.
 
+- Step 8c/8d preview sent; user answered "Full resolution" = go for the final render. No date given, so none on the end card (reminder done).
+- Step 8e running: true 1080x1920 (`render.py final`), parts 0-3 first (12 s), check, then the rest, then `finish.py final`.
+
 ## Waiting on
-- STOP (Step 8c): contact sheet and preview SENT to the user, waiting for their OK. Also listen to the music and sounds (Step 8d).
-- Then: remind once about the "first night back" date, final render of the first 10-15 s, check, then the rest (Step 8e).
-- Post caption must say "pastor", not "lunch lady".
+- Nothing from the user. Finish 8e, check, deliver `clips/empty_chair/out.mp4` with the post caption ("pastor", not "lunch lady").
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
