@@ -17,6 +17,7 @@ _c.samples = SAMPLES
 _c.use_adaptive_sampling, _c.adaptive_threshold = True, 0.1
 _c.use_denoising, _c.denoiser = True, "OPENIMAGEDENOISE"
 _c.denoising_quality, _c.denoising_prefilter = "FAST", "FAST"
+_c.use_light_tree = False                      # nearly twice as fast here, same picture
 _c.max_bounces, _c.diffuse_bounces, _c.glossy_bounces = 2, 1, 1
 _c.transmission_bounces, _c.transparent_max_bounces = 2, 6
 _c.caustics_reflective = _c.caustics_refractive = False

@@ -13,9 +13,9 @@ sys.path.insert(0, HERE)
 import story  # noqa: E402
 
 tag = sys.argv[1]
-RES, SMP, Q, JOBS = dict(preview=("324x576", "4", "preview", 4), final=("1080x1920", "6", "final", 3))[tag]
+RES, SMP, Q, JOBS = dict(preview=("324x576", "4", "preview", 4), final=("1080x1920", "5", "final", 2))[tag]
 count = lambda i: (lambda f: f[1] - f[0])(story.frames_of(*story.SEGMENTS[i][1:3]))
-# TSE_NATIVE: draw at the true 1080x1920 instead of enlarging from 720x1280 (sharper, about twice as long)
+# TSE_NATIVE: draw at the true 1080x1920 instead of enlarging from 720x1280 (sharper)
 redo = [int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else None
 todo = redo if redo is not None else range(len(story.BUILD))
 
