@@ -9,6 +9,9 @@
 - Step 5: installed in `/opt/tse`: Blender 5.3.0 (checksum verified) and a Python virtual environment (`/opt/tse/venv`). `setup_check.py` says ALL READY.
 - Step 6 (part): Microsoft voices work. Samples made at +10% speed: Brian, Andrew, Eric, Ava.
 
+- Step 6 (more): made ElevenLabs Adam samples through the connected ElevenLabs account (no key needed): voice `pNInz6obpgDQGcFmaJgB`,
+  model `eleven_multilingual_v2`, then sped up 1.3x and 1.4x with the pitch rising too (ffmpeg `asetrate`).
+
 ## Waiting on
 - STOP (Step 6): which narrator voice.
 - Whether the names Max and Kevin are safe to use.
