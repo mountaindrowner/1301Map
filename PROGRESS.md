@@ -24,15 +24,26 @@
 - Step 8b: re-recorded (45.5 s with the end card). `empty-chair/build_voice.py <jon|paul|jamar> out` assembles it.
   Pastor voices: 1 = Jon `Cz0K1kOv9tD8l0b5Qu53`, 2 = Paul `yPPPvy89s6x00I9xDhZC`, 3 = Jamar `xdevVyQ8uiISD5fUWcJy`.
 - Scene built: `main-street/` (reusable for later videos). To use it with a fresh engine copy: link `main_street.py` and
-  `main_street.json` into `town-story-engine/bounce/render/setlib/`, then run `make_pastor.py town-story-engine`.
+  `main_street.json` into `town-story-engine/bounce/render/setlib/`, then run `make_cast.py town-story-engine`.
   - `main_street.py`: the street, long table, string lights and the church (from the user's photos).
   - `street_props.py`: empty chair, MAX and YOU chairs, ladle, seated townspeople, the blue night look (`LATE`).
   - `stills.py`: test pictures. Pastor = `principal` + sunglasses; without glasses use `principal`.
   - The empty chair is at (0, 0) facing the camera, church behind it. Use `empty_chair` until the name is revealed.
 
+- Step 8b approved ("That's perfect"). Pastor voice 1 = Jon.
+- Step 8c built in `empty-chair/`:
+  - `story.py`: all 12 story parts, 32 shots, timed to `timings.json`. `sheet.py`: contact sheet, one picture per shot.
+  - `render.py preview|final [parts]` draws frames (skips finished parts), then `finish.py preview|final` adds color, captions,
+    end card, music, sounds. Needs `out/vo_jon.wav` copied to `town-story-engine/bounce/clips/empty_chair/audio/vo.wav`.
+  - `music.py`: original music that drops low at the sneaking, stops on "It was mine!", returns at "So I sat down!".
+    To use another track, put it at `clips/empty_chair/audio/music.mp3`.
+  - `end_card.py`: navy and gold end card (uses the local `logo.png`).
+  - Costumes from `make_cast.py`: pastor, king, celebrity, and softer sad faces.
+
 ## Waiting on
-- STOP (Step 8b): is the new narration right, which pastor voice, and does the church look right.
-- Next: still to make: backpack, sandwich, crown, ranch bottle, soda can. Then the shot plan, contact sheet and preview (Step 8c).
+- STOP (Step 8c): approve the contact sheet and preview. Also listen to the music and sounds (Step 8d).
+- Then: remind once about the "first night back" date, final render of the first 10-15 s, check, then the rest (Step 8e).
+- Post caption must say "pastor", not "lunch lady".
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
