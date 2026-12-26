@@ -2,19 +2,24 @@
 
 ## Finished
 - Step 1: computer checked. Cloud container: Ubuntu 24.04, 4 CPU cores, 15 GB memory, 61 GB free, no graphics card.
-  Python 3.13.18, FFmpeg 6.1.1 and Git 2.43 are installed. Blender is missing.
+  Python 3.13.18, FFmpeg 6.1.1 and Git 2.43 are installed.
 - Step 2: engine downloaded to `town-story-engine/` (commit 709befb). Not committed here; clone it again in a new container.
-- Step 3: safety check done. Verdict: safe. Nothing from the project has been run.
+- Step 3: safety check done. Verdict: safe.
 - Step 4: README, TUTORIAL, CHARACTERS and all four SKILL.md files read.
+- Step 5: installed in `/opt/tse`: Blender 5.3.0 (checksum verified) and a Python virtual environment (`/opt/tse/venv`). `setup_check.py` says ALL READY.
+- Step 6 (part): Microsoft voices work. Samples made at +10% speed: Brian, Andrew, Eric, Ava.
 
 ## Waiting on
-- STOP (Step 3): OK to run the project.
-- (Network access for Blender, Microsoft voices and ElevenLabs: allowed.)
+- STOP (Step 6): which narrator voice.
+- Whether the names Max and Kevin are safe to use.
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
 - New characters need Roblox files that this Linux container does not have. A `lunchlady` character is included (chef hat).
 - Still blank: youth night start time, first night back.
 
+- Fix: Microsoft voices failed on a certificate error. Appended `/root/.ccr/ca-bundle.crt` to the certifi file inside the venv.
+- `settings.json` points `blender` at `/opt/tse/blender/blender`. Run everything with `/opt/tse/venv/bin/python`.
+
 ## Choices
-- (none yet)
+- OK given to run the engine and install its tools.
