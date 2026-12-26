@@ -4,3 +4,4 @@ voice-samples/
 reference/
 logo.png
 empty-chair/out/
+__pycache__/
