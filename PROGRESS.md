@@ -41,7 +41,7 @@
   - Costumes from `make_cast.py`: pastor, king, celebrity, and softer sad faces.
 
 ## Waiting on
-- STOP (Step 8c): approve the contact sheet and preview. Also listen to the music and sounds (Step 8d).
+- STOP (Step 8c): contact sheet and preview SENT to the user, waiting for their OK. Also listen to the music and sounds (Step 8d).
 - Then: remind once about the "first night back" date, final render of the first 10-15 s, check, then the rest (Step 8e).
 - Post caption must say "pastor", not "lunch lady".
 

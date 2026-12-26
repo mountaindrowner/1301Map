@@ -64,9 +64,9 @@ groove(0, w[72] + .35, 116, [C, G, Am, F])
 for i, ch in enumerate([Am, F]):                                        # the sneaking: low hum and slow plucks
     t = w[73] - .1 + i * 1.75
     for f in ch:
-        put(pad(f, 1.95), t, .16)
+        put(pad(f, 1.95), t, .07)
     for q in range(4):
-        put(note(ch[(0, 2, 1, 2)[q]] * 2, .5, .003, (1, .2), 5), t + q * .4375, .22)
+        put(note(ch[(0, 2, 1, 2)[q]] * 2, .5, .003, (1, .2), 5), t + q * .4375, .13)
 for i, ch in enumerate([C, F, Am, F, G]):                                # the talk: warm and soft, under the pastor
     t, d = w[97] - .1 + i * 1.17, 1.6
     for f in ch:
