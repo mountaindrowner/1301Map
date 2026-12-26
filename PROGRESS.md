@@ -9,7 +9,7 @@
 
 ## Waiting on
 - STOP (Step 3): OK to run the project.
-- Network access for Blender, the Microsoft voices and ElevenLabs (blocked by the environment's settings).
+- (Network access for Blender, Microsoft voices and ElevenLabs: allowed.)
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
