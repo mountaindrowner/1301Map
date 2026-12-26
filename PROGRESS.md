@@ -16,12 +16,11 @@
 
 ## Waiting on
 - Whether the test video looks and sounds right (STOP, Step 7).
-- Whether the names Max and Kevin are safe to use.
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
 - New characters need Roblox files that this Linux container does not have. A `lunchlady` character is included (chef hat).
-- Still blank: youth night start time, first night back.
+- Still blank: first night back after the holidays. Leave it off the end card; remind once before the final render.
 
 - Fix: Microsoft voices failed on a certificate error. Appended `/root/.ccr/ca-bundle.crt` to the certifi file inside the venv.
 - `settings.json` points `blender` at `cpu-render/blender` (our add-on), `render_jobs` 2. It draws with Cycles at 720x1280 and enlarges
@@ -35,3 +34,5 @@
   tall open arch with a cross on top, arched doorway and windows, red tile roofs, palms, round hedges, low entrance sign.
 - `logo.png` made from the logo screenshot (blank background patched where the app's pencil button was). Local only.
 - Interior photos (lobby, sanctuary) are kept locally only. Plan: use them for the second video, "It's Illegal to Sit Alone".
+- Names Max and Kevin are approved.
+- End card: Wednesday nights, 7 PM. Laredo Church of the Crossroads, 1301 International Blvd, Laredo, Texas.
