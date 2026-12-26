@@ -41,10 +41,10 @@
   - Costumes from `make_cast.py`: pastor, king, celebrity, and softer sad faces.
 
 - Step 8c/8d preview sent; user answered "Full resolution" = go for the final render. No date given, so none on the end card (reminder done).
-- Step 8e running: true 1080x1920 (`render.py final`), parts 0-3 first (12 s), check, then the rest, then `finish.py final`.
+- Step 8e DONE: all 12 parts at true 1080x1920, finished and checked (45.5 s, 24 fps, -14.3 LUFS, peak -3.5 dB, every shot and cut looked at). Local copy: `empty-chair/out/the_empty_chair_FINAL.mp4` (not in git).
 
 ## Waiting on
-- Nothing from the user. Finish 8e, check, deliver `clips/empty_chair/out.mp4` with the post caption ("pastor", not "lunch lady").
+- User to listen to the sound and check night, time and address on the end card before posting. Next video, in a new session: "It's Illegal to Sit Alone".
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
