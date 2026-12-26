@@ -12,6 +12,8 @@
 - Step 6 (more): made ElevenLabs Adam samples through the connected ElevenLabs account (no key needed): voice `pNInz6obpgDQGcFmaJgB`,
   model `eleven_multilingual_v2`, then sped up 1.3x and 1.4x with the pitch rising too (ffmpeg `asetrate`).
 
+- Step 7 (started): test video uses Adam at 1.4x. Staging check: 0 problems. Rendering at 1080x1920.
+
 ## Waiting on
 - Whether the test video looks and sounds right (STOP, Step 7).
 - Whether the names Max and Kevin are safe to use.
@@ -22,7 +24,9 @@
 - Still blank: youth night start time, first night back.
 
 - Fix: Microsoft voices failed on a certificate error. Appended `/root/.ccr/ca-bundle.crt` to the certifi file inside the venv.
-- `settings.json` points `blender` at `/opt/tse/blender/blender`. Run everything with `/opt/tse/venv/bin/python`.
+- `settings.json` points `blender` at `cpu-render/blender` (our add-on), `render_jobs` 2. It draws with Cycles at 720x1280 and enlarges
+  to 1080x1920: about 7 s a frame instead of 78 s, with no visible loss. The project's own files are unchanged.
+- Run everything with `/opt/tse/venv/bin/python`.
 
 ## Choices
 - OK given to run the engine and install its tools.
@@ -30,3 +34,4 @@
 - Church photos (kept locally in `reference/`) guide the building at the end of Main Street: cream stucco, gabled front,
   tall open arch with a cross on top, arched doorway and windows, red tile roofs, palms, round hedges, low entrance sign.
 - `logo.png` made from the logo screenshot (blank background patched where the app's pencil button was). Local only.
+- Interior photos (lobby, sanctuary) are kept locally only. Plan: use them for the second video, "It's Illegal to Sit Alone".

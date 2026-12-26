@@ -1,0 +1,15 @@
+#!/bin/bash
+# Stand-in for the blender program: put this file's path in settings.json "blender".
+# Swaps in Cycles for the engine's video renderer; anything else goes straight to Blender.
+HERE="$(cd "$(dirname "$0")" && pwd)"; BLENDER="${REAL_BLENDER:-/opt/tse/blender/blender}"; PY="${TSE_PYTHON:-/opt/tse/venv/bin/python}"
+args=("$@"); up=""; outdir=""
+for i in "${!args[@]}"; do case "${args[$i]}" in
+  */bounce/render/blender_render.py) export TSE_RENDER_SCRIPT="${args[$i]}"; args[$i]="$HERE/cycles_render.py";;
+  --) outdir="${args[$((i+2))]}";;
+  --res) [ "${args[$((i+1))]}" = 1080x1920 ] && { up=1080x1920; args[$((i+1))]=720x1280; };;
+  --samples) [ "${args[$((i+1))]}" -gt 6 ] && args[$((i+1))]=6;;
+esac; done
+if [ -z "$TSE_RENDER_SCRIPT" ]; then exec "$BLENDER" "$@"; fi
+"$BLENDER" "${args[@]}" || exit $?
+[ -n "$up" ] && { "$PY" "$HERE/upscale.py" "$outdir" "$up" || exit 1; }
+exit 0
