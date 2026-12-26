@@ -16,8 +16,13 @@
 - Fix: the caption timer lost the last two words. Use ElevenLabs' own word times (divide by 1.4) instead of the project's aligner.
 - To do: the caption and colour step takes about 1.1 s a frame; split it across processors for the long video.
 
+- Step 8a: script approved exactly as written (140 words). Kevin = `jax` (blond, blue hoodie). Max = `ben` (brown hair, orange shirt).
+- Step 8b: narration recorded. `empty-chair/build_voice.py` assembles it (about 48 s with the end card). Lunch lady options:
+  1 = `d1` (designed voice `1nVDPkQ8ZNH8TQcOOoBF`), 2 = `carol` (library), 3 = `d2` (`XWcM2B3Tk1ZQpkgK7b61`), 4 = `d3` (`uHLBp63E7372VMnzoZSY`).
+
 ## Waiting on
-- Whether the test video looks and sounds right (STOP, Step 7).
+- STOP (Step 8b): does the narration sound right, and which lunch lady.
+- Next: build the Main Street set with the church, then the shot plan and preview (Step 8c).
 
 ## Notes
 - Use `make_video.py demo --final` for a 1080x1920 test; plain `demo` makes 540x960.
