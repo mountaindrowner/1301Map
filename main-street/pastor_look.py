@@ -8,7 +8,7 @@ import shutil
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = sys.argv[1]
 A = os.path.join(ROOT, "assets", "avatars_classic")
@@ -37,49 +37,43 @@ def body():
     legs[641:800, 940:1518] = True
     out[legs] = fogg[legs]
     im = Image.fromarray(out.clip(0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(im)
-    d.ellipse((290, 186, 420, 326), fill=(48, 48, 53))             # crew neck: ribbed collar, then neck
-    d.ellipse((304, 198, 420, 314), fill=SKIN)
-    d.rectangle((388, 180, 391, 330), fill=(0, 0, 0))
+    for box, col in (((290, 186, 420, 326), (40, 40, 45)), ((304, 198, 420, 314), SKIN)):      # crew neck: ribbed collar, then neck
+        m = Image.new("L", (520, 640), 0)                          # drawn 4x and shrunk: smooth edges
+        ImageDraw.Draw(m).ellipse([(box[0] - 280) * 4, (box[1] - 176) * 4, (box[2] - 280) * 4, (box[3] - 176) * 4], fill=255)
+        m = m.resize((130, 160), Image.LANCZOS)
+        m.paste(0, (108, 0, 111, 160))
+        im.paste(col, (280, 176), m)
     return im
 
 
-def head_profile():
-    return [(.301, .60), (.416, .58), (.513, .51), (.578, .42), (.601, .30), (.601, .1), (.601, -.1), (.601, -.30), (.578, -.42)]
-
-
 def fade():
-    """A thin shell round the head: skin at the bottom fading up to dark hair; open over the face."""
-    n, prof = 96, head_profile()
-    ys = np.array([p[1] for p in prof])
-    fine = np.linspace(.6, -.36, 33)
-    rad = np.interp(-fine, -ys, [p[0] for p in prof])
+    """Skin fading up to dark hair, painted on a copy of the head's own surface so no edge shows; open over the face."""
+    h = json.load(open(os.path.join(A, "principal", "avatar.json")))["parts"]["Head"]
+    P, NN = np.array(h["verts"]), np.array(h["normals"])
+    A0 = [0, 47, 54, 68, 80, 100, 180]
+    L0 = [.46, .46, .38, .33, -.06, .04, -.16]
     V, N, U, F = [], [], [], []
-    for j, (y, r) in enumerate(zip(fine, rad)):
-        for i in range(n + 1):
-            a = 2 * math.pi * i / n                                # 0 = back of the head, pi = the face
-            s, c = math.sin(a), math.cos(a)
-            up = max(0.0, (y - .3) / .3) ** 1.5
-            V.append((s * (r + .005), y + .005 * up, c * (r + .005)))
-            N.append((s * (1 - .8 * up), up, c * (1 - .8 * up)))
-            U.append((i / n, j / 32))
-    W, H = 1536, 512
-    x, yv = np.meshgrid(np.arange(W) / W, .6 - .96 * np.arange(H) / H)
+    for f in h["faces"]:
+        p, n = P[f], NN[f]
+        a = np.arctan2(p[:, 0], p[:, 2]) / (2 * math.pi) % 1           # 0 = back of the head, .5 = the face
+        mid = p.mean(0)
+        am = math.atan2(mid[0], mid[2]) / (2 * math.pi) % 1
+        flat = np.hypot(p[:, 0], p[:, 2]) < 1e-3
+        a = np.where(flat, am, a + np.round(am - a))
+        if p[:, 1].max() <= np.interp(abs(a - .5) * 360, A0, L0).min():
+            continue
+        o = len(V)
+        V.extend(map(tuple, p + n * .0012)), N.extend(map(tuple, n))
+        U.extend((.25 + .5 * u, (.61 - y) / 1.22) for u, y in zip(a, p[:, 1]))
+        F.append((o, o + 1, o + 2))
+    W, H = 3072, 1024                                              # u covers -.5..1.5 turns, so nothing wraps
+    x, yv = np.meshgrid(((np.arange(W) + .5) / W - .25) * 2 % 1, .61 - 1.22 * (np.arange(H) + .5) / H)
     front = abs(x - .5) * 360                                     # degrees away from the nose
-    low = np.interp(front, [0, 47, 54, 68, 80, 100, 180], [.46, .46, .38, .33, -.06, .04, -.16])   # where hair starts
-    amount = np.clip((yv - low) / np.interp(front, [0, 48, 56, 68, 82, 100, 180], [.03, .03, .08, .12, .42, .44, .52]), 0, 1) ** 1.15
+    amount = np.clip((yv - np.interp(front, A0, L0)) / np.interp(front, [0, 48, 56, 68, 82, 100, 180], [.03, .03, .08, .12, .42, .44, .52]), 0, 1) ** 1.15
     spots = rng.random((H, W)) * .30 + .85
     dark = np.array([34, 27, 25.])
     tex = np.array(SKIN)[None, None] * (1 - amount[..., None]) + dark * amount[..., None] * spots[..., None]
-    for j in range(32):
-        for i in range(n):
-            fr = abs((i + .5) / n - .5) * 360
-            y0 = fine[j]
-            if y0 < np.interp(fr, [0, 47, 54, 68, 80, 100, 180], [.46, .46, .38, .33, -.06, .04, -.16]) - .05:
-                continue
-            o = j * (n + 1) + i
-            F.extend([(o, o + n + 1, o + 1), (o + 1, o + n + 1, o + n + 2)])
-    return V, N, U, F, Image.fromarray(tex.clip(0, 255).astype(np.uint8))
+    return V, N, U, F, Image.fromarray(tex.clip(0, 255).round().astype(np.uint8))
 
 
 def lock(out, pts, width, thick, up, row):
