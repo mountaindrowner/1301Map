@@ -22,6 +22,7 @@ CLIP, SRC, FPS = os.path.join(story.ENG, "bounce", "clips", "empty_chair"), os.p
 DST = os.path.join(SRC, "done")
 post.STYLES["word"].update(base=.715, cap=40.0 / 540)          # bigger than the engine's, and below the faces
 CARD = story.STARTS[12]
+GRADE = .3                                                     # a touch of the engine's color boost; all of it turns skin neon
 TM = story.TM
 KEEP = {"I", "Kevin", "Crossroads", "Youth"}
 
@@ -60,7 +61,7 @@ def one(job):
         end_card.frame(t - CARD, *size).save(dst, compress_level=1)
         return
     im = cv2.imread(src)[..., ::-1].astype(np.float32) / 255
-    im = Image.fromarray((np.clip(grade.grade(im, grade.PRESETS["vivid"]), 0, 1) * 255 + .5).astype(np.uint8)).convert("RGBA")
+    im = Image.fromarray((np.clip(im + GRADE * (grade.grade(im, grade.PRESETS["vivid"]) - im), 0, 1) * 255 + .5).astype(np.uint8)).convert("RGBA")
     live = [c for c in CAPS if c[0] <= t + 1e-6 < c[1]]
     if live:
         post._draw_caps(im, live, t, FPS)

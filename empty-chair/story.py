@@ -39,7 +39,7 @@ class Seg:
         self.end = f1 / FPS
 
     def t(self, v):
-        return max(0.0, v - self.T0)
+        return v - self.T0 if v - self.T0 > .03 else 0.0          # a part opens exactly on its first frame
 
     def actor(self, name, av, x, y, yaw=0.0, show=None, hide=None):
         a = self.S.actor(name, avatar=av, x=x, y=y, yaw=yaw)
@@ -149,8 +149,8 @@ def touch(g):                                                     # 2: nobody's 
         a.face(t, "blank")
         A.pose(a, t, {"head.turn": 74 * s, "torso.twist": 14 * s, "arms.swing": (30, 30), "arms.raise": (5, 5)})
     y = lambda k: 4.4 + 2.0 * k
-    g.prop("fries", 2.35, y(10), 4.05, path=[(w[14] - .3, 2.35, y(10), 0, 3.6), (w[14], 2.35, y(8), 0, 4.1), (w[14] + .3, 2.35, y(6), 0, 4.0),
-                                          (w[14] + .6, 2.35, y(4), 0, 4.1), (w[14] + .9, 2.35, y(2), 0, 4.0)], hide=b)
+    g.prop("fries", 2.35, y(10), 4.05, path=[(w[14] - .3, 2.35, y(10), 0, 3.3), (w[14], 2.35, y(8), 0, 3.6), (w[14] + .3, 2.35, y(6), 0, 3.4),
+                                          (w[14] + .6, 2.35, y(4), 0, 3.6), (w[14] + .9, 2.35, y(2), 0, 3.4)], hide=b)
     g.shot(STARTS[1], on=[D[4], D[6]], tx=3.3, ty=12.6, tz=3.7, dist=11.5, az=66, el=17, fov=60, drift=dict(dist=-.9, az=-3))
     m = g.actor("reach", "lily", 3.0, .3, 62, show=b)
     A.pose(m, g.t(b) - .3, {"rarm.swing": 20}, face="smug")
@@ -165,7 +165,7 @@ def backpack(g):                                                  # 3: Kevin's b
     b, c = w[32] - .06, w[35] - .03
     g.prop("empty_chair", 0, 0)
     land, gone = w[29] + .02, b + .22
-    g.prop("backpack", 1.5, .7, 3.3, yaw=0, path=[(STARTS[2], 2.0, .9, -20, 2.6), (w[26], 1.7, 1.0, -10, 3.7), (w[28], .8, .7, 0, 3.5), (land, 0, .1, 0, 1.56)],
+    g.prop("backpack", 1.5, .7, 3.3, yaw=0, path=[(STARTS[2], 1.5, 1.0, -20, 1.7), (w[26], 1.2, .9, -10, 2.7), (w[28], .5, .5, 0, 2.6), (land, 0, .1, 0, 1.56)],
            hide=gone)
     k = g.actor("kevin", "jax", 2.75, .15, 48)
     A.pose(k, -.5, {"arms.swing": (62, 62), "arms.twist": (8, 8)}, face="happy")
@@ -176,7 +176,7 @@ def backpack(g):                                                  # 3: Kevin's b
     g.sfx(land, "cloth", .7), g.sfx(land, "hit_soft", .35)
     g.shot(b, tx=0, ty=-.2, tz=2.5, dist=6.8, az=58, el=20, fov=50, drift=dict(dist=-.5))
     for q in range(3):
-        g.fx(gone + .03 * q, "dust", pos=(0, .1, 1.3 + .5 * q), n=12, spread=2.3, size=1.05, dur=.55)
+        g.fx(gone + .03 * q, "dust", pos=(0, .1, 1.3 + .5 * q), n=7, spread=1.3, size=.42, dur=.5)
     g.sfx(gone, "ui_pop", .8), g.sfx(gone, "whoosh", .3)
     A.pose(k, g.t(c) - .3, {"arms.swing": (0, 0), "arms.raise": (3, 3), "torso.roll": 0, "torso.pitch": 0, "head.tilt": 0, "head.nod": 0}, face="blank")
     k.key(g.t(c) - .05, {"root.yaw": 48}), k.key(g.t(c) - .01, {"root.yaw": 2})
@@ -196,8 +196,8 @@ def ladle(g):                                                     # 4: the pasto
     A.pose(p, -1, {"rarm.swing": 30, "rarm.raise": 4})
     A.pose(p, g.t(w[43]) - .12, {"rarm.swing": 98, "rarm.raise": 6})
     p.held = [["ladle", 0.0, round(g.t(rel), 3)]]
-    g.shot(STARTS[3], on=[p], to=w[43] + .1, tx=-2.7, ty=-1, tz=1.3, dist=7.6, az=-9, el=-3, fov=50,
-           move=dict(tz=5.1, dist=8.8, el=1), drift=dict(dist=-1.2))
+    g.shot(STARTS[3], on=[p], to=w[43] + .1, tx=-3.3, ty=-1, tz=1.0, dist=4.3, az=6, el=9, fov=64,
+           move=dict(tx=-2.5, tz=5.1, dist=7.4, el=1), drift=dict(dist=-1.2))
     g.fx(w[43] + .12, "sparkle", pos=(-3.3, .2, 6.5), n=1, size=1.0), g.sfx(w[43] + .1, "metal", .4)
     A.pose(p, g.t(b) + .02, {"rarm.swing": 62, "torso.pitch": 5})
     A.pose(p, g.t(rel) - .05, {"rarm.swing": 188, "torso.pitch": -5})    # over the shoulder, without looking
@@ -394,8 +394,19 @@ def sat(g):                                                       # 11: So I sat
     b = w[115] + .2
     g.prop("chair_max", 0, 0), g.prop("fries", .95, 3.3, 3.1, scale=.8)
     m = g.actor("max", "ben", 0, 1.15, 0)
-    A.pose(m, -1, {"arms.swing": (20, 20), "arms.raise": (12, 12)}, face="grin")
-    done = SI.sit(m, g.t(w[114]) - .1, seat=dict(h=1.55, x=0, y=-.05, yaw=0, box=False), face="joy")
+    seat(m, face="grin")
+    A.pose(m, -1, {"arms.swing": (24, 24), "arms.raise": (14, 14)})
+    A.pose(m, g.t(w[114]) - .1, {"arms.swing": (60, 60), "arms.raise": (44, 44)}, face="joy")
+    A.pose(m, g.t(w[115]) + .04, {"arms.swing": (24, 24), "arms.raise": (20, 20)})
+    done = 0
+    up, down = g.t(w[112]), g.t(w[115])
+
+    @m.layer
+    def plop(a, t):                                               # hops up and drops into his chair
+        if t >= down:
+            return {"root.z": -.12 * math.sin(math.pi * min(1, (t - down) / .16))}
+        u = max(0.0, (t - up) / (down - up))
+        return {"root.z": 1.15 + 1.6 * u - 2.75 * u * u}
     g.shot(STARTS[10], on=[m], tx=0, ty=.2, tz=3.9, dist=8.6, az=8, el=10, fov=48, drift=dict(dist=-1.0))
     g.sfx(w[115] - .02, "hit_soft_light", .6)
     p = g.actor("pastor", "principal", -3.9, -1.6, -8, show=b)
@@ -423,7 +434,7 @@ def you(g):                                                       # 12: another 
     g.shot(STARTS[11], on=[m], tx=0, ty=0, tz=3.95, dist=7.2, az=9, el=10, fov=44, drift=dict(dist=-.9))
     cx, cy, set_ = 3.35, -.3, w[125] + .12
     k = g.actor("kevin", "jax", 12.2, -2.4, 90, show=b)
-    W.walk(k, g.t(b) - .1, cx + 2.75, -1.5, scene=g.S, gait="run")
+    W.walk(k, g.t(b) - .1, cx + 2.3, -1.7, scene=g.S, gait="run")
     A.pose(k, g.t(set_) - .35, {"arms.swing": (80, 80), "arms.twist": (6, 6)}, face="grin")
     A.pose(k, g.t(set_) + .3, "both_arms_up", face="joy")
     k.move(g.t(set_) + .05, .2, {"root.yaw": 14})
@@ -437,8 +448,10 @@ def you(g):                                                       # 12: another 
     D = P.diners(g.S, 4)
     for q, a in D.items():
         a.visible = [(0.0, False)]
-    g.shot(b, to=w[128] + .45, tx=1.9, ty=0, tz=4.0, dist=11.6, az=0, el=6, fov=50, move=dict(tx=cx, ty=-.74, tz=3.6, dist=4.9, el=3),
+    c = g.shot(b, to=w[128] + .4, tx=2.7, ty=0, tz=4.0, dist=12.4, az=0, el=15, fov=54, move=dict(tx=cx, ty=-.74, tz=3.6, dist=4.9, el=4),
            drift=dict(dist=-.45))
+    for ch, v in dict(tx=2.7, ty=0, tz=4.0, dist=12.0, el=15).items():
+        c.key(g.t(turn) - .12, **{ch: v})                          # hold wide until Kevin has put it down
     g.sfx(set_, "wood_knock", .8), g.sfx(turn, "whoosh", .4), g.sfx(w[128] + .1, "ding", .6)
     g.alive(p, k)
 
