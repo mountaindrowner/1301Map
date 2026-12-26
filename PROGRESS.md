@@ -12,7 +12,9 @@
 - Step 6 (more): made ElevenLabs Adam samples through the connected ElevenLabs account (no key needed): voice `pNInz6obpgDQGcFmaJgB`,
   model `eleven_multilingual_v2`, then sped up 1.3x and 1.4x with the pitch rising too (ffmpeg `asetrate`).
 
-- Step 7 (started): test video uses Adam at 1.4x. Staging check: 0 problems. Rendering at 1080x1920.
+- Step 7: test video finished (1080x1920, 10 s, sound OK by measurement). About 8.7 s a frame. Sent for review.
+- Fix: the caption timer lost the last two words. Use ElevenLabs' own word times (divide by 1.4) instead of the project's aligner.
+- To do: the caption and colour step takes about 1.1 s a frame; split it across processors for the long video.
 
 ## Waiting on
 - Whether the test video looks and sounds right (STOP, Step 7).
