@@ -6,3 +6,8 @@ logo.png
 empty-chair/out/
 __pycache__/
 scene-pictures/
+first-spot/out/
+first-spot/audio/
+first-spot/lines/
+first-spot/swap/
+first-spot/raw/music_*.mp3

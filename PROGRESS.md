@@ -68,3 +68,14 @@
 - Interior photos (lobby, sanctuary) are kept locally only. Plan: use them for the second video, "It's Illegal to Sit Alone".
 - Names Max and Kevin are approved.
 - End card: Wednesday nights, 7 PM. Laredo Church of the Crossroads, 1301 International Blvd, Laredo, Texas.
+
+# The First Spot (Children's Theater, widescreen, about 3:47)
+- Instructions: `reference/first-spot-instructions.md` (local only). Names Milo and Ruby approved by the user.
+- Audio first (user's request). `first-spot/build_audio.py` makes everything from `first-spot/raw/`; `check_audio.py` checks every word and level.
+  One file per line in `lines/`. To use a real person's voice: put it in `first-spot/swap/line_NN.wav` and rebuild.
+- Voices (ElevenLabs): Milo = Adam `pNInz6obpgDQGcFmaJgB` at 1.17x; Giant Milo = same voice at 0.74x; Ruby = Clover `xJRXl2nYduTd7GdX8s7Q`;
+  Trophy = Coach Cap `SYXbTJsLE7zmSjr1DchT`; Controller = Retro Robot `ZEcx3Wdpj4EvM8PltzHY`; Sandwich = Mike Mills `HKbFFcBRGPUlbvaVfsCZ`.
+- Added at the user's request: "HUSS HUSS HUSS" (hard-breathing chant from the trend) in Milo's voice: brushing teeth (after 17) and racing Grandma (after 18).
+- Music: two ElevenLabs tracks (not in git). ElevenLabs flow `7U9vXW6XWvEP9cMtD6MF`, generations `6VA03yBdqokxeLZ2tzwt` (fun) and `u70R9qqlaU8NdC5vgfft` (warm).
+- ElevenLabs "transcribe" on its own recordings only hands back the script. Use `check_audio.py` (pocketsphinx) instead.
+- STOP: waiting for the user to approve voices and audio. Next: 10-second widescreen picture test.
