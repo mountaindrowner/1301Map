@@ -90,12 +90,28 @@ def find(rec, text, nth=0):
 def cut(x, a, b, lo, hi):                       # trim to the actual sound, never into the neighbour
     a, b = max(lo, a - .10), min(hi, b + .14); s = x[int(a * SR):int(b * SR)]; e = np.abs(s) > np.abs(s).max() * .012
     i, j = np.argmax(e), len(s) - np.argmax(e[::-1]); i = max(0, i - int(.012 * SR)); j = min(len(s), j + int(.03 * SR)); return s[i:j], a + i / SR
+def pause(x, a, b, near):                        # the real silence between two sentences: raw seconds (from, to)
+    h = int(.005 * SR); i0 = int(a * SR); n = max(8, int((b - a) * SR) // h)
+    e = np.array([np.sqrt((x[i0 + max(0, q - 1) * h:i0 + (q + 2) * h] ** 2).mean() + 1e-12) for q in range(n)]); e = 20 * np.log10(e) - level(x)
+    for lim in (-40, -34, -28, e.min() + 6):
+        low, runs, q = np.r_[e < lim, False], [], 0
+        while q < n:
+            if low[q]:
+                k = q
+                while low[k]: k += 1
+                runs.append((k - q, q, k)); q = k
+            q += 1
+        runs = [u for u in runs if u[0] >= 5] or (runs if lim > -28 or lim == e.min() + 6 else [])
+        if runs: break
+    _, q, k = max(runs, key=lambda u: u[0] - .15 * min(abs(a + u[1] * .005 - near), abs(a + u[2] * .005 - near)) / .005)
+    return a + q * .005, a + k * .005
+PAD = .3                                        # room for the ends of words that used to be cut off
 def shrink(x):                                  # line 47: the voice gets smaller as he does
     y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "rubberband=tempo=.48", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float)
     p, pos = 0., []
     while p < len(y) - 1: pos.append(p); p += .72 * (2.3 / .72) ** ((p / len(y)) ** 1.25)
     out = np.interp(pos, np.arange(len(y)), y); return out * np.linspace(1, .6, len(out))
-lines, t = [], 0.
+lines, t, EDGE = [], 0., []
 for n, who, rec, wait, gaps, text in L:
     i0, k = find(rec, text, 1 if n in (7, 14, 18.5, 47) else 0); ws = WORDS[rec][i0:i0 + k]; allw = WORDS[rec]; x = raw(rec); r = RATE[who]
     groups = [[]]
@@ -103,17 +119,23 @@ for n, who, rec, wait, gaps, text in L:
         groups[-1].append(w)
         if re.search(r"[.!?][\"']?$", w[0]) and w is not ws[-1]: groups.append([])
     assert len(gaps) == len(groups) - 1, (n, len(groups))
-    parts, times, at = [], [], 0.
+    segs, times, at = [], [], 0.
     for g, grp in enumerate(groups):
         i = allw.index(grp[0]); j = i + len(grp) - 1
         s, s0 = cut(x, grp[0][1], grp[-1][2], allw[i - 1][2] - .01 if i else 0, allw[j + 1][1] + .01 if j + 1 < len(allw) else len(x) / SR)
-        s = fade(s); y = shrink(s) if n == 47 else speed(s, r) if r != 1 else s; f = len(y) / len(s)
+        if n == 47: y = shrink(fade(s)); f = len(y) / len(s); segs.append((at, y))
+        else:                                   # `cut` sets the timing; the sound itself runs from silence to silence, so no word is clipped or repeated
+            f = len(speed(s, r)) / len(s) if r != 1 else 1.; b0, b1 = max(0, s0 - .15), min(len(x) / SR, s0 + len(s) / SR + .15)
+            if i: u, v = pause(x, (allw[i - 1][1] + allw[i - 1][2]) / 2, (grp[0][1] + grp[0][2]) / 2, grp[0][1]); b0 = max(u, v - .02, s0 - PAD * r + .01)
+            if j + 1 < len(allw): u, v = pause(x, (grp[-1][1] + grp[-1][2]) / 2, (allw[j + 1][1] + allw[j + 1][2]) / 2, grp[-1][2]); b1 = min(v, u + .07) if n % 1 == 0 else min(v, s0 + len(s) / SR + .03)    # the HUSS chant keeps its breathing
+            q = fade(x[int(b0 * SR):int(b1 * SR)], .008, .03); segs.append((at + (b0 - s0) * f, speed(q, r) if r != 1 else q)); EDGE.append((n, grp[0][0], grp[-1][0], rec, s0, s0 + len(s) / SR, b0, b1))
         times += [[w[0], at + max(0, w[1] - s0) * f, at + (w[2] - s0) * f] for w in grp]
-        parts.append(y); at += len(y) / SR
-        if g < len(gaps): parts.append(np.zeros(int(gaps[g] * SR))); at += gaps[g]
-    y = np.concatenate(parts); name = f"line_{int(n):02d}{'b' if n % 1 else ''}_{who}{'_huss' if n % 1 else ''}"
+        at += int(len(s) * f) / SR
+        if g < len(gaps): at += gaps[g]
+    ln = int(at * SR); y = np.zeros(ln + int(2 * PAD * SR))
+    for t0, q in segs: i = int((t0 + PAD) * SR); assert i >= 0 and i + len(q) <= len(y) + int(.1 * SR), (n, t0); q = q[:len(y) - i]; y[i:i + len(q)] += q; name = f"line_{int(n):02d}{'b' if n % 1 else ''}_{who}{'_huss' if n % 1 else ''}"
     sw = glob.glob(f"swap/line_{int(n):02d}{'b' if n % 1 else ''}[._]*")
-    if sw: z = ld(sw[0]); times = [[a, b * len(z) / len(y), c * len(z) / len(y)] for a, b, c in times]; y = z
+    if sw: z = ld(sw[0]); times = [[a, b * len(z) / ln, c * len(z) / ln] for a, b, c in times]; ln = len(z); y = np.r_[np.zeros(int(PAD * SR)), z, np.zeros(int(PAD * SR))]
     y = y * db(-20 + TRIM[who] - level(y)); y = np.tanh(y / .6) * .6
     if n == 45: y *= db(-1.5)
     if n in (17.5, 18.5): y *= db(-1)
@@ -122,12 +144,12 @@ for n, who, rec, wait, gaps, text in L:
         for d, g in ((.031, .22), (.057, .14)): y[int(d * SR):] += g * y[:-int(d * SR)]
         y *= db(-19.5 - level(y))
     sf.write(f"lines/{name}.wav", y, SR); t += wait
-    lines.append(dict(n=n, who=who, name=name, start=t, end=t + len(y) / SR, text=text, words=[[w, round(t + a, 3), round(t + b, 3)] for w, a, b in times], x=y)); t += len(y) / SR
+    lines.append(dict(n=n, who=who, name=name, start=t, end=t + ln / SR, text=text, words=[[w, round(t + a, 3), round(t + b, 3)] for w, a, b in times], x=y)); t += ln / SR
 S = {l["n"]: l["start"] for l in lines}; E = {l["n"]: l["end"] for l in lines}
 def after(n, k): return [w for w in next(l for l in lines if l["n"] == n)["words"] if re.search(r"[.!?][\"']?$", w[0])][k][2]
 BARK = E[53] + 1.0; CARD = BARK + 1.3; TOTAL = CARD + 11.5; N = int(TOTAL * SR)
 vo = np.zeros(N)
-for l in lines: i = int(l["start"] * SR); vo[i:i + len(l["x"])] += l["x"]
+for l in lines: i = int((l["start"] - PAD) * SR); vo[i:i + len(l["x"])] += l["x"]
 # ---- sounds. peak level in dB against full scale (voices peak around -8)
 fx = np.zeros(N)
 def put(x, at, peak, r=1., dur=None):
@@ -197,3 +219,4 @@ json.dump(dict(total=TOTAL, card=CARD, bark=BARK, lines=[{k: v for k, v in l.ite
 print(f"total {TOTAL:.1f}s = {int(TOTAL // 60)}:{TOTAL % 60:04.1f}  card at {CARD:.1f}  loudness {lufs('audio/final_audio.wav')}")
 sc = {1: 1, 2: 9, 3: 16, 4: 23, 5: 32, 6: 43, 7: 50}
 for a in sc: print(f"scene {a}: starts {S[sc[a]]:.1f}  length {(S[sc[a + 1]] if a < 7 else TOTAL) - S[sc[a]]:.1f}")
+json.dump(EDGE, open("audio/edges.json", "w"))
