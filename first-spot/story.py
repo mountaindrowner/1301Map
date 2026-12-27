@@ -502,11 +502,11 @@ def brush(g):
         return {"lleg.swing": 42 * max(0, s), "rleg.swing": 42 * max(0, -s), "larm.swing": -50 * s, "rarm.swing": 50 * s, "root.z": .25 * abs(s)}
     f = g.actor("foamy", "fs_foam", X - 2.6, -3.9, 10, "shock", show=b)
     f.held = [["toothbrush", round(g.t(b), 3), 99.0]]
-    A.pose(f, -1, {"rarm.swing": 98, "rarm.twist": 40, "rarm.raise": -4, "larm.swing": 40, "larm.raise": 20, "head.nod": -3})
+    A.pose(f, -1, {"rarm.swing": 93, "rarm.twist": 40, "rarm.raise": -4, "larm.swing": 40, "larm.raise": 20, "head.nod": -3})
     shake(f, 0, 99, {"rarm.twist": 1, "rarm.raise": .55, "head.turn": -.45, "torso.twist": .3}, 13, 6.2)
     for q in range(int((69.2 - b) / .11)):
         t = b + .1 + .11 * q
-        g.fx(t, "dust", pos=(X - 2.6 + .5 * math.sin(q * 2.3), -3.0, 4.0), n=4, spread=1.5 + .5 * (q % 2), size=.20, dur=.55)
+        g.fx(t, "dust", pos=(X - 2.6 + (1.5 + .5 * math.sin(q * 2.3)) * (1 if q % 2 else -1), -3.4, 3.1), n=4, spread=.8, size=.20, dur=.55)   # beside his face, never over his eyes
     for w, w0, w1 in LINES[17.5]["words"]:
         f.move(g.t(w0) - .03, .1, {"torso.pitch": 16, "head.nod": -14}, ease="out"), f.face(g.t(w0), "shock_a")
         f.move(g.t(w0) + .3, .16, {"torso.pitch": -4, "head.nod": 2}), f.face(g.t(w1), "shock")

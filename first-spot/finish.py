@@ -2,6 +2,7 @@
   python finish.py storyboard   the stills in out/board/ with a slow push-in   -> out/first-spot-storyboard.mp4
   python finish.py final        the drawn parts in out/final/<part>/frames     -> out/first-spot-final.mp4
   python finish.py part <name>  one part with its own sound, to look at        -> out/check/<name>.mp4"""
+import functools
 import glob
 import json
 import os
@@ -22,6 +23,7 @@ import end_card  # noqa: E402
 import grade  # noqa: E402
 import post  # noqa: E402
 
+cv2.setNumThreads(1)                                               # four workers already use the four processors
 W, H, FPS, CARD = 1920, 1080, 24, story.CARD
 OUT = os.path.join(HERE, "out")
 WAV = os.path.join(HERE, "audio", "final_audio.wav")
@@ -76,13 +78,20 @@ def caps():
 CAPS = caps()
 
 
+@functools.lru_cache(2)
+def colored(src):
+    """The picture with its light color grade, done once at its own size (a still is used for many frames)."""
+    im = cv2.imread(src)[..., ::-1].astype(np.float32) / 255
+    return (np.clip(im + GRADE * (grade.grade(im, grade.PRESETS["vivid"]) - im), 0, 1) * 255 + .5).astype(np.uint8)
+
+
 def one(job):
     src, n, zoom, dst = job
     t = (n - 1) / FPS
     if src is None:
         end_card.frame(t - CARD, W, H).save(dst, quality=97, subsampling=0)
         return
-    im = cv2.imread(src)
+    im = colored(src)
     h, w = im.shape[:2]
     if zoom > 1:                                                   # slow push-in for the stills
         s = W / w * zoom
@@ -91,8 +100,7 @@ def one(job):
         im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4)
     if w != W:
         im = cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0)
-    im = im[..., ::-1].astype(np.float32) / 255
-    im = Image.fromarray((np.clip(im + GRADE * (grade.grade(im, grade.PRESETS["vivid"]) - im), 0, 1) * 255 + .5).astype(np.uint8)).convert("RGBA")
+    im = Image.fromarray(im).convert("RGBA")
     live = [c for c in CAPS if c[0] <= t + 1e-6 < c[1]]
     if live:
         post._draw_caps(im, live, t, FPS)
