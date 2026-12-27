@@ -45,6 +45,10 @@ if redo:
     for nm in redo:
         for f in glob.glob(os.path.join(HERE, "out", "final", nm, "frames", "*.png")):
             os.remove(f)
+for f in glob.glob(os.path.join(HERE, "out", "final", "*", "_*", "frames", "*.png")):   # keep what an interrupted run had finished
+    raw = open(f, "rb").read()
+    if raw[-8:-4] == b"IEND":                                      # a complete picture
+        os.replace(f, os.path.join(os.path.dirname(f), "..", "..", "frames", os.path.basename(f)))
 jobs = [(nm, a, min(a + CHUNK - 1, count(nm))) for nm in (redo or story.NAMES) for a in range(1, count(nm) + 1, CHUNK)]
 with ThreadPoolExecutor(4) as ex:
     res = list(ex.map(one, jobs))
