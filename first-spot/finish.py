@@ -110,7 +110,7 @@ def one(job):
 def encode(d, out, t0, frames):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", d + "/%05d.jpg", "-ss", "%.4f" % t0, "-i", WAV, "-map", "0:v", "-map", "1:a",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-g", "48", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", "%.4f" % (frames / FPS), out], check=True)
+                    "-g", "48", "-c:a", "aac", "-b:a", "320k", "-aac_tns", "0", "-aac_pns", "0", "-movflags", "+faststart", "-t", "%.4f" % (frames / FPS), out], check=True)
     print("done ->", out, frames, "frames")
 
 

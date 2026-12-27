@@ -84,3 +84,7 @@
   Helpers: `stills.py` (one picture per shot), `motion.py` (small motion sheets), `cuts.py` (pictures around every cut).
   The audio (`audio/`) is not in git: if the container was wiped, fetch the music again and run `build_audio.py` first.
 - At the end: remind the user to test the file on the actual theater computer, with sound, a few days before teaching.
+- Storyboard version delivered (first audio). FINAL delivered: `out/first-spot-final.mp4`, 1920x1080, 24 fps, 3:47, about 210 MB. Every shot looked at, sound in sync, no black pictures.
+- Voice choppiness (user feedback): lines recut from silence to silence in `build_audio.py` (same timing). First audio kept in `audio/v1/`; to swap back, copy `audio/v1/final_audio.wav` over `audio/final_audio.wav` and run `finish.py final`.
+- ffmpeg's AAC "tns" option added small clicks that are not in the finished audio. `finish.py` now turns it off (`-aac_tns 0 -aac_pns 0`, 320k). The storyboard file was made before this fix.
+- Waiting on: the user judges the voices by ear.
