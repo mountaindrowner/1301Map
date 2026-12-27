@@ -127,7 +127,10 @@ for n, who, rec, wait, gaps, text in L:
         else:                                   # `cut` sets the timing; the sound itself runs from silence to silence, so no word is clipped or repeated
             f = len(speed(s, r)) / len(s) if r != 1 else 1.; b0, b1 = max(0, s0 - .15), min(len(x) / SR, s0 + len(s) / SR + .15)
             if i: u, v = pause(x, (allw[i - 1][1] + allw[i - 1][2]) / 2, (grp[0][1] + grp[0][2]) / 2, grp[0][1]); b0 = max(u, v - .02, s0 - PAD * r + .01)
-            if j + 1 < len(allw): u, v = pause(x, (grp[-1][1] + grp[-1][2]) / 2, (allw[j + 1][1] + allw[j + 1][2]) / 2, grp[-1][2]); b1 = min(v, u + .07) if n % 1 == 0 else min(v, s0 + len(s) / SR + .03)    # the HUSS chant keeps its breathing
+            if j + 1 < len(allw): u, v = pause(x, (grp[-1][1] + grp[-1][2]) / 2, (allw[j + 1][1] + allw[j + 1][2]) / 2, grp[-1][2]); b1 = min(v, u + .07)
+            if n % 1:                           # the HUSS chant keeps its breathing: cut in the dip just before each new HUSS
+                dip = lambda w: min(np.arange(w[1] - .15, w[1] + .03, .005), key=lambda c: (x[int((c - .015) * SR):int((c + .015) * SR)] ** 2).mean())
+                b0 = dip(grp[0]) if i else b0; b1 = min(dip(allw[j + 1]) if j + 1 < len(allw) else 99, s0 + len(s) / SR + .03)
             q = fade(x[int(b0 * SR):int(b1 * SR)], .008, .03); segs.append((at + (b0 - s0) * f, speed(q, r) if r != 1 else q)); EDGE.append((n, grp[0][0], grp[-1][0], rec, s0, s0 + len(s) / SR, b0, b1))
         times += [[w[0], at + max(0, w[1] - s0) * f, at + (w[2] - s0) * f] for w in grp]
         at += int(len(s) * f) / SR
