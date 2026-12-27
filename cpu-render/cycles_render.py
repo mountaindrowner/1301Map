@@ -7,6 +7,17 @@ src = os.environ["TSE_RENDER_SCRIPT"]
 code = open(src, encoding="utf8").read()
 call = "bpy.ops.render.render(animation=True)"
 assert code.count(call) == 1, "the engine's render script changed: update cycles_render.py"
+hook = "import sets as bsets  # noqa: E402  (bounce/render/sets.py)"
+assert code.count(hook) == 1, "the engine's render script changed: update cycles_render.py"
+code = code.replace(hook, hook + '''
+if os.environ.get("TSE_PLUGIN"):            # a project's own props, puppets and lights (see first-spot/blender_side.py)
+    import importlib.util as _iu
+    sys.path[:0] = [os.path.dirname(os.environ["TSE_PLUGIN"]), os.path.join(BOUNCE, "core")]
+    _sp = _iu.spec_from_file_location("tse_plugin", os.environ["TSE_PLUGIN"])
+    _pl = _iu.module_from_spec(_sp)
+    _sp.loader.exec_module(_pl)
+    _pl.install()
+''')
 # pit_guard: someone sitting on the ground (root 1.5 lower) is not standing in a hole
 code = code.replace('[2] < -0.08', '[2] < -1.9')
 code = code.replace(call, '''
