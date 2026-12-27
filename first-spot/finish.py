@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(story.ENG, "bounce", "tools"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
+import board  # noqa: E402
 import end_card  # noqa: E402
 import grade  # noqa: E402
 import post  # noqa: E402
@@ -115,10 +116,10 @@ def main(tag, only=None):
         f0, f1 = story.frames_of(t0, t1)
         first = f0 if first is None else first
         if tag == "storyboard":
-            ts = [round(t * FPS) for t, _ in story.build(i).cuts] + [f1 - f0]
-            for k, (a, b) in enumerate(zip(ts, ts[1:])):
-                src = os.path.join(OUT, "board", "%02d_%s_%d.png" % (i, name, k))
-                jobs += [(src, f0 + q + 1, 1.002 + .05 * (q - a) / max(24, b - a)) for q in range(a, b)]
+            P = board.plan(name)
+            for (a, show), b in zip(P, [p[0] for p in P[1:]] + [f1 - f0 + 1]):
+                src = os.path.join(OUT, "board", "_" + name, "frames", "%04d.png" % show)
+                jobs += [(src, f0 + q, 1.002 + .012 * (q - a) / 24) for q in range(a, b)]
         else:
             fs = sorted(glob.glob(os.path.join(OUT, "final", name, "frames", "*.png")))
             assert len(fs) == f1 - f0, "%s has %d of %d frames" % (name, len(fs), f1 - f0)

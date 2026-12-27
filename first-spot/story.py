@@ -204,7 +204,7 @@ def march(g):
         x0 = 9.0 + 11.5 * i
         q = g.pup(p, x0, 9.5, .08, yaw=90, size=sz)
         q.set(0, x=x0), q.set(b, x=x0 - v * b)
-        x1 = 13.0 + 12 * i
+        x1 = 11.0 + 10.5 * i
         q.set(b + .02, x=x1), q.set(6.2, x=x1 - v * (6.2 - b), yaw=90)
         q.set(b, yaw=90), q.set(b + .02, yaw=62)
         q.set(6.2, yaw=62)
@@ -245,7 +245,7 @@ def spot(g):
     A.look(m, g.t(word(3, "sun")[0]), turn=-30, nod=-14)
     A.look(m, g.t(word(3, "grows")[0]), turn=0, nod=12)
     m.face(g.t(q0) + .1, "sus")
-    A.pose(m, g.t(boing) + .04, {"arms.swing": (60, 60), "arms.raise": (50, 50), "torso.pitch": -14, "head.nod": -16}, face="shock")
+    A.pose(m, g.t(boing) + .04, {"arms.swing": (16, 16), "arms.raise": (72, 72), "torso.pitch": -14, "head.nod": -12}, face="shock")
     m.key(g.t(boing), {"root.x": x - 2.9}), m.key(g.t(boing) + .22, {"root.x": x - 5.9, "root.yaw": -44})
     k = g.pup("boss_sandwich", x, y, 1.75, yaw=22, size=1.22, show=boing)
     k.boing(boing), k.idle(1)
@@ -253,7 +253,7 @@ def spot(g):
     s = word(3, "sun")
     g.light("SPOT", (x + 26, y + 16, 22), (x, y, 1.6), "#ffd890", [(c, 0), (s[0] - .1, 0), (s[1] + .5, 42000), (boing + .8, 26000)], spread=26, radius=1.2)
     g.fx(word(3, "grows")[0], "sparkle", pos=(x, y + .4, 2.6), n=6, area=1.0, size=.5, every=4)
-    cam = g.shot(c, to=boing - .1, tx=x - .7, ty=y, tz=2.35, dist=9.2, az=10, el=9, fov=42, move=dict(tx=x - .3, dist=7.4, tz=2.2), drift=dict(dist=0))
+    cam = g.shot(c, to=boing - .1, tx=x - .7, ty=y, tz=2.35, dist=9.2, az=10, el=9, fov=42, move=dict(tx=x - .8, dist=8.5, tz=2.6), drift=dict(dist=0))
     for ch, v in dict(tx=x - 1.2, tz=5.6, dist=19.5, el=3).items():
         cam.key(g.t(boing) - .04, **{ch: cam.ch[ch].sample(g.t(boing) - .04)}), cam.key(g.t(boing) + .26, ease="out", **{ch: v})
     g.puff(boing + .02, x, y, 1.6, .9), g.fx(boing, "impact", pos=(x, y + 2.6, 4.6), radius=4.2, frames=3, n=11)
@@ -306,11 +306,11 @@ def biscuit(g):
         u = t0 + dt - .30
         a.set(u, x=34), a.set(u + 1.55, x=-24)
         w = E[8] + .15 + dt                                       # and back the other way, farther off
-        a.set(w - .02, x=-32, y=8.4, yaw=90), a.set(w, x=-32, y=20, yaw=-90), a.set(w + 1.7, x=36, y=20)
+        a.set(w - .02, x=-32, y=8.4, yaw=90), a.set(w, x=-32, y=11, yaw=-90), a.set(w + 1.7, x=36, y=11)
         for z in (.02, .10, .18):
             for sx in (11, 5, -1):
                 g.puff(u + (34 - sx) / 58 * 1.55 + z, sx, 8.4, .1, .5, 5, 1.4)
-    g.shot(23.7, tx=8.0, ty=2, tz=4.3, dist=24, az=-3, el=6, fov=44, drift=dict(dist=-.35))
+    g.shot(23.7, tx=8.4, ty=2, tz=4.2, dist=21.5, az=-3, el=6, fov=44, drift=dict(dist=-.35))
 
 
 # ------------------------------------------------------------------ scene 2: the Controller
@@ -328,7 +328,7 @@ def controller(g):
     m.key(g.t(b) - .05, {"root.yaw": 8}), m.key(g.t(b) + .2, {"root.yaw": -46})
     A.pose(m, g.t(put) - .12, {"rarm.swing": 62, "torso.pitch": 9, "head.nod": 8})
     A.pose(m, g.t(put) + .3, {"rarm.swing": 6, "torso.pitch": 0, "head.nod": 0})
-    back(m, g.t(boing), x - 3.0, x - 5.3)
+    back(m, g.t(boing), x - 3.0, x - 6.0)
     A.pose(m, g.t(boing) + .02, {"arms.swing": (40, 40), "arms.raise": (56, 56), "torso.pitch": -10, "head.nod": -22}, face="shock")
     j = g.t(word(9, "Best")[0]) - .06
     A.pose(m, j, "both_arms_up", face="joy")
@@ -339,7 +339,7 @@ def controller(g):
     k.go(j + g.T0 + .5, j + g.T0 + .8, rarm_raise=100, larm_raise=60)
     g.shot(28.9, tx=x - 2.8, ty=y, tz=3.9, dist=7.6, az=2, el=4, fov=42, drift=dict(dist=-.4))
     c = g.shot(b, to=boing - .1, tx=x - 1.3, ty=y, tz=2.9, dist=9.6, az=-4, el=9, fov=42, move=dict(dist=8.4), drift=dict(dist=0))
-    for ch, v in dict(tx=x - .8, tz=5.5, dist=19.0, el=3).items():
+    for ch, v in dict(tx=x - 1.3, tz=5.5, dist=19.0, el=3).items():
         c.key(g.t(boing) - .04, **{ch: c.ch[ch].sample(g.t(boing) - .04)}), c.key(g.t(boing) + .26, ease="out", **{ch: v})
     g.puff(boing + .02, x, y, 1.6, .9), g.fx(boing, "impact", pos=(x, y + 2, 5), radius=4.2, frames=3, n=11)
     g.alive(m)
@@ -383,7 +383,7 @@ def couch(g):
         g.puff(land + z, CX + 2.3, CY + 1.5, .3, .8, 9, 3.4)
     # Yes, boss!
     A.look(m, g.t(b) - .05, turn=-16, nod=-8)
-    A.pose(m, g.t(S[11]) - .1, {"rarm.swing": 146, "rarm.twist": 40, "rarm.raise": 50, "larm.swing": 40, "larm.twist": 0, "head.nod": -4})
+    A.pose(m, g.t(S[11]) - .1, {"rarm.swing": 154, "rarm.twist": 0, "rarm.raise": 6, "larm.swing": 40, "larm.twist": 0, "head.nod": -6, "head.tilt": -7})
     g.talk(m, 11, "happy", big=True, rest="grin")
     g.shot(b, tx=mx, ty=CY, tz=5.4, dist=6.6, az=-10, el=3, fov=42, drift=dict(dist=-.4))
     # breakfast, dinner, birthday: the same pose every time
@@ -397,7 +397,7 @@ def couch(g):
         g.shot(t0, tx=T[0] + (.35 if i < 2 else 0), ty=-4, tz=4.0, dist=10.2 if i < 2 else 13.6, az=0, el=6, fov=44, drift=dict(dist=-.4))
     g.prop("chair", T[0], T[1] - .1)
     g.prop("breakfast", T[0] - .3, -3.6, 2.9, scale=1.15, show=c, hide=d), g.prop("dinner", T[0] - .3, -3.6, 2.9, scale=1.15, show=d, hide=e)
-    g.prop("cake", T[0], -3.4, 2.9, scale=.8, show=e)
+    g.prop("cake", T[0] + 2.5, -3.4, 2.9, scale=.78, show=e)
     k2 = g.pup("boss_controller", T[0] + 5.6, -6.4, .0, yaw=20, size=.98, show=c)
     k2.set(e - .02, x=T[0] + 5.6).set(e, x=T[0] + 9.3)
     k2.set(c, look=.5, brow=6), k2.idle(1, 1.6)
@@ -468,7 +468,7 @@ def trophy(g):
     path = [(56.5 + (put - 56.5) * j / n, x - 1.3 + 1.3 * (j / n) ** 2, y + .1, 0, 3.6 - 1.8 * (j / n) ** 2) for j in range(n + 1)]
     path += [(boing - .42 + .03 * q, x + .09 * (-1) ** q, y, 7 * (-1) ** q, 1.8 + .06 * (q % 3)) for q in range(14)]
     g.prop("toy_trophy", x, y, 1.8, path=path, hide=boing)
-    back(m, g.t(boing), x - 3.0, x - 5.3)
+    back(m, g.t(boing), x - 3.0, x - 6.0)
     A.pose(m, g.t(boing) + .02, {"arms.swing": (40, 40), "arms.raise": (56, 56), "torso.pitch": -10, "head.nod": -22}, face="shock")
     wh = boing + 1.0
     k = g.pup("boss_trophy", x + .4, y - .2, 1.75, yaw=-4, size=1.12, show=boing)
@@ -479,7 +479,7 @@ def trophy(g):
     A.pose(m, g.t(wh) + .05, {"arms.swing": (150, 150), "arms.raise": (12, 12), "arms.twist": (0, 0), "torso.pitch": -14, "head.nod": 6, "head.tilt": 8}, face="pain")
     g.fx(wh, "impact", pos=(x + .2, y + 4.2, 6.2), radius=2.2, frames=4, n=9), g.fx(wh + .3, "impact", pos=(x + .2, y + 4.2, 6.2), radius=2.6, frames=4, n=9)
     c = g.shot(56.5, to=boing - .1, tx=x - 1.3, ty=y, tz=3.1, dist=10.0, az=-4, el=8, fov=42, move=dict(dist=8.4), drift=dict(dist=0))
-    for ch, v in dict(tx=x - .8, tz=5.7, dist=19.0, el=3).items():
+    for ch, v in dict(tx=x - 1.3, tz=5.7, dist=19.0, el=3).items():
         c.key(g.t(boing) - .04, **{ch: c.ch[ch].sample(g.t(boing) - .04)}), c.key(g.t(boing) + .26, ease="out", **{ch: v})
     g.puff(boing + .02, x, y, 1.6, .9), g.fx(boing, "impact", pos=(x, y + 2, 5), radius=4.2, frames=3, n=11)
     g.alive(m)
@@ -612,7 +612,7 @@ def alone(g):
     wh = E[22] + .45
     s = g.actor("sit", MILO, 0, .6, 0, "neutral", show=c)
     SI.sit(s, g.t(c) + .25, face="sadsoft")
-    A.pose(s, g.t(c) + 1.1, {"arms.swing": (52, 52), "arms.raise": (8, 8), "torso.pitch": 10, "head.nod": 14})
+    A.pose(s, g.t(c) + 1.1, {"arms.swing": (52, 52), "arms.raise": (8, 8), "torso.pitch": 10, "head.nod": 0})
     s.face(g.t(word(22, "But")[0]), "worriedsoft")
     k2 = k
     k2.set(c - .02, x=7.6, y=-6.0, yaw=16, brow=20, look=.2).set(c, x=8.0, y=-1.8, yaw=30, brow=10)
@@ -644,7 +644,7 @@ def own(g):
     A.pose(m, t + .08, {"arms.swing": (130, 130), "arms.raise": (20, 20), "torso.pitch": -4})
     m.move(t + .2, .2, {"root.yaw": 0})
     A.pose(m, t + .5, "hips", face="smug")
-    A.pose(m, g.t(word(23, "own")[0]) - .1, {"rarm.swing": 100, "rarm.twist": 78, "rarm.raise": -6, "head.nod": -10}, face="smug")   # thumb to his chest
+    A.pose(m, g.t(word(23, "own")[0]) - .1, {"rarm.swing": 60, "rarm.twist": 74, "rarm.raise": 4, "head.nod": -8}, face="smug")   # thumb to his chest
     A.pose(m, g.t(boing) + .02, {"arms.swing": (40, 40), "arms.raise": (56, 56), "arms.twist": (0, 0), "torso.pitch": -6, "head.nod": -16}, face="shock")
     A.look(m, g.t(boing) + .5, turn=48, nod=-26)
     m.face(g.t(boing) + 1.3, "joy")
@@ -762,16 +762,16 @@ def cookie(g):
     A.pose(m, g.t(st) + .03, {"arms.swing": (-22, -22), "arms.raise": (22, 22), "torso.pitch": 12, "head.nod": -34}, face="angry")
     g.talk(m, 29, "angry", big=True)
     g.puff(st + .06, mx, my, .1, .6, 9, 2.4)
-    A.pose(m, g.t(word(29, "YOU")[0]) - .06, {"rarm.swing": 112, "rarm.raise": 6})
+    A.pose(m, g.t(word(29, "YOU")[0]) - .06, {"rarm.swing": 80, "rarm.raise": 30})
     g.shot(d, tx=mx - .1, ty=my, tz=3.9, dist=8.2, az=-6, el=-2, fov=44, drift=dict(dist=-.4))
     # Exactly. (crunch)
     A.pose(G, g.t(e) - .3, {"arms.swing": (6, 92), "arms.raise": (4, 4), "arms.twist": (0, 0), "head.nod": 12, "head.tilt": 0, "torso.roll": 0}, face="smug")
     g.talk(G, 30, "smug", big=True)
     bite = E[30] + .45
-    A.pose(G, g.t(bite) - .22, {"rarm.swing": 140, "rarm.twist": 34, "rarm.raise": -14, "head.nod": 2}, face="smug_a")
+    A.pose(G, g.t(bite) - .22, {"rarm.swing": 114, "rarm.twist": 52, "rarm.raise": -6, "head.nod": 6}, face="smug_a")
     G.face(g.t(bite), "smug")
     A.pose(G, g.t(bite) + .5, {"rarm.swing": 8, "rarm.twist": 0, "rarm.raise": 4, "head.nod": 6})
-    fw = (gx + .9, gy + 3.2, 13.0)
+    fw = (gx + .9, gy + 3.2, 11.0)
     g.fx(bite, "dust", pos=fw, n=9, spread=1.7, size=.16, dur=.55)
     A.pose(m, g.t(e) - .05, {"rarm.swing": 6, "arms.raise": (5, 5), "torso.pitch": 0, "head.nod": -30}, face="blank")
     m.face(g.t(bite) + .5, "sadsoft")
@@ -787,10 +787,10 @@ def worst(g):
     g.S.look = QUIET
     m = g.actor("milo", MILO, STEPS[0], STEPS[1], 0, "sadsoft")
     seat(m, STEPS[0], STEPS[1], 0, .5, "sadsoft")
-    A.pose(m, -1, {"arms.swing": (56, 56), "arms.raise": (4, 4), "torso.pitch": 14, "head.nod": 20})
-    A.look(m, g.t(S[31]) + .2, turn=0, nod=2)
+    A.pose(m, -1, {"arms.swing": (56, 56), "arms.raise": (4, 4), "torso.pitch": 14, "head.nod": 6})
+    A.look(m, g.t(S[31]) + .2, turn=0, nod=-4)
     m.face(g.t(E[31]) + .3, "sadsoft")
-    m.move(g.t(E[31]) + .2, .4, {"head.nod": 20})
+    m.move(g.t(E[31]) + .2, .4, {"head.nod": 8})
     g.shot(109.6, to=112.8, tx=STEPS[0] - .8, ty=STEPS[1], tz=3.4, dist=11.5, az=4, el=6, fov=44, move=dict(tx=STEPS[0], dist=7.4, tz=2.9), drift=dict(dist=0))
     g.alive(m)
 
@@ -837,7 +837,7 @@ def ruby(g):
     g.shot(c, to=121.2, tx=-9.5, ty=0, tz=3.3, dist=12.5, az=10, el=8, fov=44, move=dict(tx=-7.2, dist=16.5, tz=3.9), drift=dict(dist=0))
 
 
-def twoshot(g, mface="sus", rface="happy", ball=True, yaw=(72, -58)):
+def twoshot(g, mface="sus", rface="happy", ball=True, yaw=(56, -52)):
     """Milo (screen left) and Ruby either side of her First Spot."""
     m = g.actor("milo", MILO, RS[0] + 3.4, RS[1] + .6, yaw[0], mface)
     r = g.actor("ruby", RUBY, RS[0] - 3.4, RS[1] + .6, yaw[1], rface)
@@ -892,10 +892,10 @@ def sun(g):
     A.pose(r, g.t(b) + .1, {"larm.swing": 8, "larm.raise": 138, "larm.twist": 0, "head.nod": -34, "torso.pitch": -8, "head.tilt": 0})
     A.pose(m, g.t(b) + .5, {"head.nod": -34, "torso.pitch": -8}, face="shock_o")
     m.face(g.t(glow) + .3, "happy"), r.face(g.t(glow) + .3, "joy")
-    g.prop("sun_disc", 30, -260, 112, scale=26)
+    g.prop("sun_disc", 20, -260, 330, scale=30)
     g.light("SUN", (-30, 60, 60), (0, 0, 0), "#ffcf7a", [(129, 0), (b, 0), (glow + .9, 2.4), (140, 2.4)], angle=4)
     g.shot(b, to=c, tx=RS[0], ty=1.4, tz=4.4, dist=13.0, az=0, el=2, fov=46, move=dict(dist=11.6), drift=dict(dist=-.2))
-    g.shot(c, to=134.5, tx=RS[0] + 1.5, ty=-6, tz=13.5, dist=21, az=0, el=-20, fov=50, move=dict(tz=16.5, el=-23), drift=dict(tz=.3))
+    g.shot(c, to=134.5, tx=RS[0] + 1.5, ty=0, tz=21, dist=21, az=0, el=-50, fov=50, move=dict(tz=22, el=-53), drift=dict(tz=.3))
     g.shot(134.5, tx=RS[0], ty=1.4, tz=3.9, dist=11.6, az=-3, el=2, fov=46, drift=dict(dist=.5, tz=.15))
     for q in range(3):
         g.fx(134.5 + .4 * q, "sparkle", pos=(RS[0], 1, 6.6), n=6, area=3.6, size=.5, every=5)
@@ -908,14 +908,14 @@ def pray(g):
     sx, sy = -12.0, -2.55
     r = g.actor("ruby", RUBY, sx, sy, 0, "pray", hide=b)          # praying on the porch step
     seat(r, sx, sy, 0, .5, "pray")
-    A.pose(r, -1, {"arms.swing": (78, 78), "arms.twist": (54, 54), "torso.pitch": 10, "head.nod": 20})
+    A.pose(r, -1, {"arms.swing": (78, 78), "arms.twist": (54, 54), "torso.pitch": 10, "head.nod": 8})
     g.shot(136.05, tx=sx, ty=sy, tz=3.0, dist=8.4, az=-14, el=5, fov=42, drift=dict(dist=-.35))
     r2 = g.actor("ruby2", RUBY, sx + 1, sy, 0, "happy", show=b, hide=c)
     seat(r2, sx + 1, sy, 0, .5, "happy")
     r2.held = [["bible", round(g.t(b), 3), 99.0]]
-    A.pose(r2, -1, {"arms.swing": (90, 90), "arms.twist": (40, 48), "torso.pitch": 8, "head.nod": 20})
+    A.pose(r2, -1, {"arms.swing": (90, 90), "arms.twist": (40, 48), "torso.pitch": 8, "head.nod": 8})
     r2.move(g.t(b) + 1.0, .5, {"head.turn": 9}), r2.move(g.t(b) + 1.8, .4, {"head.turn": -8})
-    g.shot(b, tx=sx + 1, ty=sy + .5, tz=2.7, dist=8.4, az=14, el=27, fov=42, drift=dict(dist=-.35))
+    g.shot(b, tx=sx + 1, ty=sy + .5, tz=2.7, dist=8.4, az=14, el=19, fov=42, drift=dict(dist=-.35))
     # hands her swing to a smaller kid
     wx, wy = -25.0, 2.4
     g.prop("swing_set", wx, wy)
@@ -956,10 +956,10 @@ def test(g):
     g.talk(m, 38, "happy", rest="happy")
     m.move(g.t(S[38]) - .1, 1.2, {"torso.pitch": 15, "head.nod": -8}, ease="smooth")
     A.look(r, 0, turn=0, nod=0)
-    g.shot(146.4, tx=RS[0] + 1.3, ty=1.5, tz=4.2, dist=9.2, az=20, el=3, fov=44, drift=dict(dist=-.5))
+    g.shot(146.4, tx=RS[0] + .1, ty=1.5, tz=4.1, dist=10.4, az=17, el=3, fov=44, drift=dict(dist=-.5))
     r.key(g.t(b) - .02, {"root.yaw": -58}), r.key(g.t(b), {"root.yaw": -14})
-    r.held = [["spelling_test", round(g.t(b), 3), 99.0]]
     up = g.t(word(39, "got")[0]) - .1
+    r.held = [["spelling_test", round(up + .05, 3), 99.0]]
     A.pose(r, g.t(b) - .05, {"rarm.swing": 20})
     A.pose(r, up, {"rarm.swing": 101, "rarm.raise": 4, "head.tilt": 6})
     g.talk(r, 39, "happy", rest="happy")
@@ -1017,16 +1017,16 @@ def turn(g):
     g.talk(m, 43, "sadsoft")
     g.shot(165.7, tx=mx - 1.0, ty=my + 1, tz=3.0, dist=9.4, az=-26, el=7, fov=44, drift=dict(dist=-.35))
     r = g.actor("ruby", RUBY, mx + 7.4, my + 3.2, 90, "happy", show=b)
-    W.walk(r, g.t(b) - .5, mx + 3.9, my + 1.3, gait="walk")
+    W.walk(r, g.t(b) - .5, mx + 4.25, my + 1.3, gait="walk")
     W.release(r, g.t(b) + .55)
-    SI.sit(r, g.t(b) + .55, seat=dict(h=.5, x=mx + 3.9, y=my, yaw=0, box=False), face="happy")
+    SI.sit(r, g.t(b) + .55, seat=dict(h=.5, x=mx + 4.25, y=my, yaw=0, box=False), face="happy")
     A.pose(r, g.t(b) + 1.5, {"arms.swing": (50, 50), "arms.raise": (4, 4), "torso.pitch": 6})
     A.look(r, g.t(b) + 1.35, turn=36, nod=2)
     g.talk(r, 44, "happy")
     A.look(m, g.t(S[44]) - .1, turn=-34, nod=0)
     m.move(g.t(S[44]) - .1, .3, {"torso.twist": -6})
     m.face(g.t(word(44, "now")[1]) + .1, "happy")
-    g.shot(b, tx=mx + 1.95, ty=my, tz=3.2, dist=10, az=0, el=5, fov=44, drift=dict(dist=-.3))
+    g.shot(b, tx=mx + 2.1, ty=my, tz=3.2, dist=10, az=0, el=5, fov=44, drift=dict(dist=-.3))
     g.alive(m)
 
 
@@ -1035,15 +1035,15 @@ def prayer(g):
     b = word(45, "I", 1)[0] - .35
     mx, my = STEPS[0] - 1.9, STEPS[1]
     m = g.actor("milo", MILO, mx, my, 0, "pray")
-    r = g.actor("ruby", RUBY, mx + 3.9, my, 0, "pray")
-    for a, nod in ((m, 22), (r, 24)):
+    r = g.actor("ruby", RUBY, mx + 4.25, my, 0, "pray")
+    for a, nod in ((m, 14), (r, 14)):
         seat(a, a.value("root.x", 0), my, 0, .5, "pray")
         A.pose(a, -1, {"arms.swing": (76, 76), "arms.twist": (54, 54), "torso.pitch": 11, "head.nod": nod - 14})
         a.move(.1, .7, {"head.nod": nod - 4}, ease="smooth")
     for w, w0, w1 in LINES[45]["words"]:
         m.face(g.t(w0), "pray_o"), m.face(g.t(max(w0 + .1, w1 - .06)), "pray")
     g.light("SPOT", (mx + 16, 26, 26), (mx, my, 3), "#ffd48a", [(172, 0), (174.5, 3000), (180, 15000), (185, 15000)], spread=30, radius=2)
-    g.shot(172.4, to=b, tx=mx + 1.95, ty=my, tz=3.0, dist=11.5, az=0, el=6, fov=44, move=dict(dist=8.2, tz=2.9), ease="linear", drift=dict(dist=-.2))
+    g.shot(172.4, to=b, tx=mx + 2.1, ty=my, tz=3.0, dist=11.5, az=0, el=6, fov=44, move=dict(dist=8.2, tz=2.9), ease="linear", drift=dict(dist=-.2))
     g.shot(b, to=183.9, tx=mx + .2, ty=my, tz=2.9, dist=6.6, az=16, el=1, fov=42, move=dict(dist=5.4), ease="linear", drift=dict(dist=0))
 
 
@@ -1098,8 +1098,8 @@ def small(g):
         t = g.t(S[48]) + .12 + .3 * j
         m.move(t, .1, {"rarm.swing": 70}), m.move(t + .13, .1, {"rarm.swing": 82})
     A.pose(m, g.t(E[48]) + .1, {"rarm.swing": 88})
-    A.pose(m, g.t(pop) + .35, {"rarm.swing": 8, "torso.pitch": 2, "head.nod": 4}, face="happy")
-    g.shot(c, tx=x - .9, ty=y, tz=2.95, dist=5.9, az=-6, el=8, fov=42, drift=dict(dist=-.4))
+    A.pose(m, g.t(pop) + .35, {"rarm.swing": 8, "torso.pitch": 10, "head.nod": 8}, face="happy")
+    g.shot(c, tx=x - 1.0, ty=y, tz=3.25, dist=6.7, az=-6, el=8, fov=42, drift=dict(dist=-.4))
     g.fx(pop, "impact", pos=(x, y + .5, 2.2), radius=.7, frames=3, n=9), g.fx(pop, "sparkle", pos=(x, y + .6, 2.3), n=5, area=.5, size=.35, every=3)
     g.alive(m)
 
@@ -1114,15 +1114,18 @@ def shelf(g):
     b = E[49] - .55
     g.pup("couch", 2.4, CY)
     x, y, z = SHELF
-    m = g.actor("milo", MILO, x - 3.7, y + 2.0, -74, "happy", hide=b)
+    m = g.actor("milo", MILO, x - 3.1, y + 2.2, -80, "happy", hide=b)
     A.look(m, -1, turn=14, nod=-6)
-    A.pose(m, -1, {"rarm.swing": 100, "rarm.raise": 2})
-    for t, tx, nm in ((p1, x + .9, "toy_controller"), (p2, x - .75, "toy_trophy")):
-        s0 = max(g.T0, t - .75)
-        path = [(s0 + (t - s0) * j / 6, x - 1.6 + (tx - x + 1.6) * j / 6, y + 1.5 - 1.5 * (j / 6) ** 1.4, 0, z + 1.2 * (1 - (j / 6) ** 2)) for j in range(7)]
-        g.prop(nm, tx, y, z, path=path, show=s0)
-        A.pose(m, g.t(s0) - .02, {"rarm.swing": 122}), A.pose(m, g.t(t) - .05, {"rarm.swing": 104})
-        A.pose(m, g.t(t) + .15, {"rarm.swing": 60 if nm == "toy_controller" else 6})
+    for t, tx, nm, s0 in ((p1, x + .95, "toy_controller", g.T0), (p2, x - .7, "toy_trophy", p1 + .45)):
+        hx, hy, hz = x - .95, y + .85, z + .16                       # on his hand
+        low = (hx + .1, hy, z - 1.75) if nm == "toy_trophy" else (hx, hy, hz)
+        g.prop(nm, tx, y, z, show=s0, path=[(s0,) + low[:2] + (0, low[2]), (s0 + .12,) + low[:2] + (0, low[2]), (max(s0 + .4, t - .5), hx, hy, 0, hz), (t - .12, tx, y + .1, 0, z + .3), (t, tx, y, 0, z)])
+        if nm == "toy_trophy":
+            A.pose(m, g.t(s0) - .02, {"rarm.swing": 42}, dur=.14), A.pose(m, g.t(max(s0 + .4, t - .5)) - .24, {"rarm.swing": 100}, dur=.24)
+        else:
+            A.pose(m, -1, {"rarm.swing": 100})
+        m.move(g.t(t) - .4, .3, {"torso.pitch": 9 if nm == "toy_controller" else 3}), m.move(g.t(t) + .1, .25, {"torso.pitch": 0})
+        A.pose(m, g.t(t) + .1, {"rarm.swing": 42 if nm == "toy_controller" else 6})
         g.fx(t + .06, "sparkle", pos=(tx, y + .9, z + .9), n=3, area=.5, size=.35)
     m.move(g.t(p2) + .35, .3, {"root.yaw": -34})
     g.shot(192.9, tx=x - 1.7, ty=y + 1, tz=4.5, dist=9.6, az=6, el=4, fov=44, drift=dict(dist=-.35))
@@ -1150,7 +1153,7 @@ def shelf(g):
 # ------------------------------------------------------------------ scene 7: the handoff
 def again(g):
     g.S.look = MORNING
-    b, c, d = 203.75, 206.45, 210.02
+    b, c, d = 203.77, 206.45, 210.02
     # the street of shot 1, everything its normal size
     pairs = (("dad", "theo", -1.0, 6.6), ("lily", "rosa", 6.5, 9.6), ("kai", "zoe", 7.5, 3.0), ("fs_robe", "grandma", 14.5, 8.4), ("ivy", "remy", 19, 4.6))
     for i, (p, q, x, y) in enumerate(pairs):
@@ -1161,7 +1164,8 @@ def again(g):
                 t = g.t(199.9) + .15 + 1.1 * k + (.55 if j else 0) + .13 * i
                 a.face(t, "happy_a"), a.face(t + .25, "happy_o"), a.face(t + .5, "happy")
                 A.pose(a, t, {"rarm.swing": 64, "rarm.raise": 10, "head.tilt": 6}), A.pose(a, t + .5, {"rarm.swing": 10, "rarm.raise": 5, "head.tilt": 0})
-    g.actor("ruby0", RUBY, -5.4, 2.6, 62, "happy", hide=b)
+    r0 = g.actor("ruby0", RUBY, -5.0, 3.4, 24, "happy", hide=b)
+    knee(g, r0, -5.0, 3.4, 199.9, b, first=200.3)
     dn = g.pup("dog", -60, 40)
     g.prop("sun_disc", 330, 20, 60, scale=14)
     g.shot(199.9, to=b, tx=0, ty=9.8, tz=4.4, dist=21, az=74, el=6, fov=46, move=dict(tx=2.5, dist=20), drift=dict(dist=0))
@@ -1199,20 +1203,20 @@ def again(g):
 
 def trot(g):
     g.S.look = MORNING
-    k = g.pup("dog", 13, 6.2, .05, yaw=72, size=1.0)
-    s = g.pup("squirrel", 13, 6.2, 2.1, yaw=72, size=.46)
+    k = g.pup("dog", 1, 5.6, .05, yaw=-72, size=1.0)
+    s = g.pup("squirrel", 1, 5.6, 2.1, yaw=-72, size=.46)
     t0, t1 = g.T0 - .3, g.end + .3
     for p in (k, s):
-        p.set(t0, x=13.0), p.set(t1, x=4.2)
+        p.set(t0, x=.5), p.set(t1, x=8.2)
     hz = 2.5
     k.layer(lambda v: {"lf.swing": 34 * math.sin(2 * math.pi * hz * v), "rb.swing": 34 * math.sin(2 * math.pi * hz * v), "rf.swing": -34 * math.sin(2 * math.pi * hz * v), "lb.swing": -34 * math.sin(2 * math.pi * hz * v),
                        "z": .16 * abs(math.sin(2 * math.pi * hz * v)), "tail.wag": 34 * math.sin(2 * math.pi * 5 * v), "tail.up": -10})
     s.layer(lambda v: {"z": .16 * abs(math.sin(2 * math.pi * hz * v - .3)), "pitch": 4 * math.sin(2 * math.pi * hz * v), "lf.swing": 70, "rf.swing": 70, "lb.swing": 60, "rb.swing": 60, "tail.up": 5 * math.sin(9 * v)})
     k.set(TM["bark"] - .1, head_nod=0).set(TM["bark"], head_nod=-22), k.set(TM["bark"] + .14, head_nod=4), k.set(TM["bark"] + .3, head_nod=0)
-    m = g.actor("milo", MILO, 5.4, .8, 0, "joy")
+    m = g.actor("milo", MILO, 12.4, 2.2, -22 + 40, "joy")
     A.pose(m, -1, "both_arms_up")
     shake(m, 0, 99, {"larm.raise": 1, "rarm.raise": -1}, 10, 3)
-    g.shot(214.1, tx=8.6, ty=5, tz=2.7, dist=10.5, az=6, el=5, fov=44, drift=dict(tx=-1.2, dist=-.3))
+    g.shot(214.1, tx=7.4, ty=5, tz=2.9, dist=11, az=0, el=5, fov=44, drift=dict(tx=.6, dist=-.2))
 
 
 PARTS = [("march", 0, 5.9, "fs_street", march), ("spot", 5.9, 15.3, "fs_street", spot), ("lunch", 15.3, 23.7, "fs_street", lunch), ("biscuit", 23.7, 28.9, "fs_street", biscuit),

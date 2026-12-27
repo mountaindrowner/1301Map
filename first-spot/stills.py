@@ -9,8 +9,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import story  # noqa: E402
 
-BEST = {"spot_2": .93, "controller_1": .72, "trophy_0": .82, "couch_0": .5, "own_1": .75, "own_3": .72, "night_2": .95, "small_0": .9, "small_1": .8, "small_2": .55, "loved_3": .5, "cookie_4": .35, "alone_2": .72,
-        "lunch_3": .75, "lunch_2": .3, "shelf_0": .85, "shelf_1": .8, "race_0": .3, "turn_1": .8, "again_2": .5, "again_3": .85, "line_0": .6, "best_0": .5, "biscuit_0": .32, "sun_1": .8}
+BEST = {"spot_2": .93, "controller_1": .72, "trophy_0": .82, "couch_0": .5, "own_1": .75, "own_3": .72, "night_2": .95, "small_0": .9, "small_1": .8, "small_2": .55, "loved_3": .5, "cookie_4": .62, "sun_2": .5, "alone_2": .72,
+        "lunch_3": .75, "lunch_2": .3, "shelf_0": .62, "shelf_1": .8, "race_0": .3, "turn_1": .8, "again_2": .5, "again_3": .85, "line_0": .6, "best_0": .5, "biscuit_0": .32, "sun_1": .8}
 OUT = os.path.join(HERE, "out", os.environ.get("OUT", "shots"))
 names = sys.argv[1].split(",") if len(sys.argv) > 1 and sys.argv[1] != "all" else story.NAMES
 RES = sys.argv[2] if len(sys.argv) > 2 else "640x360"
@@ -34,6 +34,7 @@ def one(nm):
     print(nm, end=" ", flush=True)
 
 
-os.makedirs(OUT, exist_ok=True)
-with ThreadPoolExecutor(4) as ex:
-    list(ex.map(one, names))
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(one, names))

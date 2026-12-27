@@ -78,4 +78,9 @@
 - Added at the user's request: "HUSS HUSS HUSS" (hard-breathing chant from the trend) in Milo's voice: brushing teeth (after 17) and racing Grandma (after 18).
 - Music: two ElevenLabs tracks (not in git). ElevenLabs flow `7U9vXW6XWvEP9cMtD6MF`, generations `6VA03yBdqokxeLZ2tzwt` (fun) and `u70R9qqlaU8NdC5vgfft` (warm).
 - ElevenLabs "transcribe" on its own recordings only hands back the script. Use `check_audio.py` (pocketsphinx) instead.
-- STOP: waiting for the user to approve voices and audio. Next: 10-second widescreen picture test.
+- User approved going ahead: "Make the video now." All 28 scene parts (79 shots) are staged in `first-spot/story.py`, every shot and cut looked at.
+- To finish (from `first-spot/`, with `/opt/tse/venv/bin/python`): `board.py` draws the storyboard stills, `finish.py storyboard` makes `out/first-spot-storyboard.mp4`;
+  `render.py` draws all 5,177 pictures (about 4 hours, 4 parts at a time, picks up where it stopped), `finish.py final` makes `out/first-spot-final.mp4`.
+  Helpers: `stills.py` (one picture per shot), `motion.py` (small motion sheets), `cuts.py` (pictures around every cut).
+  The audio (`audio/`) is not in git: if the container was wiped, fetch the music again and run `build_audio.py` first.
+- At the end: remind the user to test the file on the actual theater computer, with sound, a few days before teaching.
