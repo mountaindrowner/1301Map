@@ -1,4 +1,4 @@
-"""Color, captions, end card, sound and video file:  python finish.py preview|final  -> clips/empty_chair/out.mp4"""
+"""Color, captions, end card, sound and video file:  python finish.py preview|final [sound: only redo the audio]  -> clips/empty_chair/out.mp4"""
 import glob
 import json
 import os
@@ -68,6 +68,19 @@ def one(job):
     im.convert("RGB").save(dst, compress_level=1)
 
 
+def sound(frames):
+    own = [f for f in glob.glob(CLIP + "/audio/music.*") if not f.endswith("music.wav")]
+    if not own:                                                     # a track you add yourself wins over the built one
+        subprocess.run([sys.executable, HERE + "/music.py", CLIP + "/audio/music.wav"], check=True)
+    subprocess.run([sys.executable, os.path.join(story.ENG, "audio_tools", "mix.py"), "%.3f" % TM["duration"]], cwd=CLIP, check=True,
+                   env=dict(os.environ, MUSIC_DB="14" if own else "17"))
+    out = os.path.join(CLIP, "out.mp4" if tag == "final" else "preview.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", DST + "/%04d.png", "-i", CLIP + "/audio/final_audio.wav",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17" if tag == "final" else "20", "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", "-t", "%.3f" % (frames / FPS), out], check=True)
+    print("done ->", out, frames, "frames")
+
+
 def main():
     os.makedirs(DST, exist_ok=True)
     jobs, sfx, prev, size = [], [], None, None
@@ -91,17 +104,8 @@ def main():
     json.dump([[round(c[0], 2), round(c[1], 2), c[2]] for c in CAPS], open(SRC + "/captions.json", "w"))
     with ProcessPoolExecutor(4) as ex:
         list(ex.map(one, jobs, chunksize=12))
-    own = [f for f in glob.glob(CLIP + "/audio/music.*") if not f.endswith("music.wav")]
-    if not own:                                                     # a track you add yourself wins over the built one
-        subprocess.run([sys.executable, HERE + "/music.py", CLIP + "/audio/music.wav"], check=True)
-    subprocess.run([sys.executable, os.path.join(story.ENG, "audio_tools", "mix.py"), "%.3f" % TM["duration"]], cwd=CLIP, check=True,
-                   env=dict(os.environ, MUSIC_DB="17"))
-    out = os.path.join(CLIP, "out.mp4" if tag == "final" else "preview.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", DST + "/%04d.png", "-i", CLIP + "/audio/final_audio.wav",
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17" if tag == "final" else "20", "-c:a", "aac", "-b:a", "192k",
-                    "-movflags", "+faststart", "-t", "%.3f" % (len(jobs) / FPS), out], check=True)
-    print("done ->", out, len(jobs), "frames")
+    sound(len(jobs))
 
 
 if __name__ == "__main__":
-    main()
+    sound(len(glob.glob(DST + "/*.png"))) if "sound" in sys.argv else main()
