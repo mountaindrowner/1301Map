@@ -17,7 +17,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "town-story-engine", "bou
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
+sys.path.insert(0, HERE)                                           # first-spot has an end card too: ours must win
 import end_card  # noqa: E402
+assert os.path.dirname(os.path.realpath(end_card.__file__)) == HERE
 import grade  # noqa: E402
 import post  # noqa: E402
 

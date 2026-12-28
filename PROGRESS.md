@@ -121,4 +121,4 @@
 - Set: `even-if/sets/ei_plain.py` (statue, king's platform, furnace, city) and `ei_fire.py` (inside the furnace); `sets_test.py` draws views. New container: link `even-if/sets/*` into `town-story-engine/bounce/render/setlib/`.
 - `even-if/shots.py` = every shot, moving, timed to the audio (framework `stage.py`, props and the Fourth Man `ei_props.py`). `check_shots.py [ids]` tests every frame for feet and gaps.
 - `board.py [ids|all] [1080x1920] [samples]` draws the stills into `out/board/` plus contact sheets; `finish.py storyboard` -> `out/even-if-storyboard.mp4`; later `finish.py final` -> `out/even-if-final.mp4` (needs `out/final/<shot>/frames`).
-- After the storyboard: STOP for the user's OK. Then tell them the drawing time and let them choose the size before starting the full version.
+- **Storyboard DONE: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:49.6, right end card checked). Sent; WAITING for the OK.** Then the user chooses the drawing size before the full version starts. Known for the full version: recheck the stairs shot (s17) in motion.
