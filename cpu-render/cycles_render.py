@@ -19,7 +19,7 @@ if os.environ.get("TSE_PLUGIN"):            # a project's own props, puppets and
     _pl.install()
 ''')
 # pit_guard: someone sitting on the ground (root 1.5 lower) is not standing in a hole
-code = code.replace('[2] < -0.08', '[2] < -1.9')
+code = code.replace('[2] < -0.08', '[2] < ' + os.environ.get("TSE_PIT", "-1.9"))
 code = code.replace(call, '''
 scene.render.engine = "CYCLES"
 _c = scene.cycles

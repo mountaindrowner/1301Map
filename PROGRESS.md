@@ -95,3 +95,7 @@
   - **Portrait 1080x1920**, not widescreen.
   - **No real 3D robes and no cloth simulation.** Keep the normal characters and just change their costumes: painted clothes, plus simple hats and beards.
 - Order: costume pictures (STOP for OK), animation test (STOP), voices (STOP), storyboard (STOP), full version.
+- **Stage 2, costume pictures: made and sent, WAITING for the user's OK.** Do not start the animation test before that.
+  - `even-if/cast.py` makes all 21 people (9 main, 12 crowd) into the engine; `even-if/look.py <page,...>` draws the pictures into `even-if/out/looks/` (use `RES=1920x864 SMP=6`). In a new container, link `even-if/sets/*` into `town-story-engine/bounce/render/setlib/` first.
+  - Elbows and knees bend (`even-if/blender_side.py`, effect "bend"); the full bow is `BOW` in `look.py`. Bowing needs `TSE_PIT=-9`.
+  - Museum carvings used: Stela of Nabonidus (British Museum); Metropolitan Museum 322611, 322613, 322615, 322620, 322623, 322625, 322612, 324595, 324596, 322586 (`https://www.metmuseum.org/art/collection/search/<number>`).
