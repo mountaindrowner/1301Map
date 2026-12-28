@@ -99,3 +99,8 @@
   - `even-if/cast.py` makes all 21 people (9 main, 12 crowd) into the engine; `even-if/look.py <page,...>` draws the pictures into `even-if/out/looks/` (use `RES=1920x864 SMP=6`). In a new container, link `even-if/sets/*` into `town-story-engine/bounce/render/setlib/` first.
   - Elbows and knees bend (`even-if/blender_side.py`, effect "bend"); the full bow is `BOW` in `look.py`. Bowing needs `TSE_PIT=-9`.
   - Museum carvings used: Stela of Nabonidus (British Museum); Metropolitan Museum 322611, 322613, 322615, 322620, 322623, 322625, 322612, 324595, 324596, 322586 (`https://www.metmuseum.org/art/collection/search/<number>`).
+- **Costumes approved by the user** ("Cool build it"), as they were: no skirt piece added, no 3D robes.
+- **Stage 3, animation test: being drawn.** Four portrait clips. After sending them: STOP and wait for the user's OK, then voices.
+  - `even-if/rig.py` moves people from where their feet are planted (no sliding); `faces.py` = own faces with blinking, looking and mouth shapes; `talk.py` = mouths from words; `clips.py` = the four clips (`clips.py check 1,2,3,4` tests every frame); `still.py 1:2.5` = one full-size picture; `render_clips.py draft|final`; `finish_clips.py` -> `even-if/out/clips/even-if-test-*.mp4`.
+  - Sandals got rounded toes and heels so steps can roll. Soft flames = effect "flames" in `blender_side.py`, set `ei_fire`.
+  - Trial voices only (ElevenLabs): Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`, Abednego = Joshua `LxsCEphJBnRAyXU02gTG`. Fetch again with `even-if/fetch_clip_voices.py`.

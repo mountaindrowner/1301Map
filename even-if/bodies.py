@@ -21,6 +21,9 @@ def rgb(h):
 
 
 # ------------------------------------------------------------------ shapes (x right, y up, front is -z)
+SOLE = .30
+
+
 def outline(y0, y1, top="flat", bottom="flat", hz=.5, r=.07):
     """Side view of a box, front to back, with small rounded corners, or a half circle where a joint is."""
     p, n = [], []
@@ -35,6 +38,8 @@ def outline(y0, y1, top="flat", bottom="flat", hz=.5, r=.07):
         arc(y1, 0, hz, 0, 2 * q, 15)
     if bottom == "flat":
         arc(y0 + r, -hz + r, r, 2 * q, 3 * q, 5), arc(y0 + r, hz - r, r, 3 * q, 4 * q, 5)
+    elif bottom == "sole":                                         # rounded toe and heel, so a step can roll (SOLE is also in rig.py)
+        arc(y0 + SOLE, -hz + SOLE, SOLE, 2 * q, 3 * q, 9), arc(y0 + SOLE, hz - SOLE, SOLE, 3 * q, 4 * q, 9)
     else:
         arc(y0, 0, hz, 2 * q, 4 * q, 15)
     p.append(p[0]), n.append(n[0])
@@ -314,7 +319,7 @@ def person(name, paint, skin, pal, head, face="neutral"):
         c = (cx, cy, 0)
         g, f = build(part, part.replace(" ", "").lower(), patches(.488, 0, 1, bottom="round", hz=.494), c)
         js["parts"][part] = dict(center=list(c), pivot=[px, py, 0], parent="Torso", texture=f, **g)
-        g, f = build(part, low.replace(" ", "").lower(), patches(.48, -1, 0, top="round", hz=.486), c)
+        g, f = build(part, low.replace(" ", "").lower(), patches(.48, -1, 0, top="round", hz=.486, bottom="sole" if "Shin" in low else "flat"), c)
         k += 1
         js["accessories"].append(dict(id=k, name=low, part=part, texture=f, tint=[1., 1., 1.], **g))
     m = Mesh({n: rgb(c) for n, c in pal.items()})
