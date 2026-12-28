@@ -100,7 +100,12 @@
   - Elbows and knees bend (`even-if/blender_side.py`, effect "bend"); the full bow is `BOW` in `look.py`. Bowing needs `TSE_PIT=-9`.
   - Museum carvings used: Stela of Nabonidus (British Museum); Metropolitan Museum 322611, 322613, 322615, 322620, 322623, 322625, 322612, 324595, 324596, 322586 (`https://www.metmuseum.org/art/collection/search/<number>`).
 - **Costumes approved by the user** ("Cool build it"), as they were: no skirt piece added, no 3D robes.
-- **Stage 3, animation test: four clips SENT. STOPPED, waiting for the OK.** Then voices (stage 4). Clips were drawn at 720x1280 and enlarged to 1080x1920 (about 3.5 s a picture); tell the user, and settle the size of the final video with them.
+- **Stage 3, animation test: APPROVED by the user** ("Looks great go for it"). **Stage 4, voices: one sample per character SENT. STOPPED, waiting for the user to pick.** Then the full audio (3:15 to 3:50), then STOP to listen again. Clips were drawn at 720x1280 and enlarged to 1080x1920 (about 3.5 s a picture); tell the user, and settle the size of the final video with them.
   - `even-if/rig.py` moves people from where their feet are planted (no sliding); `faces.py` = own faces with blinking, looking and mouth shapes; `talk.py` = mouths from words; `clips.py` = the four clips (`clips.py check 1,2,3,4` tests every frame); `still.py 1:2.5` = one full-size picture; `render_clips.py draft|final`; `finish_clips.py` -> `even-if/out/clips/even-if-test-*.mp4`.
   - Sandals got rounded toes and heels so steps can roll. Soft flames = effect "flames" in `blender_side.py`, set `ei_fire`.
   - Trial voices only (ElevenLabs): Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`, Abednego = Joshua `LxsCEphJBnRAyXU02gTG`. Fetch again with `even-if/fetch_clip_voices.py`.
+- **Voice samples** (ElevenLabs flow `locO7aoJ2xe7IrYFKuQH`; `voice_samples.py` fetches and evens them out into `even-if/out/voices/`; `check_bow.py` tests that every "bow" rhymes with "cow"). Not final until the user says so:
+  - Trumpet Kid = Adam `pNInz6obpgDQGcFmaJgB` (eleven_multilingual_v2, sped up 1.17x with the pitch); all others eleven_v4 at normal speed.
+  - Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`; Meshach = Luis `JMggHO1NiDgr3D9FFONs`; Abednego = Joshua `LxsCEphJBnRAyXU02gTG` (take "abednego-2");
+    King = Charlie `V1ThYH2bR7pWHIpXpKPj`; Herald = Albert B. Squid `f1w4R5zdOEHtIZfIaVFa`; Official = Alan Ace `1riC9LCgsmhq4ZULTvAz`.
+  - To force the right "bow" in eleven_v4, write it as `/baʊ/`; captions must still say "bow".
