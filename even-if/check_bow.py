@@ -4,6 +4,8 @@ import json, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 W = json.load(open("raw/samples.json"))
+if len(sys.argv) > 1:                                               # python check_bow.py kA_a kC_a ...  -> recordings from raw/words.json
+    A = json.load(open("raw/words.json")); W = {k: [w for w in A[k] if not re.search(r"[\[\]]", w[0]) and w[0] not in ("to",) or w[0] == "to" and k[1] != "D"] for k in sys.argv[1:]}
 END = {"bow": "", "bows": " Z", "bowing": " IH NG", "bau": ""}
 
 
@@ -22,7 +24,7 @@ def f1(x, sr=16000):
 
 def one(k):
     from pocketsphinx import Decoder
-    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "raw/s_%s.mp3" % k, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout, np.int16)
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", ("raw/%s.mp3" if len(sys.argv) > 1 else "raw/s_%s.mp3") % k, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout, np.int16)
     out = []
     for i, (w, a, b) in enumerate(W[k]):
         t = key(w)
