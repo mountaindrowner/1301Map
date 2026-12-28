@@ -55,7 +55,7 @@ def clip1():
                     turn=turn, nod=3.5 * k * (t > V1) + 1.5 * e - 6 * god + 3 * bump(t, 2.3, 2.5, 2.75, 3.0), tilt=3 * only,
                     gx=keys(t, (2.12, 0), (2.20, -1), (2.62, -1), (2.95, 0), ease=lambda u: u), gy=keys(t, (V1 + 1.40, 0), (V1 + 1.5, .8), (V1 + 2.0, .8), (V1 + 2.12, 0)),
                     mood="happy" if t > V1 + 2.0 else "neutral", mouth=mouth(W1, t))
-    return [Person("sh", "ei_shadrach", fn, f, .4, blinks=(1.0, 2.52, 4.52, 5.45))], dict(tx=-.1, ty=0, tz=3.7, dist=25.5, az=0, el=5, fov=27), lambda c: c.layer(anim.drift(0, dist=-.35))
+    return [Person("sh", "ei_shadrach", fn, f, .4, blinks=(1.0, 2.52, 4.52))], dict(tx=-.1, ty=0, tz=3.7, dist=25.5, az=0, el=5, fov=27), lambda c: c.layer(anim.drift(0, dist=-.35))
 
 
 def clip2():
@@ -70,7 +70,7 @@ def clip2():
         a = 1 - .25 * firm                                         # they keep shaking: cute, small and quick
         q = a * (.75 + .25 * math.sin(2.1 * t))
         shake = math.sin(w * 5.3 * t)
-        return dict(x=.022 * q * shake, y=0, yaw=-10, hip=1.985 + .018 * q * math.sin(w * 7.9 * t + 1), roll=1.7 * q * math.sin(w * 5.3 * t + .7), pitch=4.5 * (1 - firm) + 7 * down - 2.5 * firm + 1.2 * k * firm,
+        return dict(x=.012 * q * shake, y=0, yaw=-10, knock=-11 * q * (1 + math.sin(w * 4.7 * t)), hip=1.90 + .012 * q * math.sin(w * 7.9 * t + 1), roll=.8 * q * math.sin(w * 5.3 * t + .7), pitch=4.5 * (1 - firm) + 7 * down - 2.5 * firm + 1.2 * k * firm,
                     las=8 + 10 * down + 2.5 * q * math.sin(w * 6.1 * t), ras=8 + 10 * down + 2.5 * q * math.sin(w * 6.7 * t + 2), lar=7 - 3 * firm, rar=7 - 3 * firm,
                     le=46 - 26 * firm + 14 * down, re=46 - 26 * firm + 14 * down, lat=20 * (1 - firm), rat=20 * (1 - firm),
                     nod=26 * down + 3.4 * k - 5 * firm, turn=9 - 2 * down, tilt=-3 * (1 - firm) + 1.2 * q * math.sin(w * 5.3 * t),

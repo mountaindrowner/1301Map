@@ -217,6 +217,10 @@ class Person:
         js, bend, over, C = {}, {}, 0., np.array([x, y, hip * s])
         for k, n in ((-1, "Left"), (1, "Right")):
             p, z, on = ft[k]
+            if q.get("knock"):                                     # knees knocking: the leg turns in and out on its planted heel
+                psi, c_ = r(p[2] + k * q["knock"]), np.array([k * .48, -FLAT, 0]) * s
+                m = np.array([p[0], p[1], 0]) + Rz(r(p[2])) @ c_ - Rz(psi) @ c_
+                p = (m[0], m[1], math.degrees(psi))
             R, kn, ov = leg(C + side[k] * s, (p[0], p[1], z * s), r(p[2]), s)
             js[n + " Leg"] = limb_angles(W.T @ R)
             bend[n + " Shin"] = math.degrees(kn)

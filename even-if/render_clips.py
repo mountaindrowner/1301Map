@@ -34,9 +34,17 @@ def run(job):
 
 jobs = []
 for n in which:
-    subprocess.run(["rm", "-rf", "%s/out/clips/%s%d" % (HERE, mode, n)])
+    d = "%s/out/clips/%s%d" % (HERE, mode, n)
+    if mode == "draft" or os.environ.get("REDO"):                  # a final run goes on where it stopped, unless REDO=1
+        subprocess.run(["rm", "-rf", d])
+    os.makedirs(d + "/frames", exist_ok=True)
+    for f in glob.glob(d + "/_*/frames/*.png"):
+        if open(f, "rb").read()[-8:-4] == b"IEND":                 # a complete picture from an interrupted run
+            os.replace(f, d + "/frames/" + os.path.basename(f))
     N = int(round(clips.DUR[n] * 24))
-    fr = list(range(1, N + 1, STEP if mode == "draft" else 1))
+    fr = [i for i in range(1, N + 1, STEP if mode == "draft" else 1) if mode == "draft" or not os.path.exists("%s/frames/%04d.png" % (d, i))]
+    if not fr:
+        continue
     k = len(fr) if mode == "draft" and len(which) >= 4 else -(-len(fr) // (4 if mode == "draft" else 4))
     jobs += [(n, fr[i:i + k], "%03d" % i) for i in range(0, len(fr), k)]
 with ThreadPoolExecutor(4) as ex:
