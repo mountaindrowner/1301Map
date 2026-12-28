@@ -89,3 +89,9 @@
 - ffmpeg's AAC "tns" option added small clicks that are not in the finished audio. `finish.py` now turns it off (`-aac_tns 0 -aac_pns 0`, 320k). The storyboard file was made before this fix.
 - Waiting on: the user judges the voices by ear.
 - User asked for a version WITHOUT the "Put God First" ending screen, ending on Milo celebrating: `NOCARD=1 build_audio.py` (files in `audio/nocard/`; the song's last note lands at the end), then `finish.py nocard` -> `out/first-spot-nocard.mp4` (3:36). The version with the ending screen is kept.
+
+# Even If (Shadrach, Meshach and Abednego, Children's Theater)
+- Instructions: `reference/even-if-instructions.md` (local only). User's changes that REPLACE parts of that file:
+  - **Portrait 1080x1920**, not widescreen.
+  - **No real 3D robes and no cloth simulation.** Keep the normal characters and just change their costumes: painted clothes, plus simple hats and beards.
+- Order: costume pictures (STOP for OK), animation test (STOP), voices (STOP), storyboard (STOP), full version.
