@@ -305,7 +305,7 @@ def s09():
     def hat(t, B):
         c, R = B["soup"]["head"]
         up = R @ np.array([0, 0, 1.])
-        return c + up * 1.72, R @ rig.Rx(math.pi) @ rig.Ry(.10), .86
+        return c + up * 1.98, R @ rig.Rx(math.pi) @ rig.Ry(.05), .98
     S.hold("bowl_empty", hat), S.hold("drip", lambda t, B: (B["soup"]["head"][0] + B["soup"]["head"][1] @ np.array([0, .12, 1.0]), B["soup"]["head"][1], .8))
     S.hold("soup_splat", lambda t, B: ((SOX, SOY - 3.9, .03), (0, 0, 0), 1))
     S.crowd(down, near=34, most=13, clear=((SOX, SOY, 4.2),), mood="worried")
@@ -663,6 +663,7 @@ def s24():
 # ================================================================ Scene 4: the furnace
 def glow_on_king(S, k=1.0):
     S.lamp((-19, -40, 9), lambda t: 1500 * (k(t) if callable(k) else k), "#ff9a45", 3, .14)
+    S.lamp((-26, -33, 12), 2300, "#ffd0a4", 4, .03)                # soft light on his face: it must read on a projector
 
 
 @shot
@@ -788,7 +789,7 @@ def s29():
 def s30():
     """The trumpet touches the ground."""
     a = at(BX, BY, BYAW, 3.6, 9.6, 2.5)
-    S = Shot("s30", 119.85, 124.45, cam(a, at(BX, BY, BYAW, .3, 1.0, 1.35), 30, at(BX, BY, BYAW, 3.2, 8.6, 2.3), at(BX, BY, BYAW, .3, 1.0, 1.35), 29), DUSK, picks=[121.0, 123.2])
+    S = Shot("s30", 119.85, 124.45, cam(a, at(BX, BY, BYAW, .3, 1.0, 1.75), 37, at(BX, BY, BYAW, 3.2, 8.9, 2.3), at(BX, BY, BYAW, .3, 1.0, 1.75), 36), DUSK, picks=[121.0, 123.2])
     lo = g_low(BX, BY, BYAW, 0)
     fl = (at(BX, BY, BYAW, -1.5, 1.75, .17), at(0, 0, BYAW, 1, .16, .05))
     geo = lambda t: mix(lo, fl, smooth((t - 119.9) / 2.0))
@@ -841,7 +842,7 @@ def s32():
     S.person("off", OFF, OX, OY, -6, fo, 4)
     S.hold("tablet", lambda t, B: (at(OX, OY, -6, .15, 1.62, 3.15, 4), rig.Rz(math.radians(174)) @ rig.Rx(.85), .95))
     S.hold("stylus", lambda t, B: (B["off"]["r"][0] + (0, .1, .1), (-40, 0, 200), .8))
-    S.person("king", KING, TX, -52.9, 0, lambda t: dict(turn=-30 + 14 * bump(t, 128, 128.4, 130, 130.6), gx=-.7, mood="awe", pitch=5, ras=24, re=60, las=14, le=30), TF, feet=Feet(TX, -52.9, 0, 1.22, .55))
+    S.person("king", KING, TX, -52.9, 0, lambda t: dict(turn=-30 + 14 * bump(t, 128, 128.4, 130, 130.6), gx=-.7, mood="awe", mouth="o", pitch=5, ras=24, re=60, las=14, le=30), TF, feet=Feet(TX, -52.9, 0, 1.22, .55))
     court(S), glow_on_king(S, 1.8)
     return S
 
@@ -891,9 +892,9 @@ def inside(id, t0, t1, camera, picks, extra=None, fourth=True, first=134.95):
     rg, L = random.Random(3), []
     for s in (-1, 1):
         for i in range(17):
-            L.append((s * rg.uniform(7.4, 8.4), -20 + i * 2.5, rg.uniform(3.2, 5.2), rg.uniform(1.0, 1.4), rg.uniform(0, 6)))
+            L.append((s * (rg.uniform(7.4, 8.4) + (2.6 if fourth and s < 0 else 0)), -20 + i * 2.5, rg.uniform(3.2, 5.2), rg.uniform(1.0, 1.4), rg.uniform(0, 6)))
         for i in range(10):
-            L.append((s * rg.uniform(9.4, 10.6), -20 + i * 3.4, rg.uniform(6, 9.5), rg.uniform(1.5, 2.0), rg.uniform(0, 6)))
+            L.append((s * (rg.uniform(9.4, 10.6) + (1.2 if fourth and s < 0 else 0)), -20 + i * 3.4, rg.uniform(6, 9.5), rg.uniform(1.5, 2.0), rg.uniform(0, 6)))
     for i in range(9):
         L.append((-9 + i * 2.25 + rg.uniform(-.4, .4), rg.uniform(-22.5, -21), rg.uniform(6.5, 10.5), rg.uniform(1.5, 2.1), rg.uniform(0, 6)))
     S.flames(L, (56, -8, 8, -19, 6, 16))
@@ -913,7 +914,7 @@ def inside(id, t0, t1, camera, picks, extra=None, fourth=True, first=134.95):
             return add(q, **extra[k](t)) if extra and k in extra else q
         S.person(k, av, *path(t0), fn, feet=f, alive=.8)
     if fourth:
-        man(S, lambda t: (MANX - .6 * (id == "s37"), P0(t) - .1, 0), touch=(extra or {}).get("man"))
+        man(S, lambda t: (MANX - .8 * (id == "s37"), P0(t) + (.22 if id == "s37" else -.1), 0), touch=(extra or {}).get("man"))
     for pos, e, k in (((9, 0, 5), 900, 0), ((-9, 0, 5), 900, 2), ((0, -17, 9), 1500, 4)):
         S.lamp(pos, e, "#ffb060", 2.2, .16, k)
     S.lamp(lambda t: (2, P0(t) + 17, 8), 3000, "#ffe9cf", 2.2, .05, 5)
@@ -959,9 +960,9 @@ def s36():
 
 @shot
 def s37():
-    c = follow((-2.6, 18.0, 5.0), (-4.15, -.2, 4.4), 39, (-3.2, 16.2, 4.9), (-4.25, -.2, 4.4), 38, 147.75, 152.3)
+    c = follow((-2.6, 18.0, 5.0), (-4.0, -.2, 4.7), 47, (-3.4, 16.6, 4.9), (-4.05, -.2, 4.7), 46, 147.75, 152.3)
     ab = lambda t: dict(turn=40 * bump(t, 148.1, 148.8, 153, 154), nod=-12 * bump(t, 148.2, 148.9, 153, 154), gx=.9 * bump(t, 147.9, 148.05, 153, 154), gy=.6 * bump(t, 147.9, 148.05, 153, 154), mood="happy", tilt=-4 * bump(t, 149, 149.6, 153, 154))
-    tm = lambda t: (lambda h: dict(rarm=[3 * h, -92 * h, 0, 0, 0, 0, 1], head=[4 * h, 6 * h, 0, 0, 0, 0, 1]))(smooth((t - 148.6) / 1.1))
+    tm = lambda t: (lambda h: dict(rarm=[2 * h, -90 * h, 0, 0, 0, 0, 1], head=[4 * h, 6 * h, 0, 0, 0, 0, 1]))(smooth((t - 148.6) / 1.1))
     return inside("s37", 147.75, 152.3, c, [150.2, 151.6], dict(ab=ab, man=tm))[0]
 
 

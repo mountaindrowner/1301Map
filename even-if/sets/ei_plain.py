@@ -161,8 +161,8 @@ def stairs(B, x0, x1, y0, y1, h, n, M, rng, tr=True):
         z, y = h * (i + 1) / n, y0 + d * i
         w = 0
         while w < x1 - x0 - .1:
-            q = min(2.6, x1 - x0 - w)
-            B.box((x0 + w + q / 2, (y + y1) / 2, z - h / n / 2), (q - .05, abs(y1 - y), h / n - .012), M["step"][rng.randrange(3)])
+            q = min(2.6 if w or i % 2 else 1.5, x1 - x0 - w)      # joints staggered like real steps
+            B.box((x0 + w + q / 2, (y + y1) / 2, z - h / n / 2), (q - .014, abs(y1 - y), h / n - .012), M["step"][rng.randrange(3)])
             w += q
     if tr:
         for x in (x0 - .7, x1 + .7):                               # low side walls going up in blocks

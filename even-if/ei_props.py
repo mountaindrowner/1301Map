@@ -174,7 +174,7 @@ def ropes(k):
 
 
 # ---------------------------------------------------------------- the Fourth Man: warm light in the shape of a person. No face, no details, ever.
-def glow_mat(name, color, strength, edge, alpha, rim=None):
+def glow_mat(name, color, strength, edge, alpha, rim=None, light=False):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     N, L = m.node_tree.nodes, m.node_tree.links
@@ -190,6 +190,11 @@ def glow_mat(name, color, strength, edge, alpha, rim=None):
     q.operation, q.inputs[1].default_value = "MULTIPLY", alpha
     q.use_clamp = True
     L.new(p.outputs[0], q.inputs[0]), L.new(q.outputs[0], mix.inputs[0]), L.new(tr.outputs[0], mix.inputs[1]), L.new(em.outputs[0], mix.inputs[2]), L.new(mix.outputs[0], o.inputs[0])
+    if light:                                                      # only ever adds light: never a grey veil over what is behind it
+        ad, w = N.new("ShaderNodeAddShader"), N.new("ShaderNodeMath")
+        w.operation, w.inputs[1].default_value = "MULTIPLY", strength
+        L.new(q.outputs[0], w.inputs[0]), L.new(w.outputs[0], em.inputs[1])
+        L.new(tr.outputs[0], ad.inputs[0]), L.new(em.outputs[0], ad.inputs[1]), L.new(ad.outputs[0], o.inputs[0])
     if rim:                                                        # nearly white in the middle, golden where it turns away: arms and head stay readable
         cr, fl = N.new("ShaderNodeValToRGB"), N.new("ShaderNodeLayerWeight")
         fl.inputs[0].default_value = .5
@@ -202,9 +207,10 @@ def glow_mat(name, color, strength, edge, alpha, rim=None):
 
 def light_man(k):
     """Joints: larm, rarm (shoulders), head. Same blocky build as everybody, softly rounded, robe to the ground."""
-    core, halo = glow_mat("ei_light", "#fff1c8", 1.14, .8, 1.6, "#ffc04a"), glow_mat("ei_halo", "#ffcf78", 1.0, 2.4, .42)
+    core, halo = glow_mat("ei_light", "#fff1c8", 1.14, .8, 1.6, "#ffc04a"), glow_mat("ei_halo", "#ffb84e", .9, 2.4, .5, light=True)
+    arm = glow_mat("ei_light_arm", "#fff1c8", 1.14, .25, 3.0, "#ffc04a")       # solid, so a hand on a shoulder reads clearly
 
-    def add(root, prof, sq, sx, sy, at, halo_r):
+    def add(root, prof, sq, sx, sy, at, halo_r, core=core):
         for m, g in ((core, 0), (halo, halo_r)):
             a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
             c, s = np.cos(a), np.sin(a)
@@ -226,7 +232,7 @@ def light_man(k):
     add(h.root, R((.30, -.02), (.52, .06), (.64, .28), (.66, .7), (.60, 1.02), (.36, 1.2)), 3.0, 1, 1, (0, 0, .02), .3)
     for s, n in ((-1, "larm"), (1, "rarm")):
         j = k.joint(n, (s * 1.36, 0, 3.55))
-        add(j.root, R((.30, -1.95), (.42, -1.85), (.48, -1.2), (.45, -.3), (.40, .22), (.2, .36)), 3.0, .95, 1, (0, 0, 0), .24)
+        add(j.root, R((.30, -1.95), (.42, -1.85), (.48, -1.2), (.45, -.3), (.40, .22), (.2, .36)), 3.0, .95, 1, (0, 0, 0), .13, arm)
 
 
 PROPS = dict(trumpet=trumpet, bowl=bowl, bowl_empty=bowl_shell, soup_splat=soup_splat, soup_wave=soup_wave, drip=drip, tablet=tablet, stylus=stylus, crown=crown, grapes=lambda k: fruit(k, False), raisins=lambda k: fruit(k, True),
