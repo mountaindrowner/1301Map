@@ -100,7 +100,7 @@
   - Elbows and knees bend (`even-if/blender_side.py`, effect "bend"); the full bow is `BOW` in `look.py`. Bowing needs `TSE_PIT=-9`.
   - Museum carvings used: Stela of Nabonidus (British Museum); Metropolitan Museum 322611, 322613, 322615, 322620, 322623, 322625, 322612, 324595, 324596, 322586 (`https://www.metmuseum.org/art/collection/search/<number>`).
 - **Costumes approved by the user** ("Cool build it"), as they were: no skirt piece added, no 3D robes.
-- **Stage 3, animation test: being drawn.** Four portrait clips. After sending them: STOP and wait for the user's OK, then voices.
+- **Stage 3, animation test: four clips SENT. STOPPED, waiting for the OK.** Then voices (stage 4). Clips were drawn at 720x1280 and enlarged to 1080x1920 (about 3.5 s a picture); tell the user, and settle the size of the final video with them.
   - `even-if/rig.py` moves people from where their feet are planted (no sliding); `faces.py` = own faces with blinking, looking and mouth shapes; `talk.py` = mouths from words; `clips.py` = the four clips (`clips.py check 1,2,3,4` tests every frame); `still.py 1:2.5` = one full-size picture; `render_clips.py draft|final`; `finish_clips.py` -> `even-if/out/clips/even-if-test-*.mp4`.
   - Sandals got rounded toes and heels so steps can roll. Soft flames = effect "flames" in `blender_side.py`, set `ei_fire`.
   - Trial voices only (ElevenLabs): Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`, Abednego = Joshua `LxsCEphJBnRAyXU02gTG`. Fetch again with `even-if/fetch_clip_voices.py`.
