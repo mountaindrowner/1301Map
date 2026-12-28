@@ -121,4 +121,6 @@
 - Set: `even-if/sets/ei_plain.py` (statue, king's platform, furnace, city) and `ei_fire.py` (inside the furnace); `sets_test.py` draws views. New container: link `even-if/sets/*` into `town-story-engine/bounce/render/setlib/`.
 - `even-if/shots.py` = every shot, moving, timed to the audio (framework `stage.py`, props and the Fourth Man `ei_props.py`). `check_shots.py [ids]` tests every frame for feet and gaps.
 - `board.py [ids|all] [1080x1920] [samples]` draws the stills into `out/board/` plus contact sheets; `finish.py storyboard` -> `out/even-if-storyboard.mp4`; later `finish.py final` -> `out/even-if-final.mp4` (needs `out/final/<shot>/frames`).
-- **Storyboard DONE: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:49.6, right end card checked). Sent; WAITING for the OK.** Then the user chooses the drawing size before the full version starts. Known for the full version: recheck the stairs shot (s17) in motion.
+- **CHANGE from the user: this video is for SOCIAL MEDIA, not for teaching live.** The "Ask Pastor Mark" line and its shot (old 50) are gone from the sound, pictures and captions. The Kid asks his question, two quiet seconds, then the sneeze. Don't put it back.
+- **Storyboard v2: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:45.8). WAITING for the OK and the drawing size** (enlarged about 7 to 8 h, true full size about 16 h). Known for the full version: recheck the stairs shot (s17) in motion.
+- Offered, not done: move captions and logo up, clear of the buttons that phone apps put over the bottom of a video.

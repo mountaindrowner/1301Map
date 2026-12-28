@@ -27,7 +27,7 @@ cv2.setNumThreads(1)                                               # four worker
 TM, W, H, FPS = shots.TM, 1080, 1920, 24
 OUT, WAV, CARD = os.path.join(HERE, "out"), os.path.join(HERE, "audio", "final_audio.wav"), round(TM["card"] * FPS)
 GRADE = .3
-KEEP = {"I", "Nebuchadnezzar", "King", "Shadrach", "Meshach", "Abednego", "Soup", "Guy", "Pastor", "Mark", "Your", "Majesty", "God"}
+KEEP = {"I", "Nebuchadnezzar", "King", "Shadrach", "Meshach", "Abednego", "Soup", "Guy", "Your", "Majesty", "God"}
 COLOR = dict(kid=(255, 255, 255), herald=(255, 178, 120), shadrach=(140, 200, 255), meshach=(186, 236, 120), abednego=(255, 150, 140), king=(222, 176, 255), official=(255, 222, 150))
 for who, col in COLOR.items():
     post.STYLES["w_" + who] = dict(post.STYLES["word"], cap=68 / 1080, base=.872, stroke=9.5 / 1080, color=col)

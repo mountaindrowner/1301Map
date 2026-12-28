@@ -61,8 +61,7 @@ L = [
  (47,"kid","kC_a",7.1,[],"In this kingdom, when the music plays, everybody bows to a giant gold statue."),
  (48,"kid","kC_a",1.2,[.7],"Well. Not everybody."),
  (49,"kid","kC_a",1.7,[],"So what do you do when everybody else is bowing?"),
- (50,"kid","kC_a",2.2,[.4],"Ask Pastor Mark. He's standing right there."),
- (51,"kid","kD_a",1.5,[.2,1.7],"Ah... ah... sorry!"),
+ (51,"kid","kD_a",2.2742,[.2,1.7],"Ah... ah... sorry!"),
 ]
 def ld(p, ch=1):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", str(ch), "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout

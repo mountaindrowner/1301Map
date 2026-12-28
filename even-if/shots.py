@@ -1250,22 +1250,6 @@ def s49():
     return last("s49", 205.55, 209.75, lambda t: add(say(49, t)[0], turn=keys(t, (205.6, -34), (205.8, -34), (206.1, 0)), gx=keys(t, (205.65, -.8), (205.75, 0)), tilt=5 * bump(t, 207.8, 208.2, 209.6, 210), mood="happy" if t < 205.9 else "neutral", nod=-2), [207.0, 209.0], FACE())
 
 
-@shot
-def s50():
-    def fn(t):
-        q, k = say(50, t)
-        pt = bump(t, 210.9, 211.25, 212.9, 213.4)                  # points out of the screen, toward the stage
-        add(q, mood="happy", nod=-2, turn=9 * pt, pitch=2 * pt)
-        q["lato"] = (*at(LX, FY - .6, 180, -.95, 2.1, 2.95 + .08 * k), 1) if pt > .02 else None
-        if q["lato"]:
-            g = grips(lambda t: g_low(LX, FY - .6, 180, 0), t, .5, 1.7)["lato"]
-            q["lato"] = tuple(a + (b - a) * pt for a, b in zip(g, q["lato"]))
-        else:
-            q.pop("lato")
-        return q
-    return last("s50", 209.75, 213.55, fn, [212.1], cam((LX + .9, FY - 14.0, 3.7), (LX + .15, FY, 3.1), 29))
-
-
 HONK2, BOW3, SOUP2 = TM["honk2"], TM["bow3"], TM["soup2"]
 
 
@@ -1276,7 +1260,7 @@ def s51():
 
     def fn(t):
         q, k = say(51, t)
-        a = bump(t, 213.7, 214.7, HONK2 - .2, HONK2 + .02)
+        a = bump(t, 209.9, 210.9, HONK2 - .2, HONK2 + .02)
         z = bump(t, HONK2 - .05, HONK2 + .05, HONK2 + .3, HONK2 + .7)
         after = smooth((t - HONK2 - .7) / .3)
         add(q, mood="worried", pitch=-13 * a + 9 * z, nod=-17 * a - 1 * z, lid=1. if HONK2 - .2 < t < HONK2 + .45 else .35 * a, gy=.6 * a, turn=keys(t, (HONK2 + .9, 0), (HONK2 + 1.2, 34), (HONK2 + 1.9, 34), (HONK2 + 2.2, 0)), gx=keys(t, (HONK2 + .8, 0), (HONK2 + .9, .9), (HONK2 + 1.8, .9), (HONK2 + 1.9, 0)))
@@ -1285,4 +1269,4 @@ def s51():
         q.update(grips(geo, t))
         return q
     st = lambda t, g: -.4 + 1.75 * smooth((t - BOW3 + .05 - .2 * g[5]) / .6)
-    return last("s51", 213.55, TM["card"], fn, [214.8, 215.65, 217.4], cam((LX - 2.0, FY - 19.5, 5.4), (LX - 1.7, FY, 3.3), 34), u=st, geo=geo, crowd_mood="worried")
+    return last("s51", 209.75, TM["card"], fn, [211.0, 211.85, 213.6], cam((LX - 2.0, FY - 19.5, 5.4), (LX - 1.7, FY, 3.3), 34), u=st, geo=geo, crowd_mood="worried")
