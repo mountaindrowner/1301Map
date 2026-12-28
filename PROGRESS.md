@@ -100,7 +100,7 @@
   - Elbows and knees bend (`even-if/blender_side.py`, effect "bend"); the full bow is `BOW` in `look.py`. Bowing needs `TSE_PIT=-9`.
   - Museum carvings used: Stela of Nabonidus (British Museum); Metropolitan Museum 322611, 322613, 322615, 322620, 322623, 322625, 322612, 324595, 324596, 322586 (`https://www.metmuseum.org/art/collection/search/<number>`).
 - **Costumes approved by the user** ("Cool build it"), as they were: no skirt piece added, no 3D robes.
-- **Stage 3, animation test: APPROVED by the user** ("Looks great go for it"). **Stage 4, voices: one sample per character SENT. STOPPED, waiting for the user to pick.** Then the full audio (3:15 to 3:50), then STOP to listen again. Clips were drawn at 720x1280 and enlarged to 1080x1920 (about 3.5 s a picture); tell the user, and settle the size of the final video with them.
+- **Stage 3, animation test: APPROVED by the user** ("Looks great go for it"). **Stage 4, voices: all seven voices APPROVED, but PITCHED UP A LITTLE so they sound kiddish (user: "Sure just pitch them up a little to make sure they sound kiddish").** Making the full audio now. Then the full audio (3:15 to 3:50), then STOP to listen again. Clips were drawn at 720x1280 and enlarged to 1080x1920 (about 3.5 s a picture); tell the user, and settle the size of the final video with them.
   - `even-if/rig.py` moves people from where their feet are planted (no sliding); `faces.py` = own faces with blinking, looking and mouth shapes; `talk.py` = mouths from words; `clips.py` = the four clips (`clips.py check 1,2,3,4` tests every frame); `still.py 1:2.5` = one full-size picture; `render_clips.py draft|final`; `finish_clips.py` -> `even-if/out/clips/even-if-test-*.mp4`.
   - Sandals got rounded toes and heels so steps can roll. Soft flames = effect "flames" in `blender_side.py`, set `ei_fire`.
   - Trial voices only (ElevenLabs): Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`, Abednego = Joshua `LxsCEphJBnRAyXU02gTG`. Fetch again with `even-if/fetch_clip_voices.py`.
@@ -109,3 +109,11 @@
   - Shadrach = Presley `lSgrIecVcmfFWcGUmO1H`; Meshach = Luis `JMggHO1NiDgr3D9FFONs`; Abednego = Joshua `LxsCEphJBnRAyXU02gTG` (take "abednego-2");
     King = Charlie `V1ThYH2bR7pWHIpXpKPj`; Herald = Albert B. Squid `f1w4R5zdOEHtIZfIaVFa`; Official = Alan Ace `1riC9LCgsmhq4ZULTvAz`.
   - To force the right "bow" in eleven_v4, write it as `/baʊ/`; captions must still say "bow".
+
+## Even If, Stage 4: full audio MADE, WAITING FOR THE PASTOR TO LISTEN
+- `even-if/out/even-if-audio.mp3`, 3:49.6 (limit 3:15 to 3:50), end card held 10.4 s. All 49 spoken lines match the script word for word.
+- Rebuild (in `even-if/`): `python fetch.py` (recordings and music), `python build_audio.py` (about 30 s), `python check_audio.py`, `python check_bow.py kA_a kC_a kD_b s_herald ...`.
+- Voices raised as asked ("pitch them up a little to make sure they sound kiddish"). Change the numbers in PITCH / SPEED at the top of `build_audio.py`.
+- The Official's line 32 was recorded again (first takes were much too deep). "Then bow!" uses take kD_b (clearer).
+- Shot timings and sound cues for the pictures: `even-if/audio/timings.json` (made by the builder).
+- NEXT after the OK: the sets (Stage 5), then the storyboard (STOP).
