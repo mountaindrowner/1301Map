@@ -110,10 +110,15 @@
     King = Charlie `V1ThYH2bR7pWHIpXpKPj`; Herald = Albert B. Squid `f1w4R5zdOEHtIZfIaVFa`; Official = Alan Ace `1riC9LCgsmhq4ZULTvAz`.
   - To force the right "bow" in eleven_v4, write it as `/baʊ/`; captions must still say "bow".
 
-## Even If, Stage 4: full audio MADE, WAITING FOR THE PASTOR TO LISTEN
+## Even If, Stage 4: full audio APPROVED ("Yes make the moves to make the video"). Stage 5 (sets) then storyboard in progress
 - `even-if/out/even-if-audio.mp3`, 3:49.6 (limit 3:15 to 3:50), end card held 10.4 s. All 49 spoken lines match the script word for word.
 - Rebuild (in `even-if/`): `python fetch.py` (recordings and music), `python build_audio.py` (about 30 s), `python check_audio.py`, `python check_bow.py kA_a kC_a kD_b s_herald ...`.
 - Voices raised as asked ("pitch them up a little to make sure they sound kiddish"). Change the numbers in PITCH / SPEED at the top of `build_audio.py`.
 - The Official's line 32 was recorded again (first takes were much too deep). "Then bow!" uses take kD_b (clearer).
 - Shot timings and sound cues for the pictures: `even-if/audio/timings.json` (made by the builder).
-- NEXT after the OK: the sets (Stage 5), then the storyboard (STOP).
+
+## Even If, Stage 5 (sets) done, Stage 6 (storyboard) being made
+- Set: `even-if/sets/ei_plain.py` (statue, king's platform, furnace, city) and `ei_fire.py` (inside the furnace); `sets_test.py` draws views. New container: link `even-if/sets/*` into `town-story-engine/bounce/render/setlib/`.
+- `even-if/shots.py` = every shot, moving, timed to the audio (framework `stage.py`, props and the Fourth Man `ei_props.py`). `check_shots.py [ids]` tests every frame for feet and gaps.
+- `board.py [ids|all] [1080x1920] [samples]` draws the stills into `out/board/` plus contact sheets; `finish.py storyboard` -> `out/even-if-storyboard.mp4`; later `finish.py final` -> `out/even-if-final.mp4` (needs `out/final/<shot>/frames`).
+- After the storyboard: STOP for the user's OK. Then tell them the drawing time and let them choose the size before starting the full version.

@@ -132,7 +132,8 @@ BASE = dict(x=0., y=0., yaw=0., hip=None, pitch=0., roll=0., twist=0., nod=0., t
 class Person:
     """fn(t) gives any of the BASE values; feet is a Feet (or None: stays where it starts)."""
 
-    def __init__(self, name, avatar, fn, feet, k=0.0, blinks=(), alive=1.0, spring=True, snap=()):
+    def __init__(self, name, avatar, fn, feet, k=0.0, blinks=(), alive=1.0, spring=True, snap=(), floor=0.0):
+        self.floor, self._ik = floor, {}
         self.name, self.av, self.fn, self.feet, self.k, self.blinks, self.alive, self.spring, self.snap = name, avatar, fn, feet, k, blinks, alive, spring, snap
         self.s, self.skin = cast.SIZE[avatar], cast.CAST[avatar][1]
 
@@ -183,7 +184,7 @@ class Person:
             f = self.pose(t, q)
             for _ in range(40):
                 c = corners(f[0], f[1], self.s)
-                bad = [a for a, n in (("la", "Left Forearm"), ("ra", "Right Forearm")) if c[n][:, 2].min() < -.004]
+                bad = [a for a, n in (("la", "Left Forearm"), ("ra", "Right Forearm")) if q.get(a + "to") is None and c[n][:, 2].min() < -.004 + self.floor * self.s]
                 if not bad:
                     break
                 for a in bad:
@@ -192,6 +193,37 @@ class Person:
                 f = self.pose(t, q)
             done.append(f)
         return done
+
+    def aim(self, q, a, k, tg, T, W, C, ya):
+        """Finds shoulder and elbow angles that bring the hand to a place, staying near the pose it was in."""
+        e = "le" if a == "la" else "re"
+        N = (a + "s", a + "r", a + "t", e)
+        base = np.array([q[n] for n in N], float)
+        g = Rz(-ya) @ (np.array([tg[0], tg[1], tg[2] - self.floor]) - (C + W @ np.array([0, 0, 1.]) * self.s)) / self.s
+        o = T @ np.array([k * 1., 0, .5])
+
+        def palm(v):
+            M = Rz(k * r(v[2])) @ Ry(-k * r(v[1])) @ Rx(r(v[0]))
+            return o + M @ np.array([k * .5, 0, -.5]) + M @ Rx(r(v[3])) @ np.array([0, 0, -.92])
+        key, lam = a, np.array([.0016, .0024, .0020, .0012])
+        lo, hi = np.array([-70, -28, -95, 0.]), np.array([195, 100, 95, 142.])
+        def solve(v, n):
+            for _ in range(n):
+                p = palm(v)
+                J = np.stack([(palm(v + d) - p) / 2. for d in np.eye(4) * 2.], 1)
+                H = J.T @ J + np.diag(lam ** 2)
+                v = np.clip(v + np.clip(np.linalg.solve(H, J.T @ (g - p) - lam ** 2 * (v - base)), -22, 22), lo, hi)
+            return v, np.linalg.norm(palm(v) - g)
+        v, miss = solve(self._ik.get(key, base + np.array([25, 5, 0, 30.])), 14)
+        if miss > .15:                                             # stuck: try again from an arm that is already lifted
+            for st in ((130, 20, 0, 70), (165, 10, 0, 110), (90, 60, 0, 90)):
+                v2, m2 = solve(np.array(st, float), 22)
+                if m2 < miss - .1:
+                    v, miss = v2, m2
+        self._ik[key] = v
+        w = tg[3] if len(tg) > 3 else 1.
+        for n, b, x in zip(N, base, v):
+            q[n] = b + (x - b) * w
 
     def tall(self, x, y, side, ft):
         """As tall as the legs allow, with the knees just soft."""
@@ -226,13 +258,16 @@ class Person:
             bend[n + " Shin"] = math.degrees(kn)
             over = max(over, ov if on else 0)
             a = "la" if k < 0 else "ra"
+            tg = q.get(a + "to")                                   # a place in the world for this hand: (x, y, z) or (x, y, z, how much)
+            if tg is not None and (len(tg) < 4 or tg[3] > .001):
+                self.aim(q, a, k, tg, T, W, C, ya)
             A = Rz(-k * -r(q[a + "t"])) @ Ry(-k * r(q[a + "r"])) @ Rx(r(q[a + "s"]))
             js[n + " Arm"] = limb_angles((Rz(r(q["twist"])) @ Ry(r(q["roll"])) @ Rx(-r(q["pitch"]))).T @ A)
             bend[n + " Forearm"] = max(0., q["le" if k < 0 else "re"])
         js["Torso"] = (-r(q["pitch"]), r(q["roll"]), r(q["twist"]))
         js["Head"] = (-r(q["nod"]), r(q["tilt"]), r(q["turn"]))
         up = W @ np.array([0, 0, 1.])
-        loc = (x + up[0] * s, y + up[1] * s, hip + up[2] - 3)          # the engine counts height from a standing person
+        loc = (x + up[0] * s, y + up[1] * s, hip + up[2] - 3 + self.floor)          # the engine counts height from a standing person
         return dict(loc=loc, yaw=ya, joints={a: [float(v) for v in b] for a, b in js.items()}, face=faces.face(q["mood"], q["mouth"], q["gx"], q["gy"], q["lid"], self.skin), vis=True), bend, dict(over=over, on={k: ft[k][2] for k in ft})
 
 
@@ -287,3 +322,33 @@ def check(name, s, baked):
         prev = (c, info)
     print("%-10s lowest %.3f (%s)  foot slide %.3f (%s)  out of reach %.3f  fastest %.2f (%s)" % (name, *low, *slide, over, *jump), flush=True)
     return low[0], slide[0]
+
+
+# ---------------------------------------------------------------- where things are, for props that are held or worn
+def spots(fr, bend, s, floor=0.0):
+    """World places and directions of the head, chest and both hands: name -> (place, 3x3 rotation)."""
+    T = Rz(fr["yaw"]) @ _xyz(fr["joints"]["Torso"])
+    L = np.array([fr["loc"][0], fr["loc"][1], floor + (fr["loc"][2] - floor + 3) * s])
+    H = T @ _xyz(fr["joints"]["Head"])
+    out = dict(chest=(L, T), head=(L + s * T @ np.array([0, 0, 1.]), H))
+    for k, n, m in ((-1, "Left", "l"), (1, "Right", "r")):
+        a, b, c = fr["joints"][n + " Arm"]
+        M = T @ Ry(b) @ Rz(c) @ Rx(a)
+        e = T @ np.array([k * 1., 0, .5]) + M @ np.array([k * .5, 0, -.5])
+        B = M @ Rx(r(bend[n + " Forearm"]))
+        out[m] = (L + s * (e + B @ np.array([0, 0, -.92])), B)
+    return out
+
+
+def euler(R):
+    """3x3 -> degrees for Blender's XYZ order."""
+    return [math.degrees(v) for v in (math.atan2(R[2, 1], R[2, 2]), -math.asin(max(-1, min(1, R[2, 0]))), math.atan2(R[1, 0], R[0, 0]))]
+
+
+def along(d, up=(0, 0, 1.)):
+    """Rotation that points a thing's +y along d."""
+    y = np.array(d, float) / np.linalg.norm(d)
+    u = np.array(up, float) if abs(np.dot(y, up)) < .97 else np.array([0, 1., 0])
+    x = np.cross(y, u)
+    x /= np.linalg.norm(x)
+    return np.stack([x, y, np.cross(x, y)], 1)

@@ -190,6 +190,11 @@ def king(m):
             m.grid(P, lambda i, j: "gold" if i > 4 else "ribbon", N=np.broadcast_to(np.array([0., 0., f]), P.shape))
 
 
+def king_bare(m):
+    """The king without his cap (he holds it at the end)."""
+    B.curly(m, 12, .12, n=300), B.hair_back(m, low=-.52), B.beard(m, .62, rows=5, thick=.12, wide=.42)
+
+
 def herald(m):
     B.hair_back(m), B.beard(m, .30, thick=.06, wide=.30)
     m.lathe([(.65, .37), (.71, .39), (.70, .60), (.76, 1.02), (.74, 1.06), (0, 1.02)], "cap", 4.4)
@@ -222,6 +227,7 @@ CAST = {
     "ei_abednego": (lambda: outfit("#c74a35", "#f7d9a0", S[2], shawl="#74201a", belt="#f0dfc0", belt2="#a5642a", motif="blocks"), S[2], P(DARK, cap="#bf4531", trim="#f7d9a0"), abednego, "worriedsoft", 1.0),
     "ei_kid": (lambda: outfit("#efe3c6", "#5fb0de", S[4], belt="#b98a4e", hem=.86, sleeve=2.78, rope=True, neck=.44, motif="none"), S[4], P(DARK), kid, "neutral", .80),
     "ei_king": (lambda: outfit("#4a1f72", "#f2b92e", S[5], shawl="#8648bf", belt="#f2b92e", belt2="#7d4d10", tiers=4, bracelet="#f7c640"), S[5], P(DARK, cap="#5b2a86", ribbon="#8648bf", gold="#f2b92e", white="#fff3d6"), king, "smug", 1.22),
+    "ei_king2": (lambda: outfit("#4a1f72", "#f2b92e", S[5], shawl="#8648bf", belt="#f2b92e", belt2="#7d4d10", tiers=4, bracelet="#f7c640"), S[5], P(DARK), king_bare, "neutral", 1.22),
     "ei_herald": (lambda: outfit("#a4522a", "#ecd2a0", S[3], shawl="#7a3a1d", belt="#ddc79a", belt2="#6b3a1c", bracelet="#c98f3a", motif="zigzag"), S[3], P(HAIR, cap="#a4522a", trim="#ecd2a0"), herald, "neutral", 1.10),
     "ei_official": (lambda: outfit("#cdb083", "#8a5a30", S[2], shawl="#a98a5c", belt="#8a5a30", belt2="#ecd9ae", motif="blocks"), S[2], P(BROWN, cap="#cdb083", trim="#8a5a30"), official, "neutral", 1.0),
     "ei_guard": (lambda: outfit("#7b5534", "#c98f3a", S[1], belt="#4d3018", belt2="#c98f3a", hem=.86, straps=True, bracelet="#b9822f", motif="blocks"), S[1], P(HAIR, bronze="#c08a3c", bronze2="#8f6226"), guard, "neutral", 1.12),

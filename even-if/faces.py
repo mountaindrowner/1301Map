@@ -28,6 +28,13 @@ def oval(im, x, y, rx, ry, col, a=255, w=-1):
 def draw(mood, mouth, gx, gy, lid, skin):
     sk = tuple(int(skin.lstrip("#")[i:i + 2], 16) for i in (4, 2, 0))
     im = np.zeros((1024, 1024, 4), np.uint8)
+    if mood == "angry":                                            # red in the face
+        for x, y, rx, ry, a in ((100, 100, 92, 88, 95), (55, 134, 26, 17, 120), (145, 134, 26, 17, 120)):
+            q = np.zeros((1024, 1024), np.float32)
+            cv2.ellipse(q, tuple(int(v) for v in _p(x, y)), tuple(int(v) for v in _p(rx, ry)), 0, 0, 360, 1., -1, cv2.LINE_AA, 4)
+            q = cv2.GaussianBlur(q, (0, 0), 45) * a / 255
+            k = im[..., 3] / 255. * (1 - q) + q
+            im[..., :3], im[..., 3] = (24, 22, 214), (k * 255).astype(np.uint8)
     half = .42 if mood == "smug" else 0
     lid = max(lid, half)
     for s in (-1, 1):
@@ -53,6 +60,10 @@ def draw(mood, mouth, gx, gy, lid, skin):
             line(im, e, 3.8)
         if mood == "worried":
             line(im, [(cx - 22 * s - 1, 48), (cx + 22 * s, 60)] if s > 0 else [(cx + 22, 48), (cx - 22, 60)], 4)
+        elif mood == "angry":
+            line(im, [(cx - 24 * s, 66), (cx + 22 * s, 50)] if s > 0 else [(cx - 24 * s, 66), (cx + 22 * s, 50)], 5.5)
+        elif mood == "sad":
+            line(im, [(cx - 20 * s, 52), (cx + 20 * s, 60)], 3.8)
         elif mood == "awe":
             line(im, [(cx - 18, 56), (cx, 52), (cx + 18, 56)], 3.8)
     if mood == "worried":                                          # one drop of sweat
@@ -73,6 +84,13 @@ def draw(mood, mouth, gx, gy, lid, skin):
         oval(im, 100, mo, 17, 7, (52, 26, 120)), oval(im, 100, mo - 2.5, 13, 3, (255, 255, 255)), oval(im, 100, mo, 17, 7, INK, w=3.4)
     elif mouth == "o":
         oval(im, 100, mo, 10, 9.5, (52, 26, 120)), oval(im, 100, mo + 4, 6, 3.4, (128, 106, 240)), oval(im, 100, mo, 10, 9.5, INK, w=3.4)
+    elif mouth == "puff":                                          # blowing: small round lips and full cheeks
+        for x in (62, 138):
+            oval(im, x, mo - 2, 17, 13, tuple(int(v * .5 + w * .5) for v, w in zip(sk, (120, 120, 235))))
+        oval(im, 100, mo, 6.5, 6, (52, 26, 120)), oval(im, 100, mo, 7.5, 7, INK, w=3.4)
+    elif mood in ("angry", "sad"):
+        t = np.linspace(-1, 1, 30)
+        line(im, np.stack([100 + 17 * t, 144 + 6 * t ** 2], 1), 4)
     elif mood == "worried":
         line(im, [(80, 147), (86, 143), (93, 147), (100, 143), (107, 147), (114, 143), (120, 147)], 3.4)
     elif mood in ("happy", "awe") or mouth == "smile":

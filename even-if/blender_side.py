@@ -10,7 +10,7 @@ import sets as S
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 FS = os.path.join(os.path.dirname(HERE), "first-spot")
-sys.path.insert(0, FS)
+sys.path[:0] = [HERE, FS]
 _s = importlib.util.spec_from_file_location("fs_side", os.path.join(FS, "blender_side.py"))
 fs = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(fs)
@@ -136,12 +136,19 @@ _install = install
 
 
 def install():
+    import ei_props as E
     _install()
+    E.proplib.BUILDERS.update(E.PROPS)
+    fs.PUPPETS.update(E.PUPPETS)
     old = S.build_effects
 
     def build_effects(data):
         for e in data.get("effects", []):
             if e["kind"] == "flames":
                 flames(e, data["fps"])
+            elif e["kind"] in ("mass", "scroll", "sunmove", "noshadow"):
+                getattr(E, e["kind"])(e, data["fps"])
         old(data)
     S.build_effects = build_effects
+    oldp = S.prop
+    S.prop = lambda p, fps=24: E.mlight(p, fps) if p.get("kind") == "mlight" else oldp(p, fps)
