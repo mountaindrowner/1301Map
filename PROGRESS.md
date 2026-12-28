@@ -88,3 +88,4 @@
 - Voice choppiness (user feedback): lines recut from silence to silence in `build_audio.py` (same timing). First audio kept in `audio/v1/`; to swap back, copy `audio/v1/final_audio.wav` over `audio/final_audio.wav` and run `finish.py final`.
 - ffmpeg's AAC "tns" option added small clicks that are not in the finished audio. `finish.py` now turns it off (`-aac_tns 0 -aac_pns 0`, 320k). The storyboard file was made before this fix.
 - Waiting on: the user judges the voices by ear.
+- User asked for a version WITHOUT the "Put God First" ending screen, ending on Milo celebrating: `NOCARD=1 build_audio.py` (files in `audio/nocard/`; the song's last note lands at the end), then `finish.py nocard` -> `out/first-spot-nocard.mp4` (3:36). The version with the ending screen is kept.

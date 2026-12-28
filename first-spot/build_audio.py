@@ -150,7 +150,11 @@ for n, who, rec, wait, gaps, text in L:
     lines.append(dict(n=n, who=who, name=name, start=t, end=t + ln / SR, text=text, words=[[w, round(t + a, 3), round(t + b, 3)] for w, a, b in times], x=y)); t += ln / SR
 S = {l["n"]: l["start"] for l in lines}; E = {l["n"]: l["end"] for l in lines}
 def after(n, k): return [w for w in next(l for l in lines if l["n"] == n)["words"] if re.search(r"[.!?][\"']?$", w[0])][k][2]
-BARK = E[53] + 1.0; CARD = BARK + 1.3; TOTAL = CARD + 11.5; N = int(TOTAL * SR)
+BARK = E[53] + 1.0; CARD = BARK + 1.3; TOTAL = CARD + 11.5
+# NOCARD=1: no ending screen. The video stops on the celebration and the song's last note lands just before the end (files in audio/nocard/)
+NOCARD = bool(os.environ.get("NOCARD")); OUTD = "audio/nocard/" if NOCARD else "audio/"; os.makedirs(OUTD, exist_ok=True)
+if NOCARD: TOTAL = int(round(CARD * 24)) / 24
+N = int(TOTAL * SR)
 vo = np.zeros(N)
 for l in lines: i = int((l["start"] - PAD) * SR); vo[i:i + len(l["x"])] += l["x"]
 # ---- sounds. peak level in dB against full scale (voices peak around -8)
@@ -193,7 +197,8 @@ put(lib("ui_question_0"), S[42] - .3, -21); put(lib("ui_drop_1"), E[42] + .25, -
 put(POP, E[46] + .35, -9); put(POP, E[46] + 1.05, -9, 1.12); put(POP, E[48] + .55, -11, 1.5)
 put(lib("ui_drop_0"), after(49, 0) + .1, -23); put(lib("ui_drop_0"), after(49, 1) + .1, -23)
 for i in range(2): put(lib("wood_knock_2"), E[52] + .45 + i * .2, -18)                       # taps the empty stand
-put(BR, BARK, -8); shimmer(CARD, -17)
+put(BR, BARK, -8)
+if not NOCARD: shimmer(CARD, -17)
 # ---- music
 fun, warm = ld("raw/music_fun.mp3", 2), ld("raw/music_warm.mp3", 2); bed = np.zeros((N, 2))
 def lay(x, t0, t1, g, fi, fo, off=0.):
@@ -202,7 +207,7 @@ def lay(x, t0, t1, g, fi, fo, off=0.):
 mu = lambda x, target: db(target - 20 * np.log10(np.sqrt((x ** 2).mean())))
 lay(fun, 0, E[30] + .06, mu(fun, -34.5), .05, .08)                                          # stops dead on "Exactly."
 lay(warm, S[31] - .7, S[50] - .4, mu(warm, -35), 1.5, 2.5)
-endlen = TOTAL - (S[50] - 1.6); lay(fun, S[50] - 1.6, TOTAL, mu(fun, -35), 1.6, .3, len(fun) / SR - endlen)
+endlen = TOTAL - (S[50] - 1.6); lay(fun, S[50] - 1.6, TOTAL, mu(fun, -35), 1.6, .05 if NOCARD else .3, len(fun) / SR - endlen - (3.4 if NOCARD else 0))
 def ramp(t0, t1, g, r=1.2):                                                                   # change the music level for a stretch
     q = np.interp(np.arange(N) / SR, [t0 - r, t0, t1, t1 + r], [0, g, g, 0]); bed[:] *= (10 ** (q / 20))[:, None]
 ramp(S[45] - .6, E[45] + .8, -4); ramp(E[45] + 2.5, S[50] - 1, 2.5); ramp(E[52], S[53], -5, .4); ramp(CARD, TOTAL + 9, 7, 1.5)
@@ -211,15 +216,15 @@ amb = np.zeros(N)
 def air(name, t0, t1, lev):
     x = lib(name); n = int((t1 - t0) * SR); s = np.tile(x, 1 + n // len(x))[:n]; s = fade(s / np.sqrt((s ** 2).mean()) * db(lev), .3, .3); i = int(t0 * SR); amb[i:i + n] += s[:N - i]
 air("amb_suburb", 0, E[8] + 1, -47); air("amb_night", E[12] + .6, S[15] - .5, -42); air("amb_suburb", S[16], S[24] - .2, -47); air("amb_school_hall", S[26] - .2, after(26, 1), -43); air("amb_suburb", S[31], CARD, -48)
-mix = (vo + fx + amb)[:, None] + bed; mix[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR))[:, None]
-sf.write("audio/vo.wav", vo, SR); sf.write("audio/bed.wav", bed, SR); sf.write("audio/fx.wav", fx, SR); sf.write("audio/mix_raw.wav", mix, SR, subtype="FLOAT")
-sf.write("out/voices_only.wav", vo * db(4), SR)
+mix = (vo + fx + amb)[:, None] + bed; q = int((.12 if NOCARD else .4) * SR); mix[-q:] *= np.linspace(1, 0, q)[:, None]
+sf.write(OUTD + "vo.wav", vo, SR); sf.write(OUTD + "bed.wav", bed, SR); sf.write(OUTD + "fx.wav", fx, SR); sf.write(OUTD + "mix_raw.wav", mix, SR, subtype="FLOAT")
+sf.write(OUTD + "voices_only.wav" if NOCARD else "out/voices_only.wav", vo * db(4), SR)
 def lufs(p): return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", "-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr)[-1])
-g = -13.6 - lufs("audio/mix_raw.wav")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "audio/mix_raw.wav", "-af", f"acompressor=threshold=-20dB:ratio=2:attack=8:release=150,volume={g + 1.5:.2f}dB,alimiter=limit=.84:level=false:attack=3:release=60", "-ar", "48000", "audio/final_audio.wav"], check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "audio/final_audio.wav", "-b:a", "256k", "out/first-spot-audio.mp3"], check=True)
-json.dump(dict(total=TOTAL, card=CARD, bark=BARK, lines=[{k: v for k, v in l.items() if k != "x"} for l in lines]), open("audio/timings.json", "w"), indent=0)
-print(f"total {TOTAL:.1f}s = {int(TOTAL // 60)}:{TOTAL % 60:04.1f}  card at {CARD:.1f}  loudness {lufs('audio/final_audio.wav')}")
+g = -13.6 - lufs(OUTD + "mix_raw.wav")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUTD + "mix_raw.wav", "-af", f"acompressor=threshold=-20dB:ratio=2:attack=8:release=150,volume={g + 1.5:.2f}dB,alimiter=limit=.84:level=false:attack=3:release=60", "-ar", "48000", OUTD + "final_audio.wav"], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUTD + "final_audio.wav", "-b:a", "256k", "out/first-spot-audio%s.mp3" % ("-nocard" * NOCARD)], check=True)
+json.dump(dict(total=TOTAL, card=CARD, bark=BARK, lines=[{k: v for k, v in l.items() if k != "x"} for l in lines]), open(OUTD + "timings.json", "w"), indent=0)
+print(f"total {TOTAL:.1f}s = {int(TOTAL // 60)}:{TOTAL % 60:04.1f}  card at {CARD:.1f}  loudness {lufs(OUTD + 'final_audio.wav')}")
 sc = {1: 1, 2: 9, 3: 16, 4: 23, 5: 32, 6: 43, 7: 50}
 for a in sc: print(f"scene {a}: starts {S[sc[a]]:.1f}  length {(S[sc[a + 1]] if a < 7 else TOTAL) - S[sc[a]]:.1f}")
-json.dump(EDGE, open("audio/edges.json", "w"))
+json.dump(EDGE, open(OUTD + "edges.json", "w"))

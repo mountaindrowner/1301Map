@@ -17,8 +17,8 @@ def pcm(f):
 
 
 def sync():
-    a, b, out = pcm(F), pcm(HERE + "/audio/final_audio.wav"), []
-    for t in (3, 40, 80, 120, 160, 200, 218):                       # best shift within +-0.25 s, in milliseconds
+    a, b, out = pcm(F), pcm(HERE + ("/audio/nocard/final_audio.wav" if "nocard" in F else "/audio/final_audio.wav")), []
+    for t in (3, 40, 80, 120, 160, 200, len(b) // 8000 - 5):                     # best shift within +-0.25 s, in milliseconds
         i, n, m = t * 8000, 32000, 2000
         x = b[i:i + n]; y = a[i - m:i + n + m]
         c = np.fft.irfft(np.fft.rfft(y, 1 << 17) * np.conj(np.fft.rfft(x, 1 << 17)), 1 << 17)[:2 * m + 1]

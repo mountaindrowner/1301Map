@@ -1,6 +1,7 @@
 """Color, captions, end card, sound and video file (1920x1080):
   python finish.py storyboard   the stills in out/board/ with a slow push-in   -> out/first-spot-storyboard.mp4
   python finish.py final        the drawn parts in out/final/<part>/frames     -> out/first-spot-final.mp4
+  python finish.py nocard       like final, without the ending screen          -> out/first-spot-nocard.mp4
   python finish.py part <name>  one part with its own sound, to look at        -> out/check/<name>.mp4"""
 import functools
 import glob
@@ -107,8 +108,8 @@ def one(job):
     im.convert("RGB").save(dst, quality=97, subsampling=0)
 
 
-def encode(d, out, t0, frames):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", d + "/%05d.jpg", "-ss", "%.4f" % t0, "-i", WAV, "-map", "0:v", "-map", "1:a",
+def encode(d, out, t0, frames, wav=WAV):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", d + "/%05d.jpg", "-ss", "%.4f" % t0, "-i", wav, "-map", "0:v", "-map", "1:a",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                     "-g", "48", "-c:a", "aac", "-b:a", "320k", "-aac_tns", "0", "-aac_pns", "0", "-movflags", "+faststart", "-t", "%.4f" % (frames / FPS), out], check=True)
     print("done ->", out, frames, "frames")
@@ -132,14 +133,14 @@ def main(tag, only=None):
             fs = sorted(glob.glob(os.path.join(OUT, "final", name, "frames", "*.png")))
             assert len(fs) == f1 - f0, "%s has %d of %d frames" % (name, len(fs), f1 - f0)
             jobs += [(f, f0 + k + 1, 1) for k, f in enumerate(fs)]
-    if not only:
+    if not only and tag != "nocard":
         jobs += [(None, n + 1, 1) for n in range(story.frames_of(CARD, 0)[0], int(round(story.TM["total"] * FPS)))]
     assert [j[1] for j in jobs] == list(range(first + 1, first + 1 + len(jobs))), "gap between parts"
     jobs = [(s, n, z, d + "/%05d.jpg" % (n - first)) for s, n, z in jobs]
     with ProcessPoolExecutor(4) as ex:
         list(ex.map(one, jobs, chunksize=24))
     os.makedirs(OUT + "/check", exist_ok=True)
-    encode(d, OUT + ("/check/%s.mp4" % only if only else "/first-spot-%s.mp4" % tag), first / FPS, len(jobs))
+    encode(d, OUT + ("/check/%s.mp4" % only if only else "/first-spot-%s.mp4" % tag), first / FPS, len(jobs), os.path.join(HERE, "audio", "nocard", "final_audio.wav") if tag == "nocard" else WAV)
 
 
 if __name__ == "__main__":
