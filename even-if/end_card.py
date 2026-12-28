@@ -1,4 +1,4 @@
-"""The end card (navy and warm gold, 1080x1920).  frame(t, W, H): t = seconds since the card began. Still for the whole hold."""
+"""The end card (navy and warm gold, 1080x1920). No logo and no church name: the user asked for that.  frame(t, W, H): t = seconds since the card began. Still for the whole hold."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -18,15 +18,11 @@ def _back(W, H):
         ImageDraw.Draw(s).ellipse((2, 18, 88, 128), fill=255)
         s = s.filter(ImageFilter.GaussianBlur(24)).resize((W, H), Image.BICUBIC)
         _c["bg"] = Image.composite(Image.new("RGB", (W, H), NAVY2), Image.new("RGB", (W, H), NAVY), s)
-        logo = Image.open(os.path.join(REPO, "logo.png")).convert("RGBA")
-        _c["logo"] = logo.resize((int(H * .15), int(H * .15 * logo.height / logo.width)), Image.LANCZOS)
     return _c["bg"].copy()
 
 
 def frame(t, W=1080, H=1920):
     k, im = H / 1920, _back(W, H).convert("RGBA")
-    L = _c["logo"]
-    im.alpha_composite(L, (int(W - L.width - 48 * k), int(H - L.height - 56 * k)))
     for text, wt, size, y, col, t0 in LINES:
         u = min(1.0, max(0.0, (t - t0) / .35))
         if u <= 0:

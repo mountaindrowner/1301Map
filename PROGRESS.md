@@ -123,4 +123,5 @@
 - `board.py [ids|all] [1080x1920] [samples]` draws the stills into `out/board/` plus contact sheets; `finish.py storyboard` -> `out/even-if-storyboard.mp4`; later `finish.py final` -> `out/even-if-final.mp4` (needs `out/final/<shot>/frames`).
 - **CHANGE from the user: this video is for SOCIAL MEDIA, not for teaching live.** The "Ask Pastor Mark" line and its shot (old 50) are gone from the sound, pictures and captions. The Kid asks his question, two quiet seconds, then the sneeze. Don't put it back.
 - **Storyboard v2: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:45.8). WAITING for the OK and the drawing size** (enlarged about 7 to 8 h, true full size about 16 h). Known for the full version: recheck the stairs shot (s17) in motion.
-- Offered, not done: move captions and logo up, clear of the buttons that phone apps put over the bottom of a video.
+- **No logo, no church name, no promotion anywhere in this video (user: "No logo or add, this be on another social media").** The end card is only "EVEN IF." and the verse. Don't put the logo back.
+- Offered, no answer yet: move the captions up, clear of the buttons that phone apps put over the bottom of a video.
