@@ -33,8 +33,10 @@ def draw(mood, mouth, gx, gy, lid, skin):
             q = np.zeros((1024, 1024), np.float32)
             cv2.ellipse(q, tuple(int(v) for v in _p(x, y)), tuple(int(v) for v in _p(rx, ry)), 0, 0, 360, 1., -1, cv2.LINE_AA, 4)
             q = cv2.GaussianBlur(q, (0, 0), 45) * a / 255
+            q *= np.clip(np.minimum(np.arange(1024), np.arange(1023, -1, -1)) / 150., 0, 1)[None] ** 1.3   # gone before the edge of the face, so no straight line shows
             k = im[..., 3] / 255. * (1 - q) + q
             im[..., :3], im[..., 3] = (24, 22, 214), (k * 255).astype(np.uint8)
+    flush = im.copy()                                              # an eyelid is as red as the face around it
     half = .42 if mood == "smug" else 0
     lid = max(lid, half)
     for s in (-1, 1):
@@ -47,7 +49,7 @@ def draw(mood, mouth, gx, gy, lid, skin):
             cv2.ellipse(m, tuple(int(v) for v in _p(cx, cy)), tuple(int(v) for v in _p(29.3, 26.3)), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
             y = cy - 26 + 50 * lid
             m[int(y * K):] = 0
-            im[m > 0] = (*sk, 255)
+            im[m > 0] = flush[m > 0] if mood == "angry" else (*sk, 255)
             h = max(0., 1 - ((y - cy) / 26.5) ** 2) ** .5 * 28
             line(im, [(cx - h, y), (cx + h, y)], 3.4)
         if lid < .93:
