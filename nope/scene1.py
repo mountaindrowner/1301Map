@@ -3,9 +3,9 @@ S, E, Q = S_, E_, CUE
 HS = [(-9, -14, 15, 6.5, 1.5), (11, -20, 18, 8.5, 1.5), (-26, -34, 26, 12, 2), (3, -46, 26, 13, 2), (30, -44, 26, 12, 2)]
 
 
-def country(s, sea=True, look="day", **lk):
+def country(s, sea=True, look="day", clouds=True, **lk):
     """Green hills by the sea."""
-    s.light(look, **lk); hills_(HS); ground("#9ed468"); hf = hillh(HS); tufts(220, (-13, 13, -14, 8), 3, hf=hf); [cloud((x, y, z), q, seed=i) for i, (x, y, z, q) in enumerate(((-26, -90, 34, 4.4), (24, -100, 40, 5), (0, -110, 52, 4)))]
+    s.light(look, **lk); hills_(HS); ground("#9ed468"); hf = hillh(HS); tufts(220, (-13, 13, -14, 8), 3, hf=hf); [cloud((x, y, z), q, seed=i) for i, (x, y, z, q) in enumerate(((-26, -90, 34, 4.4), (24, -100, 40, 5), (0, -110, 52, 4))) if clouds]
     [palm((x, y, hf(x, y) - .1), 5.5, i) for i, (x, y) in enumerate(((-8, -10), (9.5, -12), (13, -11)))]; return hf
 
 
@@ -24,13 +24,13 @@ def _(s):                                                              # sunligh
 
 @cut("2", S[2] - .22)
 def _(s):                                                              # Storm: "On it!" and a man's hat goes flying
-    hf = country(s); st = Storm(scale=.92); a = s.S(2); h = s.cue("hat") - .20; hat = lathe([(1.35, 0), (1.40, .05), (.72, .10), (.70, .5), (.52, .72), (0, .76)], mat("#e0b45a", .8), None, 32); lathe([(.715, .12), (.73, .14), (.72, .28), (.70, .30)], mat("#b5452f", .8), hat, 32)
+    hf = country(s, clouds=False); st = Storm(scale=.84); a = s.S(2); h = s.cue("hat") - .20; hat = lathe([(1.35, 0), (1.40, .05), (.72, .10), (.70, .5), (.52, .72), (0, .76)], mat("#e0b45a", .8), None, 32); lathe([(.715, .12), (.73, .14), (.72, .28), (.70, .30)], mat("#b5452f", .8), hat, 32)
     def m(t):
         u = smooth((t - h + .02) / .16); q = dict(turn=0, nod=-12 - 6 * u, gy=1, mood="happy" if t < h - .1 else "awe", mouth="" if t < h else "o", pitch=-7 * u, las=8 + 60 * u, ras=8 + 60 * u, lar=12 + 48 * u, rar=12 + 48 * u, le=20 - 8 * u, re=20 - 8 * u); return q
     f = s.folk("man4", m, 0, 0, 0, k=1.); s.worm((2.05, 1.6, 0), 24, .24, 1, gy=.7, turn=-14)
     def up(t, i):
-        sal = pop(t, a - .10, .32); blow = smooth((t - h + .10) / .14) * (1 - smooth((t - h - .35) / .3)); hop = boing(t, a - .1, .55, 2.6, 5); st.set((0, -1.2, 8.9 + hop), 0, t, hands=(None, (2.6 + (1.45 - 2.6) * sal, .9 + .9 * sal, -1.05 + 2.25 * sal)), squash=-.12 * boing(t, a - .1, 1, 3, 5) + .1 * blow, smile=.8, brow=(.5 - .3 * blow, .25 * blow, 0), gy=-.35 * smooth((t - .75) / .2), **(s.talk(2, t) if t < h - .06 else dict(open_=.45 * blow, wide=0.)), pit=10)
-        H = f.spot(i)["head"]; p, R = H[0], H[1]; v = max(0, t - h); tf(hat, p + R @ np.array([0, 0, .74]) + np.array([-7.5 * v, 1.2 * v, 5.5 * v - 3 * v * v]), R @ Rx(r_(300 * v)) @ Ry(r_(-420 * v)), 1.0); s.frame((0, 0, 7.1), 6.6 - .25 * smooth(t / s.d), 0, 1, fy=.36, fx=.5)
+        sal = pop(t, a - .10, .32); blow = smooth((t - h + .10) / .14) * (1 - smooth((t - h - .35) / .3)); hop = boing(t, a - .1, .55, 2.6, 5); st.set((0, -1.2, 8.55 + hop), 0, t, hands=(None, (2.6 + (1.45 - 2.6) * sal, .9 + .9 * sal, -1.05 + 2.25 * sal)), squash=-.12 * boing(t, a - .1, 1, 3, 5) + .1 * blow, smile=.8, brow=(.5 - .3 * blow, .25 * blow, 0), gy=-.35 * smooth((t - .75) / .2), **(s.talk(2, t) if t < h - .06 else dict(open_=.45 * blow, wide=0.)), pit=10)
+        H = f.spot(i)["head"]; p, R = H[0], H[1]; v = max(0, t - h); tf(hat, p + R @ np.array([0, 0, .98]) + np.array([-7.5 * v, 1.2 * v, 5.5 * v - 3 * v * v]), R @ Rx(r_(300 * v)) @ Ry(r_(-420 * v)), 1.0); s.frame((0, 0, 6.55), 6.7 - .25 * smooth(t / s.d), 0, 1, fy=.36, fx=.5)
     s.up(up)
 
 

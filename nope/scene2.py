@@ -3,13 +3,13 @@ from scene1 import *
 
 @cut("10a", S[10] - .16)
 def _(s):                                                              # God talks: warm light on Jonah's face
-    country(s, look="day", sun=("#ffe0a4", 4.5, 40, 26), sky=("#fff0cf", "#b9dcf0", "#5fa8e0")); b = blob([(-.8, 0), (.8, 0), (3.2, 16), (-3.2, 16)], mat("#fff0c0", 1, emit=.5), .02, None); hide(b); f0 = 0.
+    country(s, look="day", clouds=False, sun=("#ffe0a4", 4.5, 40, 26), sky=("#fff0cf", "#b9dcf0", "#5fa8e0")); b = blob([(-.8, 0), (.8, 0), (3.2, 16), (-3.2, 16)], mat("#fff0c0", 1, emit=.5), .02, None); hide(b); f0 = 0.
     s.folk("jonah", lambda t: dict(las=-4 + 14 * smooth(t / 1.2), ras=-4 + 14 * smooth(t / 1.2), lar=8, rar=8, le=20, re=20, mood="awe", nod=-2 - 14 * smooth((t - .1) / .5), gy=1, gx=.3, turn=-10 * smooth(t / .6), pitch=-3), 0, 0, 0, k=.4); s.worm((1.7, 1.1, 0), 14, .24, 1, gy=1, nod=-14, lid=0, brow=(.5, 0, 0)); s.up(lambda t, i: s.frame((0, .4, 4.8), 4.9 - .5 * smooth(t / s.d), 8 - 6 * t / s.d, -3, fy=.37))
 
 
 @cut("10b", WD_[10][5][1] - .08)
 def _(s):
-    country(s, look="day", sun=("#ffe0a4", 4.5, 40, 26), sky=("#fff0cf", "#b9dcf0", "#5fa8e0")); a = s.d - .9
+    country(s, look="day", clouds=False, sun=("#ffe0a4", 4.5, 40, 26), sky=("#fff0cf", "#b9dcf0", "#5fa8e0")); a = s.d - .9
     s.folk("jonah", lambda t: dict(mix(dict(las=6, ras=6, lar=8, rar=8, le=20, re=20), CROSS, smooth((t - a) / .4)), mood="awe" if t < a - .2 else "neutral", lid=.35 * smooth((t - a) / .3), nod=-12 + 14 * smooth((t - a) / .4), gy=1 - smooth((t - a) / .2), turn=6 * math.sin(2 * t) * (1 - smooth((t - a) / .3))), 0, 0, 0, k=1.2, blinks=[a + .05]); s.worm((-1.75, .9, 0), -16, .24, 2, gx=.6, gy=.5, turn=20); s.up(lambda t, i: s.frame((0, .4, 4.75), 3.9 + .2 * smooth(t / s.d), -7, 2, fy=.37))
 
 
