@@ -1,5 +1,30 @@
 # Progress: The Empty Chair
 
+## "Nope: The Story of Jonah" (current project)
+
+Instructions: `reference/nope-instructions.md` (kept out of git). Everything for this video is in `nope/`. Nothing about it needs approval between steps.
+
+**Where it stands**
+- [x] 1. Voices, music, sounds: `nope/audio/final_audio.wav`, 3:13.8, first "Nope" at 9.2 s. Every line checked with speech-to-text.
+- [x] 2a. Characters and costumes built
+- [ ] 2b. Costume test pictures and four animation test clips in `nope/checks/`
+- [x] 3a. All 83 shots written (`scene1.py` to `scene7.py`)
+- [ ] 3b. `nope/out/nope-storyboard.mp4`
+- [ ] 4. Final pictures, one scene at a time (`nope/out/final/`), then `nope/out/nope-final.mp4`
+- [ ] 5. Final checklist
+
+**How to carry on after a break:** `audio/`, `raw/` and `out/` are not in git. If they are gone, run `fetch.py` (recordings are in the ElevenLabs flow named in that file), `build_audio.py`, `mouths.py`, `makefolk.py`, `cuts.py`, then `render.py`, which skips pictures that already exist.
+
+**Choices made where the file left room**
+- Narrator: the same ElevenLabs voice as the earlier videos, 1.30x with the pitch rising. Everybody else plays at normal speed. ElevenLabs Creator plan, so no credit line is needed.
+- To fit 3:15, the silences were tightened. No shot was cut.
+- Robes are real 3D cloth shapes for this video (`people.py`), with sleeves, belts, hems and a cloak that follows late.
+- The Worm has no arms. His "muscles" only pop up when he flexes.
+- ElevenLabs' own transcribe only repeats the script, so it isn't a real check. faster-whisper (in `/opt/stt`) does that job.
+- Quiet shots 41, 42 and 64 to 66: the Worm is not hidden in them, and there are no effects.
+
+---
+
 ## Finished
 - Step 1: computer checked. Cloud container: Ubuntu 24.04, 4 CPU cores, 15 GB memory, 61 GB free, no graphics card.
   Python 3.13.18, FFmpeg 6.1.1 and Git 2.43 are installed.
