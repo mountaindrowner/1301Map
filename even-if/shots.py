@@ -540,7 +540,7 @@ def s19():
         c = bump(t, 74.6, 75.1, 79.1, 79.6)                        # one hand taps the other: one, two, three, four
         tap = max([math.exp(-((t - w[1] - .06) / .10) ** 2) for w in ws] or [0])
         n = sum(t > w[1] for w in ws)
-        L, R = at(TX, -55.35, 0, -.75, 1.75, 2.45, TF), at(TX, -55.35, 0, .35 - .14 * n, 1.95, 3.35 - .5 * tap, TF)
+        L, R = at(TX, -55.35, 0, -.75, 1.75, 2.1, TF), at(TX, -55.35, 0, .55 - .12 * n, 1.95, 2.95 - .45 * tap, TF)
         a, b = (TX - 2.35, -54.4, TF + 2.62), (TX + 2.35, -54.4, TF + 2.62)
         p = seated(t, pitch=q["pitch"] + 3 * c, nod=q["nod"] + 5 * c, mood="smug", tilt=4 * math.sin(1.7 * n) * c)
         p.update(mouth=q["mouth"], lato=(*(u + (v - u) * c for u, v in zip(a, L)), 1), rato=(*(u + (v - u) * c for u, v in zip(b, R)), 1), gy=-.5 * c)
@@ -713,7 +713,7 @@ def s27():
         top = (b[0] + .5, b[1] + .2, b[2] + 1.0)
         rest = at(TX, -55.35, 0, 1.0, 1.5, 3.5, TF)
         r = keys(t, (107.1, rest), (108.5, rest), (108.9, top), (109.05, top), (109.7, h))
-        p.update(lato=(b[0], b[1] + .05, b[2] - .02, 1), rato=(*r, 1), gx=keys(t, (107.2, .5), (109.1, .5), (109.25, 0)), gy=keys(t, (107.2, -1), (109.1, -1), (109.3, -.25)), mouth="o" if 107.9 < t < 108.4 else "", mood="awe" if 107.8 < t < 109 else "neutral", lid=0.)
+        p.update(lato=(b[0], b[1] + .05, b[2] - .02, 1), rato=(*r, 1), gx=keys(t, (107.2, .5), (109.1, .5), (109.25, 0)), gy=keys(t, (107.2, -1), (109.1, -1), (109.3, -.25)), mouth="o" if 107.8 < t < 109.05 else "", mood="awe" if 107.8 < t < 109 else "neutral", lid=0.)
         return p
     king(S, fn), glow_on_king(S, 1.8)
     for i, x in enumerate((-39.2, -20.8)):
@@ -822,7 +822,7 @@ def s31():
         u = max(0, up)
         a, b = (TX - 2.35, -54.4, TF + 2.62), (TX + 2.35, -54.4, TF + 2.62)
         w = 1 - smooth(u * 2)
-        return dict(x=TX, y=-55.35 + 1.9 * u, yaw=0, hip=1.10 + .86 * u, pitch=24 * math.sin(math.pi * u) + 5 * u + q["pitch"], nod=q["nod"] - 3, turn=-16 * u, gx=-.5 * u, mood="awe", mouth=q["mouth"] or ("o" if t < 125.4 else ""),
+        return dict(x=TX, y=-55.35 + 1.9 * u, yaw=0, hip=1.10 + .86 * u, pitch=24 * math.sin(math.pi * u) + 5 * u + q["pitch"], nod=q["nod"] - 3, turn=-16 * u, gx=-.5 * u, mood="awe", mouth=q["mouth"] or "o",
                     ras=(30 + 10 * k) * u, rar=26 * u, re=50 * u, las=14 * u, lar=18 * u, le=40 * u, lato=(*a, w), rato=(*b, w))
     S.person("king", KING, TX, -55.35, 0, fn, TF, feet=Feet(TX, -53.6, 0, cast.SIZE[KING], .55)), court(S), glow_on_king(S, 1.8)
     S.hold("raisins", lambda t, B: ((TX - 4.4, -54.6, TF + 1.84), (0, 0, 0), .92))
@@ -978,7 +978,7 @@ def s38():
         sh = bump(t, 152.3, 152.9, 156.6, 157.1)
         call = bump(t, 156.6, 157.1, 158.2, 159)
         add(q, pitch=7 * sh, nod=-2, mood="awe", mouth=q["mouth"] or ("o" if t > 156.4 or t < 154.6 else "a"), lid=0., las=20 + 14 * k * call, le=40, lar=10 + 20 * call)
-        q.update(rato=(*at(x, y, 180, 1.0, 1.0, 5.75), sh))
+        q.update(rato=(*at(x, y, 180, 1.45, 1.0, 5.6), sh))
         add(q, ras=52 * call + 14 * k * call, re=26 * call, rar=10 * call)
         return q
     S.person("king", KING, x, y, 180, fn)
@@ -1238,7 +1238,7 @@ def last(id, t0, t1, fn, picks, camera, u=down, geo=None, crowd_mood=None):
     S.person("kid", KID, LX, FY - .6, 180, lambda t: (lambda q: dict(grips(geo, t, .5, 1.7), **q))(fn(t)))
     trumpet(S, "kid", geo)
     friends(S, {k: (lambda t: dict(mood="happy")) for k in ("sh", "me", "ab")}, gap=G7)
-    S.crowd(u, near=36, most=14, clear=((FX - G7, FY, 4.3), (FX, FY, 4.3), (FX + G7, FY, 4.3), (LX, FY - .6, 5.2)), lane=4.6, mood=crowd_mood)
+    S.crowd(u, near=36, most=14, clear=((FX - G7, FY, 4.3), (FX, FY, 4.3), (FX + G7, FY, 4.3), (LX, FY - .6, 5.2), (15, -4.3, 2.4), (15, 7.2, 2.4)), lane=4.6, mood=crowd_mood)      # nobody's head right on top of the Kid's
     return S
 
 
@@ -1247,7 +1247,8 @@ FACE = lambda: cam((LX - 1.2, FY - 14.6, 4.2), (LX - .3, FY, 3.15), 29, (LX - 1.
 
 @shot
 def s49():
-    return last("s49", 205.55, 209.75, lambda t: add(say(49, t)[0], turn=keys(t, (205.6, -34), (205.8, -34), (206.1, 0)), gx=keys(t, (205.65, -.8), (205.75, 0)), tilt=5 * bump(t, 207.8, 208.2, 209.6, 210), mood="happy" if t < 205.9 else "neutral", nod=-2), [207.0, 209.0], FACE())
+    up = lambda t, g: 1.15 - 1.5 * smooth((t - 207.8 - .25 * g[5]) / 1.6)      # in the quiet after his question they get back up (just in time for 51)
+    return last("s49", 205.55, 209.75, lambda t: add(say(49, t)[0], turn=keys(t, (205.6, -34), (205.8, -34), (206.1, 0)), gx=keys(t, (205.65, -.8), (205.75, 0)), tilt=5 * bump(t, 207.8, 208.2, 209.6, 210), mood="happy" if t < 205.9 else "neutral", nod=-2), [207.0, 209.0], FACE(), u=up)
 
 
 HONK2, BOW3, SOUP2 = TM["honk2"], TM["bow3"], TM["soup2"]

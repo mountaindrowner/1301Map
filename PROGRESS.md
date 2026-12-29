@@ -125,3 +125,8 @@
 - **Storyboard v2: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:45.8). WAITING for the OK and the drawing size** (enlarged about 7 to 8 h, true full size about 16 h). Known for the full version: recheck the stairs shot (s17) in motion.
 - **No logo, no church name, no promotion anywhere in this video (user: "No logo or add, this be on another social media").** The end card is only "EVEN IF." and the verse. Don't put the logo back.
 - **User: "Yeah, do it" (2026-12-29) = make the full moving version: 720x1280 enlarged, captions moved up (done, `base` in `finish.py`).** Draw with `render.py` (goes on where it stopped), join with `finish.py final`.
+
+## Even If, Stage 7: full moving version BEING DRAWN (started 2026-12-29 00:50 UTC)
+- A rough moving version of all 55 shots was looked at first (`OUT=rough STEP=3 RES=216x384 SMP=2 python render.py`). Fixed: king's hands off his face (s19, s38), no stray smile (s27, s31), the crowd gets back up in the quiet after the Kid's question (s49) so the sneeze can send them down again (s51), nobody right behind the Kid's head.
+- Drawing: `cd even-if; python render.py` in the background (2 hours at most per run; start it again, it goes on where it stopped; ends with ALL DRAWN). Log `out/final.log`, pictures `out/final/<shot>/frames`. About 7 to 8 hours in all.
+- Then: look at every shot, redo bad ones with `python render.py <ids>`, `python finish.py final`, check, send, ask the user to watch it on a phone with sound.
