@@ -29,8 +29,9 @@ OUT, WAV, CARD = os.path.join(HERE, "out"), os.path.join(HERE, "audio", "final_a
 GRADE = .3
 KEEP = {"I", "Nebuchadnezzar", "King", "Shadrach", "Meshach", "Abednego", "Soup", "Guy", "Your", "Majesty", "God"}
 COLOR = dict(kid=(255, 255, 255), herald=(255, 178, 120), shadrach=(140, 200, 255), meshach=(186, 236, 120), abednego=(255, 150, 140), king=(222, 176, 255), official=(255, 222, 150))
+# base = how far down the picture the captions sit: phone apps cover the bottom fifth, and no face reaches this low
 for who, col in COLOR.items():
-    post.STYLES["w_" + who] = dict(post.STYLES["word"], cap=68 / 1080, base=.872, stroke=9.5 / 1080, color=col)
+    post.STYLES["w_" + who] = dict(post.STYLES["word"], cap=68 / 1080, base=.76, stroke=9.5 / 1080, color=col)
 
 
 def caps():

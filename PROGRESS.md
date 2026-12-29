@@ -124,4 +124,4 @@
 - **CHANGE from the user: this video is for SOCIAL MEDIA, not for teaching live.** The "Ask Pastor Mark" line and its shot (old 50) are gone from the sound, pictures and captions. The Kid asks his question, two quiet seconds, then the sneeze. Don't put it back.
 - **Storyboard v2: `even-if/out/even-if-storyboard.mp4` (1080x1920, 3:45.8). WAITING for the OK and the drawing size** (enlarged about 7 to 8 h, true full size about 16 h). Known for the full version: recheck the stairs shot (s17) in motion.
 - **No logo, no church name, no promotion anywhere in this video (user: "No logo or add, this be on another social media").** The end card is only "EVEN IF." and the verse. Don't put the logo back.
-- Offered, no answer yet: move the captions up, clear of the buttons that phone apps put over the bottom of a video.
+- **User: "Yeah, do it" (2026-12-29) = make the full moving version: 720x1280 enlarged, captions moved up (done, `base` in `finish.py`).** Draw with `render.py` (goes on where it stopped), join with `finish.py final`.
