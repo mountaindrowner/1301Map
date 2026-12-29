@@ -11,7 +11,7 @@ def _(s):                                                              # "On it!
     sea = open_sea(s); F = Fish(scale=1.45); a, g = s.S(35), s.cue("gulp"); W_ = WHO["jonah"]["size"]; J0 = np.array([-2.7, 5.2, -1.2]); mz = np.array([0, 3.2, 3.6]); w = Worm(None, scale=.36); b = barrel(None, s=.9)
     def pl(t):
         u = np.clip((t - g + .26) / .30, 0, 1); p0 = J0 + [0, 0, .25 * math.sin(3 * t) + float(sea.h(np.array(J0[0]), np.array(J0[1]), t))]; p = p0 * (1 - u) + mz * u + np.array([0, 0, 2.6]) * math.sin(math.pi * u); k = 1 - .55 * u ** 2; return M4(p) @ M4(rot=(-25 * u, 95 * u, 30 * (1 - u))) @ M4(scale=k if u < 1 else .001)
-    s.folk("jonah", lambda t: dict(mood="awe", mouth="o" if t > a + .3 else "", hip=1.99, fk=(20 * math.sin(7 * t), 24, -20 * math.sin(7 * t), 24), las=150 + 22 * math.sin(8 * t), ras=150 - 22 * math.sin(8 * t), lar=46, rar=46, le=20, re=20, turn=-34 * smooth((t - a + .1) / .2), nod=-8), 0, 0, 0, feet=still(0, 0, 0, W_), k=.4, wet=.5, plat=pl)
+    s.folk("jonah", lambda t: dict(mood="awe", mouth="o" if t > a + .3 else "", hip=1.99, fk=(20 * math.sin(7 * t), 24, -20 * math.sin(7 * t), 24), las=72 + 18 * math.sin(8 * t), ras=72 - 18 * math.sin(8 * t), lar=62, rar=62, le=14, re=14, turn=-34 * smooth((t - a + .1) / .2), nod=-8), 0, 0, 0, feet=still(0, 0, 0, W_), k=.4, wet=.5, plat=pl)
     splash(s, (0, 6, .2), g, 40, 1.3)
     def up(t, i):
         sal = pop(t, a - .10, .3) * (1 - smooth((t - g + .42) / .12)); an = smooth((t - g + .42) / .12) * (1 - smooth((t - g + .24) / .1)); op = smooth((t - g + .30) / .13) * (1 - smooth((t - g + .02) / .07)); sq = .5 * boing(t, g, 1, 2.6, 4) - .10 * an; lg = .9 * op

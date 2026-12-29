@@ -32,7 +32,7 @@ def caps():
                 n, st = 1, l["who"]
                 while k + n < len(ws) and n < 3 and ws[k + n - 1][0].rstrip('"')[-1] not in ".,!?" and len(" ".join(q[0] for q in ws[k:k + n + 1])) <= 15 and " ".join(clean(q[0]).lower().strip(".!") for q in ws[k + n:k + n + 2]) != "on it" and (ws[k + n - 1][2] - ws[k][1] < .62 or ws[k + n][2] - ws[k + n][1] < .16): n += 1
                 txt = " ".join(nodot(clean(q[0])) for q in ws[k:k + n])
-            t0, t1 = ws[k][1], ws[k + n - 1][2]; nx = ws[k + n][1] if k + n < len(ws) else t1 + .45; out.append([t0, min(nx, t1 + .45), txt, "n_" + st]); k += n
+            t0, t1 = ws[k][1], ws[k + n - 1][2]; nx = ws[k + n][1] if k + n < len(ws) else t1 + .45; e = min([nx, t1 + .45] + ([] if st in ("onit", "nope") else [f / FPS for _, f, _ in CUTS if f / FPS > t1 + .06])); out.append([t0, e, txt, "n_" + st]); k += n
     return out
 CAPS = caps(); L = {l["n"]: l for l in TM["lines"]}; V0, V1 = next(a for n, a, b in CUTS if n == "65a") / FPS, next(b for n, a, b in CUTS if n == "66b") / FPS
 

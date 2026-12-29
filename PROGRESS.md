@@ -7,7 +7,7 @@ Instructions: `reference/nope-instructions.md` (kept out of git). Everything for
 **Where it stands**
 - [x] 1. Voices, music, sounds: `nope/audio/final_audio.wav`, 3:13.8, first "Nope" at 9.2 s. Every line checked with speech-to-text.
 - [x] 2a. Characters and costumes built
-- [ ] 2b. Costume test pictures and four animation test clips in `nope/checks/`
+- [x] 2b. Costume pictures and four test clips in `nope/checks/`. Fixes from them: Jonah now lifts his hem to run and leaves his sandals, the Worm rides the boat tip, faces stay uncovered
 - [x] 3a. All 83 shots written (`scene1.py` to `scene7.py`)
 - [x] 3b. `nope/out/nope-storyboard.mp4` (sent)
 - [ ] 4. Final pictures, one scene at a time (`nope/out/final/`), then `nope/out/nope-final.mp4`

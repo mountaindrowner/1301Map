@@ -39,7 +39,7 @@ def cling(s, V, tw, names=("sail1", "captain", "sail3"), xs=(-4.6, .3, 4.6)):
 def _(s):                                                              # BOOM. The boat goes up a wave like a roller coaster
     tw = 1.05; V = coaster(s, tw); st = Storm(scale=1.25); cling(s, V, tw); w = Worm(None, scale=.42)
     def up(t, i):
-        p = V.at((0, 0, 3), t); st.set((.8, -7, 22.5 + .3 * math.sin(7 * t)), 0, t, hands=((-2.6, 1.2, .3 + .9 * math.sin(9 * t)), (2.6, 1.2, .3 - .9 * math.sin(9 * t))), smile=.9, brow=(.3, .4, 0), open_=.5, squash=.08 * math.sin(9 * t), pit=14); setm(w.root, np.eye(4)); q = V.at((-9.2, 0, 4.9), t); w.set(q, 0, t, side=-.3, gy=.4, brow=(.8, -.3, 0), open_=.4, wide=.1, tail=.3)
+        p = V.at((0, 0, 3), t); st.set((.8, -7, 22.5 + .3 * math.sin(7 * t)), 0, t, hands=((-2.6, 1.2, .3 + .9 * math.sin(9 * t)), (2.6, 1.2, .3 - .9 * math.sin(9 * t))), smile=.9, brow=(.3, .4, 0), open_=.5, squash=.08 * math.sin(9 * t), pit=14); setm(w.root, np.eye(4)); w.set((0, 0, 0), 0, t, side=-.1, gy=.4, brow=(.8, -.3, 0), open_=.4, wide=.1, tail=.3); bpy.context.view_layer.update(); setm(w.root, V.M(t) @ M4((-10.05, 0, 4.95)) @ np.array(w.root.matrix_basis))
         zc = 5.5 + .62 * (p[2] - 3); s.frame((0, 0, zc + 2.2), 21, 0, 4, fy=.44, fx=.5, roll=2 * math.sin(6 * t) + 3 * boing(t, 0, 1, 7, 4))
     s.up(up)
 
@@ -177,7 +177,7 @@ def _(s):                                                              # they ro
         k = 1 - smooth((t - g0) / .25)
         for o, b, x in oars: a = ph(t); M = V.M(t) @ M4((x, 3.4, 2.9)) @ M4(rot=(34 + 13 * math.sin(a) * k, 30 * math.cos(a) * k, 0)); setm(o, M), setm(b, M @ M4((0, 0, -3.9)))
         p = V.at((0, 0, 0), t); st.set((p[0] + .6, -5, 15.4), 0, t, hands=((-1.0, 2.2, .55), (1.0, 2.2, .55)), smile=.2, brow=(.4, 0, .5), lid=.2, gy=-.7, gx=0, pit=12); s.frame((p[0] * .93, 0, 7.0), 11.4, 0, 3, fy=.40, fx=.5, roll=1.2 * math.sin(2 * t))
-    s.up(up); w = Worm(None, scale=.42); s.up(lambda t, i: w.set(V.at((9.3, .0, 4.7), t), 0, t, gx=-.5, turn=-14, tail=.3))
+    s.up(up); w = Worm(None, scale=.36); s.up(lambda t, i: w.set(V.at((.35, 4.42, 1.80), t), 0, t, gx=-.5, turn=-14, tail=.3))
 
 
 @cut("32a", S[32] - .16)
@@ -206,7 +206,7 @@ def _(s):                                                              # instant
     for n, x, k in (("captain", 2.9, 2.), ("sail1", -2.9, 1.)): V.crew(n, lambda t, k=k: dict(mood="neutral" if t > .1 else "awe", las=136 * math.exp(-5 * t) + 4, ras=136 * math.exp(-5 * t) + 4, le=14, re=14, turn=(-46 if k > 1.5 else 46) * bump(t, .28 + .1 * k * .3, .5, 9, 10), gx=0), x, .0, 0, k=k, wet=.5, blinks=[.22, .5])
     w = Worm(None, scale=.40)
     def up(t, i):
-        w.set(V.at((-8.6, 1.5, 2.9), t), 0, t, gx=.2, turn=10, gy=.7, brow=(.4, 0, .4))
+        w.set(V.at((.35, 4.42, 1.80), t), 0, t, gx=.2, turn=10, gy=.7, brow=(.4, 0, .4))
         for j, (g, fl) in enumerate(bs): fl(t + j * .3); tf(g, (7 - 7 * t - 3.5 * j, -4 - j, 14.5 + .9 * (j % 2) + .3 * math.sin(4 * t + j)), (0, 0, 80))
         s.frame((0, 0, 7.0), 11.6, 0, 6, fy=.40, fx=.5)
     s.up(up)
