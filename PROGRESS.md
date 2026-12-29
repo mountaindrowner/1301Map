@@ -126,7 +126,10 @@
 - **No logo, no church name, no promotion anywhere in this video (user: "No logo or add, this be on another social media").** The end card is only "EVEN IF." and the verse. Don't put the logo back.
 - **User: "Yeah, do it" (2026-12-29) = make the full moving version: 720x1280 enlarged, captions moved up (done, `base` in `finish.py`).** Draw with `render.py` (goes on where it stopped), join with `finish.py final`.
 
-## Even If, Stage 7: full moving version BEING DRAWN (started 2026-12-29 00:50 UTC)
-- A rough moving version of all 55 shots was looked at first (`OUT=rough STEP=3 RES=216x384 SMP=2 python render.py`). Fixed: king's hands off his face (s19, s38), no stray smile (s27, s31), the crowd gets back up in the quiet after the Kid's question (s49) so the sneeze can send them down again (s51), nobody right behind the Kid's head.
-- Drawing: `cd even-if; python render.py` in the background (2 hours at most per run; start it again, it goes on where it stopped; ends with ALL DRAWN). Log `out/final.log`, pictures `out/final/<shot>/frames`. About 7 to 8 hours in all.
-- Then: look at every shot, redo bad ones with `python render.py <ids>`, `python finish.py final`, check, send, ask the user to watch it on a phone with sound.
+## Even If, Stage 7: full moving version DONE and sent (2026-12-29)
+- `even-if/out/even-if-final.mp4`: 1080x1920, 24 fps, 5,419 pictures, 3:45.8, 186 MB. Not kept in git; the container is temporary, so the copy sent in chat is the one to save.
+- Drawn at 720x1280 and enlarged (agreed). No Pastor Mark, no logo, no promotion. End card: EVEN IF. + Daniel 3:18 (GNT).
+- Every shot looked at. Fixed along the way: king's red face when he blinks (`faces.py`), flames poking through the furnace wall (`sets/ei_fire.py`).
+- Checked: sound exactly in step, no black pictures, nothing frozen except the end card, captions off faces.
+- To change a shot: `cd even-if; python render.py <ids>` then `python finish.py final` (this needs all the drawn pictures in `out/final`; if they are gone, everything has to be drawn again, about 8 hours).
+- WAITING: the user watches it on a phone with sound and says what to change, if anything.
