@@ -9,7 +9,7 @@ Instructions: `reference/nope-instructions.md` (kept out of git). Everything for
 - [x] 2a. Characters and costumes built
 - [ ] 2b. Costume test pictures and four animation test clips in `nope/checks/`
 - [x] 3a. All 83 shots written (`scene1.py` to `scene7.py`)
-- [ ] 3b. `nope/out/nope-storyboard.mp4`
+- [x] 3b. `nope/out/nope-storyboard.mp4` (sent)
 - [ ] 4. Final pictures, one scene at a time (`nope/out/final/`), then `nope/out/nope-final.mp4`
 - [ ] 5. Final checklist
 

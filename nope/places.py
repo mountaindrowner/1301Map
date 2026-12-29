@@ -108,7 +108,7 @@ def tufts(n, area, seed=0, c=("#7fbf4e", "#5fa53a"), s=1., hf=None, flowers=True
 # ------------------------------------------------------------------ places
 def hillh(hills): return lambda x, y: max([0.] + [H * math.sqrt(max(0, 1 - ((x - a) / R) ** 2 - ((y - b) / R) ** 2)) - s for a, b, R, H, s in hills])
 def hills_(hs, cols=("#8fc95e", "#7fbd52", "#a3d56e")):
-    for i, (a, b, R, H, s) in enumerate(hs): ball(1, mat(cols[i % len(cols)], .95, spec=.05), None, (a, b, -s), squash=(R, R, H), seg=56).visible_shadow = R < 60
+    for i, (a, b, R, H, s) in enumerate(hs): ball(1, mat(cols[i % len(cols)], .95, spec=.05), None, (a, b, -s), squash=(R, R, H), seg=160).visible_shadow = R < 60
 
 
 def bricks(n, c="#c9a06a", rows=16, cols=10):
