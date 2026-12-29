@@ -102,6 +102,13 @@ class Skirt:
                 w = np.abs(q[:, 2] - h[j]) < dz
                 if w.any(): env[j] = dots[w].max(0) + self.m
             r0 = rrect(1.0, .5) + self.m * .8; env[0] = r0; env[1] = np.maximum(env[1], r0)
+            # a lap: when a thigh comes up (sitting, kneeling) the cloth goes over the top of it instead of letting it through
+            rad = np.hypot(q[:, 0], q[:, 1]); hi = (q[:, 2] > self.top + .02) & (rad > .66) & (not air) & (k < .6); lift = np.zeros(NTH)
+            if hi.any():
+                g_ = np.clip(((q[hi, :2] / rad[hi, None]) @ DIR.T - .80) / .12, 0, 1); lift = (np.clip(q[hi, 2] - self.top + self.m * .9, 0, .75)[:, None] * g_).max(0)
+                for _ in range(3): lift = .5 * lift + .25 * (np.roll(lift, 1) + np.roll(lift, -1))
+                g_ = np.clip(lift / .12, 0, 1); env[1] = np.maximum(env[1], g_ * (dots[hi].max(0) + self.m) + (1 - g_) * env[1])
+            hz = h[:, None] + lift[None] * (1 - np.clip((u - u[1]) / (1 - u[1]), 0, 1)[:, None]) ** 1.2
             rest = env.copy()
             for j in range(1, self.R): rest[j] = np.maximum(rest[j], rest[j - 1] - .015)
             rest = rest + self.fl * u[:, None] ** 1.3 + .42 * exc[:, None]; rest = .5 * rest + .25 * (np.roll(rest, 1, 1) + np.roll(rest, -1, 1)); env += .42 * exc[:, None] * .6
@@ -110,9 +117,9 @@ class Skirt:
             for _ in range(6):                                         # the cloth is pulled along by the body, a moment late, and swings past
                 d_ = dt / 6; w = 2 * np.pi * 1.9; lagv += (w * w * (c - lagp) - 2 * .42 * w * lagv) * d_; lagp += lagv * d_; w = 2 * np.pi * 3.4; rv += (w * w * (rest - rd) - 2 * .5 * w * rv) * d_; rd += rv * d_
             d = np.clip((F.T @ (lagp - c))[:2] / s, -.9, .9); sw = (d @ DIR.T)[None] * (u ** 1.4)[:, None]; r = np.maximum(rd + sw, env) * fold; r = np.maximum(r, env - .02)
-            P = np.stack([r * DIR[:, 0], r * DIR[:, 1], np.repeat(h[:, None], NTH, 1) + .012 * (u ** 2)[:, None] * np.sin(9 * TH)], -1)
-            bt = np.array([T.T @ (F @ p) for p in ()]) if False else None; top = np.stack([r0 * DIR[:, 0], r0 * DIR[:, 1], np.full(NTH, self.top)], -1) @ T.T
-            W = hip + s * (P @ F.T); W[0] = hip + s * top; W[1] = .5 * W[1] + .5 * (hip + s * (np.stack([r[1] * DIR[:, 0], r[1] * DIR[:, 1], np.full(NTH, h[1])], -1) @ T.T)) if k < .99 else W[1]
+            P = np.stack([r * DIR[:, 0], r * DIR[:, 1], hz + .012 * (u ** 2)[:, None] * np.sin(9 * TH)], -1)
+            bt = np.array([T.T @ (F @ p) for p in ()]) if False else None; top = np.stack([r0 * DIR[:, 0], r0 * DIR[:, 1], self.top + lift], -1) @ T.T
+            W = hip + s * (P @ F.T); W[0] = hip + s * top; W[1] = .5 * W[1] + .5 * (hip + s * (np.stack([r[1] * DIR[:, 0], r[1] * DIR[:, 1], hz[1]], -1) @ T.T)) if k < .99 else W[1]
             if self.chest:                                             # a rough outer robe also covers the chest and shoulders
                 g = []
                 for z, m in ((2.07, -.30), (2.075, .03), (1.96, .10), (1.2, .11), (.55, .10)): q_ = (rrect(1.0, .5, 5.) + m); g.append(hip + s * (np.stack([q_ * DIR[:, 0], q_ * DIR[:, 1], np.full(NTH, z)], -1) @ T.T))
