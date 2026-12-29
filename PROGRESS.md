@@ -132,4 +132,4 @@
 - Every shot looked at. Fixed along the way: king's red face when he blinks (`faces.py`), flames poking through the furnace wall (`sets/ei_fire.py`).
 - Checked: sound exactly in step, no black pictures, nothing frozen except the end card, captions off faces.
 - To change a shot: `cd even-if; python render.py <ids>` then `python finish.py final` (this needs all the drawn pictures in `out/final`; if they are gone, everything has to be drawn again, about 8 hours).
-- WAITING: the user watches it on a phone with sound and says what to change, if anything.
+- APPROVED: the user saved the video and said it looks great. Nothing left to do.
