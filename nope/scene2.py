@@ -57,7 +57,7 @@ def runner(s, a, X0=0., dist=16.):
     """Get ready, then sprint to +x (left of the picture). a = when he goes. Returns pose(t), Feet, x(t)."""
     sz = WHO["jonah"]["size"]; x = lambda t: X0 + (0 if t < a else 11.5 * (t - a) ** 1.6 * 1.5 / (1 + .5 * (t - a))); yw = lambda t: 0 - 84 * smooth((t - a + .55) / .22); F_ = rig.Feet(X0, 0, 0, sz); F_.step(1, a - .55, a - .36, X0, 0, -84); F_.step(-1, a - .36, a - .18, X0, 0, -84); F_.walk(lambda t: (x(min(t, a + 3)), 0, -84), a, a + 1.6, .12, 1, .55)
     def m(t):
-        u = smooth((t - a + .30) / .22) * (1 - smooth((t - a) / .08)); r = smooth((t - a) / .12); w = math.sin(2 * math.pi * (t - a) / .24); return dict(x=x(t), y=0, yaw=yw(t), pitch=-12 * u + 24 * r, las=(-30 * u + 70 * w * r), ras=(60 * u - 70 * w * r), le=20 + 70 * max(u, r), re=20 + 70 * max(u, r), hip=(None if t < a - .3 else (2 - .28 * u - .14 * r + .07 * r * abs(w))), nod=6 * r)
+        u = smooth((t - a + .30) / .22) * (1 - smooth((t - a) / .08)); r = smooth((t - a) / .12); w = math.sin(2 * math.pi * (t - a) / .24); return dict(x=x(t), y=0, yaw=yw(t), pitch=-12 * u + 24 * r, las=(-30 * u + 70 * w * r), ras=(60 * u - 70 * w * r), le=20 + 70 * max(u, r), re=20 + 70 * max(u, r), hip=(None if t < a - .3 else (2 - .28 * u - .14 * r + .07 * r * abs(w))), nod=6 * r, hem=.30 * smooth((t - a + .28) / .16))
     return m, F_, x, yw
 
 
@@ -69,9 +69,9 @@ def _(s):                                                              # a big a
 
 
 def bolt(s, sg):
-    m, F_, x, yw = runner(s, sg, .6); sz = WHO["jonah"]["size"]; f = s.folk("jonah", lambda t: dict(m(t), mood="smug" if t < sg - .3 else "worried" if t < sg else "awe", mouth="" if t < sg else "o", turn=0), .6, 0, 0, feet=F_, k=.4); f0 = [F_.get(k, sg - .1)[0] for k in (-1, 1)]; sd = [sandal(None, s=.92) for _ in (0, 1)]; D = mat("#e4d3a8", 1., spec=0); rg = random.Random(3); du = [(ball(rg.uniform(.16, .42), D, seg=12), rg.uniform(.2, 3.2), rg.uniform(-.8, .8), rg.uniform(.4, 1.6), rg.uniform(.0, .22)) for _ in range(26)]
+    m, F_, x, yw = runner(s, sg, .6); sz = WHO["jonah"]["size"]; f = s.folk("jonah", lambda t: dict(m(t), mood="smug" if t < sg - .3 else "worried" if t < sg else "awe", mouth="" if t < sg else "o", turn=0), .6, 0, 0, feet=F_, k=.4); f0 = [F_.get(k, sg - .1)[0] for k in (-1, 1)]; sd = [sandal(None) for _ in (0, 1)]; D = mat("#e4d3a8", 1., spec=0); rg = random.Random(3); du = [(ball(rg.uniform(.16, .42), D, seg=12), rg.uniform(.2, 3.2), rg.uniform(-.8, .8), rg.uniform(.4, 1.6), rg.uniform(.0, .22)) for _ in range(26)]
     def up(t, i):
-        for q, (o, p) in enumerate(zip(sd, f0)): v = t - sg; h = max(0, .55 * v * 3 - 5.5 * v * v) if v > 0 else 0; tf(o, (p[0], p[1], .02 + h * (1 + .4 * q)), (0, 40 * boing(v, 0, 1, 2.5 + q, 4), p[2] - 90 * 0 + 60 * boing(v, 0, .6, 1.5, 4)), .92 if v > -.02 else .001)
+        for q, (o, p) in enumerate(zip(sd, f0)): v = t - sg; h = max(0, .55 * v * 3 - 5.5 * v * v) if v > 0 else 0; tf(o, (p[0] - .2 + .75 * q, p[1] + .5 - .3 * q, .02 + h * (1 + .4 * q)), (0, 40 * boing(v, 0, 1, 2.5 + q, 4), p[2] - 90 * 0 + 60 * boing(v, 0, .6, 1.5, 4)), 1.35 if v > -.02 else .001)
         for o, vx, yy, z, d in du: v = t - sg - d; g = 0 if v < 0 else smooth(v / .1) * (1 - smooth((v - .2) / .7)); tf(o, (.6 + vx * (.4 + 1.6 * v if v > 0 else 0), yy, .15 + z * max(0, v)), None, max(.001, g))
     s.up(up); return f, x
 

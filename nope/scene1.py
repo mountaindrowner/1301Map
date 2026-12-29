@@ -26,11 +26,11 @@ def _(s):                                                              # sunligh
 def _(s):                                                              # Storm: "On it!" and a man's hat goes flying
     hf = country(s); st = Storm(scale=.92); a = s.S(2); h = s.cue("hat") - .20; hat = lathe([(1.35, 0), (1.40, .05), (.72, .10), (.70, .5), (.52, .72), (0, .76)], mat("#e0b45a", .8), None, 32); lathe([(.715, .12), (.73, .14), (.72, .28), (.70, .30)], mat("#b5452f", .8), hat, 32)
     def m(t):
-        u = smooth((t - h + .02) / .16); q = dict(turn=0, nod=-12 - 6 * u, gy=1, mood="happy" if t < h - .1 else "awe", mouth="" if t < h else "o", pitch=-7 * u, las=8 + 120 * u, ras=8 + 120 * u, lar=12 + 25 * u, rar=12 + 25 * u, le=20 + 30 * u, re=20 + 30 * u); return q
+        u = smooth((t - h + .02) / .16); q = dict(turn=0, nod=-12 - 6 * u, gy=1, mood="happy" if t < h - .1 else "awe", mouth="" if t < h else "o", pitch=-7 * u, las=8 + 60 * u, ras=8 + 60 * u, lar=12 + 48 * u, rar=12 + 48 * u, le=20 - 8 * u, re=20 - 8 * u); return q
     f = s.folk("man4", m, 0, 0, 0, k=1.); s.worm((2.05, 1.6, 0), 24, .24, 1, gy=.7, turn=-14)
     def up(t, i):
         sal = pop(t, a - .10, .32); blow = smooth((t - h + .10) / .14) * (1 - smooth((t - h - .35) / .3)); hop = boing(t, a - .1, .55, 2.6, 5); st.set((0, -1.2, 8.9 + hop), 0, t, hands=(None, (2.6 + (1.45 - 2.6) * sal, .9 + .9 * sal, -1.05 + 2.25 * sal)), squash=-.12 * boing(t, a - .1, 1, 3, 5) + .1 * blow, smile=.8, brow=(.5 - .3 * blow, .25 * blow, 0), gy=-.35 * smooth((t - .75) / .2), **(s.talk(2, t) if t < h - .06 else dict(open_=.45 * blow, wide=0.)), pit=10)
-        H = f.spot(i)["head"]; p, R = H[0], H[1]; v = max(0, t - h); tf(hat, p + R @ np.array([0, 0, .62]) + np.array([-7.5 * v, 1.2 * v, 5.5 * v - 3 * v * v]), R @ Rx(r_(300 * v)) @ Ry(r_(-420 * v)), 1.0); s.frame((0, 0, 7.1), 6.6 - .25 * smooth(t / s.d), 0, 1, fy=.36, fx=.5)
+        H = f.spot(i)["head"]; p, R = H[0], H[1]; v = max(0, t - h); tf(hat, p + R @ np.array([0, 0, .74]) + np.array([-7.5 * v, 1.2 * v, 5.5 * v - 3 * v * v]), R @ Rx(r_(300 * v)) @ Ry(r_(-420 * v)), 1.0); s.frame((0, 0, 7.1), 6.6 - .25 * smooth(t / s.d), 0, 1, fy=.36, fx=.5)
     s.up(up)
 
 
@@ -86,7 +86,7 @@ def _(s):                                                              # "Nope."
 @cut("7", S[7] - .18)
 def _(s):                                                              # his whole job is telling people what God says
     jset(s); T = s.W(7, 2)[1] - .1; W_ = WHO["jonah"]["size"]
-    def m(t): u = smooth((t - T) / .28); q = dict(mix(CROSS, dict(lar=60, rar=60, le=95, re=95), u), mood="neutral", turn=12 * (1 - u), nod=-4 * u + 3 * u * math.sin(7 * t), tilt=7 * u * math.sin(3.5 * t), roll=2.5 * u * math.sin(3.5 * t), lid=.3 + .7 * u, mouth="puff" if u > .6 and math.sin(9 * t) > -.2 else ""); q.update(ears(0, 0, 0, W_, u)) if u > 0 else None; return q
+    def m(t): u = smooth((t - T) / .28); q = dict(mix(CROSS, dict(lar=60, rar=60, le=95, re=95), u), mood="neutral", turn=12 * (1 - u), nod=-4 * u + 3 * u * math.sin(7 * t), tilt=7 * u * math.sin(3.5 * t), roll=2.5 * u * math.sin(3.5 * t), lid=.3 + .7 * u, mouth=""); q.update(ears(0, 0, 0, W_, u)) if u > 0 else None; return q
     s.folk("jonah", m, 0, 0, 0, k=.4); s.worm((-1.9, .9, 0), -20, .24, 1, turn=16, gy=.6); s.up(lambda t, i: s.frame((0, .4, 4.75), 4.6 + .4 * smooth(t / s.d), 5, 2, fy=.37))
 
 

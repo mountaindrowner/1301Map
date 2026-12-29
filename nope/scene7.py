@@ -1,4 +1,5 @@
 from scene6 import *
+import scene1, scene2
 
 
 @cut("67a", S[67] - .20)

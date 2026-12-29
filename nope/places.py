@@ -5,7 +5,7 @@ import random
 
 def ground(c="#9ccf6a", size=400, z=0., c2=None, parent=None): return mesh([(-size, -size, z), (size, -size, z), (size, size, z), (-size, size, z)], [(0, 1, 2, 3)], mat(c, .95, spec=.05), True, parent)
 def cloud(loc, s=1., c="#ffffff", seed=0, parent=None):
-    rg = random.Random(seed); g = grp(parent, loc, None, s); m = mat(c, 1., emit=.0, spec=0.); [ball(rg.uniform(.8, 1.35) * (1.3 if i == 2 else 1), m, g, ((i - 2.5) * 1.25, rg.uniform(-.3, .3), rg.uniform(-.1, .5)), seg=20, squash=(1, .8, .72)) for i in range(6)]; return g
+    rg = random.Random(seed); g = grp(parent, loc, None, s); m = mat(c, 1., emit=.0, spec=0.); [ball(rg.uniform(.8, 1.35) * (1.3 if i == 2 else 1), m, g, ((i - 2.5) * 1.25, rg.uniform(-.3, .3), rg.uniform(-.1, .5)), seg=20, squash=(1, .8, .72)).__setattr__("visible_shadow", abs(loc[1]) < 60) for i in range(6)]; return g
 
 
 class Sea:
@@ -108,7 +108,7 @@ def tufts(n, area, seed=0, c=("#7fbf4e", "#5fa53a"), s=1., hf=None, flowers=True
 # ------------------------------------------------------------------ places
 def hillh(hills): return lambda x, y: max([0.] + [H * math.sqrt(max(0, 1 - ((x - a) / R) ** 2 - ((y - b) / R) ** 2)) - s for a, b, R, H, s in hills])
 def hills_(hs, cols=("#8fc95e", "#7fbd52", "#a3d56e")):
-    for i, (a, b, R, H, s) in enumerate(hs): ball(1, mat(cols[i % len(cols)], .95, spec=.05), None, (a, b, -s), squash=(R, R, H), seg=56)
+    for i, (a, b, R, H, s) in enumerate(hs): ball(1, mat(cols[i % len(cols)], .95, spec=.05), None, (a, b, -s), squash=(R, R, H), seg=56).visible_shadow = R < 60
 
 
 def bricks(n, c="#c9a06a", rows=16, cols=10):

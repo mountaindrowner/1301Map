@@ -95,7 +95,7 @@ class Skirt:
         for i, (fr, bend, info) in enumerate(frames_):
             L, T, pts = bones(fr, bend, s); up = T[:, 2]; hip = L - up * s; tilt = math.degrees(math.acos(max(-1, min(1, up[2])))); k = smooth((tilt - 38) / 34); air = bool(info.get("air")); k = 1. if air else k
             a = up * k + np.array([0, 0, 1.]) * (1 - k); a /= np.linalg.norm(a); y = T[:, 1] - a * (T[:, 1] @ a); y /= np.linalg.norm(y); F = np.stack([np.cross(y, a), y, a], 1)
-            q = (pts - hip) @ F / s; h = self.top - self.len * u; exc = np.zeros(self.R)
+            q = (pts - hip) @ F / s; h = self.top - self.len * (1 - info.get("hem", 0.)) * u; exc = np.zeros(self.R)
             if floor and not air and k < .6: lo = (.03 - hip[2] / s) / max(.4, a[2]); exc = np.maximum(0, lo + .02 * (1 - u) - h); h = np.maximum(h, lo + .02 * (1 - u) * (exc > 0))
             dots = q[:, :2] @ DIR.T; env = np.zeros((self.R, NTH)); dz = self.len / self.R * .5 + .09
             for j in range(self.R):
@@ -181,6 +181,7 @@ class Folk:
     def bake(self, fps, n):
         self.fr = self.p.bake(fps, n)
         for i, (fr, bend, info) in enumerate(self.fr):
+            info["hem"] = self.fn(i / fps).get("hem", 0.)
             q = self.p.raw(i / fps) if "fk" in self.fn(i / fps) else None
             if q:                                                      # legs posed directly: flying through the air, sitting in a hammock
                 w = q["fk"][4] if len(q["fk"]) > 4 else 1.; info["air"] = q.get("air", True)

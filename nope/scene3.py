@@ -86,7 +86,7 @@ def _(s):                                                              # "Not my
 
 def below(s, roll=lambda t: 9 * math.sin(1.7 * t), props=True):
     """In the dark room under the deck; the whole room tips and the camera goes with it."""
-    L = s.light("below", amb=.95, fill=.85, fillc="#ffe2bd", sky=("#6a5444", "#4e3e34", "#3a2e28")); g, l = hold(); lamp((3.0, 5.5, 7.8), "#ffd090", 620, .6); lamp((1.6, -1.2, 6.2), "#ffc060", 160, .4, False); lamp((-4, 3, 6), "#7fa4d8", 160, 1., False); s.up(lambda t, i: tf(l, (1.6, -1.6, 8.2), (0, -1.7 * roll(t - .15), 0))); return roll
+    L = s.light("below", amb=.95, fill=.85, fillc="#ffe2bd", sky=("#6a5444", "#4e3e34", "#3a2e28")); g, l = hold(); lamp((3.0, 5.5, 7.8), "#ffd090", 620, .6); lamp((1.6, 1.8, 7.6), "#ffc060", 90, .4, False); lamp((-4, 3, 6), "#7fa4d8", 160, 1., False); s.up(lambda t, i: tf(l, (1.6, -1.6, 8.2), (0, -1.7 * roll(t - .15), 0))); return roll
 
 
 @cut("23", S[23] - .14)
@@ -100,9 +100,9 @@ def _(s):                                                              # asleep,
 
 
 def wetcap(s, fn, x, y, yaw, **k):
-    f = s.folk("captain", fn, x, y, yaw, wet=1., k=2., **k); tfh = tinyfish(None, .62, "#ff9a3a"); W_ = mat("#cfeaff", .1, spec=.8); dr = [(ball(.07, W_, squash=(1, 1, 1.5), seg=8), random.Random(j).uniform(-1.3, 1.3), random.Random(j + 40).uniform(0, 1)) for j in range(5)]
+    f = s.folk("captain", fn, x, y, yaw, wet=1., k=2., **k); tfh = tinyfish(None, .85, "#ff9a3a"); W_ = mat("#cfeaff", .1, spec=.8); dr = [(ball(.07, W_, squash=(1, 1, 1.5), seg=8), random.Random(j).uniform(-1.3, 1.3), random.Random(j + 40).uniform(0, 1)) for j in range(5)]
     def up(t, i):
-        H = f.spot(i)["head"]; p = H[0] + H[1] @ np.array([0, .05, .98]); flp = 16 * math.sin(16 * t) * max(0, math.sin(2.1 * t)) ; tf(tfh, p + [0, 0, .10 * abs(math.sin(8 * t)) * max(0, math.sin(2.1 * t))], (0, flp, yaw + 8))
+        H = f.spot(i)["head"]; p = H[0] + H[1] @ np.array([0, .10, 1.62]); flp = 16 * math.sin(16 * t) * max(0, math.sin(2.1 * t)) ; tf(tfh, p + [0, 0, .10 * abs(math.sin(8 * t)) * max(0, math.sin(2.1 * t))], (0, flp, yaw + 8))
         for b, dx, ph in dr: u = (1.3 * t + ph) % 1; tf(b, H[0] + [dx, .75, -1.0 - 4.6 * u * u], None, 1)
     s.up(up); return f
 

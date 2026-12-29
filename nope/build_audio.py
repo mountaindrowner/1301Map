@@ -200,7 +200,7 @@ z = [WD[9][3][1], WD[9][8][1], WD[9][13][1]]; C["zoom"] = z
 for q, a in enumerate(z): put(lib(wh[q]), a - .12, -20, 1.2)
 C["flex"] = E[9] + .15; at_hit("boing_a", C["flex"], -17)
 C["sandal"] = E[11] + .35; put(lib(wh[2]), C["sandal"], -20, 1.4); C["drop"] = C["sandal"] + 1.0; at_hit("fx_splash_b", C["drop"] + .32, -20, r=1.5); C["giggle"] = C["drop"] + .38; at_hit("fx_baby_a", C["giggle"], -11, dur=1.15)
-C["sprint"] = E[13] + .05; put(lib(wh[1]), C["sprint"], -13, 1.1)
+C["sprint"] = WD[13][7][1] - .02; put(lib(wh[1]), C["sprint"], -13, 1.1)
 for q in range(8): put(lib(f"step_grass_{q % 5}"), C["sprint"] + .08 + q * .075, -20 - q, 1.4)
 put(lib("hit_soft_0"), C["sprint"] + .62, -19); put(lib("hit_soft_light_1"), C["sprint"] + .74, -20)
 C["bag"] = S[14] - .28; put(lib("metal_3"), C["bag"], -16, 1.2); put(lib("hit_soft_2"), C["bag"], -14)

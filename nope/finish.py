@@ -2,7 +2,7 @@
   python finish.py board          stills in out/board/  -> ../nope-storyboard.mp4 (in this folder's out/)
   python finish.py final          out/final/%05d.jpg    -> out/nope-final.mp4
   python finish.py clip a b name  pictures a..b of out/final (or out/test) with their own sound -> checks/name.mp4"""
-import json, os, shutil, subprocess, sys
+import functools, json, os, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.realpath(__file__)); T = os.path.join(os.path.dirname(HERE), "town-story-engine"); sys.path.insert(0, os.path.join(T, "bounce", "tools"))
 import cv2, numpy as np
@@ -13,7 +13,7 @@ TM = json.load(open(os.path.join(HERE, "audio", "timings.json"))); W, H, FPS = 1
 COLOR = dict(worm=(255, 255, 255), jonah=(150, 212, 255), storm=(205, 216, 236), fish=(140, 226, 240), plant=(186, 240, 130), captain=(255, 190, 130), sailor=(255, 190, 130), king=(226, 184, 255), cow=(255, 200, 208), onit=(255, 220, 40), nope=(255, 78, 66))
 BASE = .655
 for k, c in COLOR.items(): post.STYLES["n_" + k] = dict(post.STYLES["word"], cap=(92 if k in ("onit", "nope") else 70) / 1080, base=BASE, stroke=(12 if k in ("onit", "nope") else 9.5) / 1080, color=c, wrap=.84)
-post.STYLES["verse"] = dict(post.STYLES["word"], cap=31 / 1080, base=.118, pitch=52 / 1920, stroke=3.2 / 1080, color=(255, 214, 128), wrap=.78, pop=False)
+post.STYLES["verse"] = dict(post.STYLES["word"], cap=36 / 1080, base=.112, pitch=62 / 1920, stroke=3.0 / 1080, color=(255, 222, 140), wrap=.92, pop=False)
 VERSE = "You are a loving and merciful God,\nalways patient, always kind.\nJonah 4:2 (GNT)"
 clean = lambda w: w.strip('"“”').rstrip(",").rstrip()
 def nodot(x): return x if x.endswith("...") else x.rstrip(".")
@@ -39,13 +39,17 @@ CAPS = caps(); L = {l["n"]: l for l in TM["lines"]}; V0, V1 = next(a for n, a, b
 
 def look(im):
     """Light color, a soft glow on the bright parts and a touch of sharpness."""
-    f = im[..., ::-1].astype(np.float32) / 255; f = f + .32 * (grade.grade(f, grade.PRESETS["vivid"]) - f); s = cv2.resize(f, (W // 6, H // 6), interpolation=cv2.INTER_AREA); b = cv2.GaussianBlur(np.clip(s - .78, 0, 1), (0, 0), 9); f = np.clip(f + .55 * cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1); f = np.clip(f * 1.28 - cv2.GaussianBlur(f, (0, 0), 1.5) * .28, 0, 1); return (f * 255 + .5).astype(np.uint8)
+    f = im[..., ::-1].astype(np.float32) / 255; f = f + .24 * (grade.grade(f, grade.PRESETS["vivid"]) - f); s = cv2.resize(f, (W // 6, H // 6), interpolation=cv2.INTER_AREA); b = cv2.GaussianBlur(np.clip(s - .78, 0, 1), (0, 0), 9); f = np.clip(f + .42 * cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1); f = np.clip(f * 1.28 - cv2.GaussianBlur(f, (0, 0), 1.5) * .28, 0, 1); return (f * 255 + .5).astype(np.uint8)
+
+
+@functools.lru_cache(2)
+def looked(src): return look(cv2.resize(cv2.imread(src), (W, H), interpolation=cv2.INTER_CUBIC))
 
 
 def one(job):
-    src, n, zoom, dst = job; t = n / FPS; im = cv2.imread(src); h, w = im.shape[:2]
-    if zoom != 1 or w != W: s = W / w * zoom; im = cv2.warpAffine(im, np.float32([[s, 0, W / 2 - s * w / 2], [0, s, H / 2 - s * h / 2]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    im = Image.fromarray(look(im)).convert("RGBA"); live = [c for c in CAPS if c[0] <= t + 1e-6 < c[1]]
+    src, n, zoom, dst = job; t = n / FPS; im = looked(src)
+    if zoom != 1: im = cv2.warpAffine(im, np.float32([[zoom, 0, W / 2 - zoom * W / 2], [0, zoom, H / 2 - zoom * H / 2]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    im = Image.fromarray(im).convert("RGBA"); live = [c for c in CAPS if c[0] <= t + 1e-6 < c[1]]
     if V0 <= t < V1:
         a = min(1, max(0, (t - V0 - .35) / .6))
         if a > 0: v = Image.new("RGBA", im.size, (0, 0, 0, 0)); post._draw_caps(v, [(0, 1e9, VERSE, "verse")], t, FPS); v.putalpha(v.getchannel("A").point(lambda q: int(q * a))); im.alpha_composite(v)

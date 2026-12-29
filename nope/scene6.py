@@ -3,9 +3,9 @@ from scene5 import *
 
 def hill(s, look="day", city=True, **k):
     """On top of the hill above Nineveh. The city is behind (toward -y), far below."""
-    s.light(look, **k); ball(1, mat("#a9c76a" if look != "gold" else "#b9bd62", .95, spec=.05), None, (0, 0, -9), squash=(24, 17, 9), seg=80); ground("#d9c690" if look != "gold" else "#dfc07e", 500, -13); hf = lambda x, y: -9 + 9 * math.sqrt(max(0, 1 - (x / 24) ** 2 - (y / 17) ** 2)); tufts(130, (-9, 9, -7, 9), 4, c=("#8db653", "#b7bf5c"), hf=hf, flowers=False)
+    s.light(look, **k); ball(1, mat(dict(gold="#b9bd62", hot="#b3b06a").get(look, "#a9c76a"), .95, spec=.05), None, (0, 0, -9), squash=(24, 17, 9), seg=80); ground("#d9c690" if look != "gold" else "#dfc07e", 500, -13); hf = lambda x, y: -9 + 9 * math.sqrt(max(0, 1 - (x / 24) ** 2 - (y / 17) ** 2)); tufts(130, (-9, 9, -7, 9), 4, c=("#8db653", "#b7bf5c"), hf=hf, flowers=False)
     if city: minicity((0, -72, -13), .72)
-    hills_([(-74, -175, 72, 21, 14), (60, -185, 80, 22, 14), (-6, -240, 110, 27, 14)], ("#b9c47a", "#a9b86c", "#c3c98a") if look != "gold" else ("#cdb878", "#c2ab6b", "#d8c48a")); [cloud((x, -170, z), q, "#ffffff" if look != "gold" else "#ffe3bd", i) for i, (x, z, q) in enumerate(((-34, 44, 6), (30, 54, 7)))]; return hf
+    hills_([(-74, -175, 78, 16, 14), (60, -185, 84, 17, 14), (-6, -240, 120, 20, 14)], dict(gold=("#bfa872", "#b39c64", "#c9b584"), hot=("#c2b070", "#b5a468", "#cdbd84")).get(look, ("#a9bd78", "#9ab069", "#b4c48a"))); [cloud((x, -170, z), q, "#ffffff" if look != "gold" else "#ffe3bd", i) for i, (x, z, q) in enumerate(((-34, 44, 6), (30, 54, 7)))]; return hf
 
 
 TOP = np.array([0, .34, 1.36, 1.])
@@ -47,8 +47,8 @@ def _(s):                                                              # "I knew
 
 @cut("55c", WD_[55][8][1] - .10)
 def _(s):                                                              # stomps up the hill and sits with his back to the city
-    hf = hill(s); a, b = s.cue("stomp"), s.cue("sit"); seat(0, 0); sz = WHO["jonah"]["size"]; T0 = a + .02; y = lambda t: -4.4 + 5.0 * np.clip((t + .2) / (T0 + .2), 0, 1) ** .95; F_ = rig.Feet(0, -4.4, 0, sz); F_.walk(lambda t: (0, y(t), 0), -.2, T0, .30, 1, .55); u = lambda t: smooth((t - T0 - .02) / .22)
-    s.folk("jonah", lambda t: dict(mix(dict(las=34 * math.sin(2 * math.pi * t / .6), ras=-34 * math.sin(2 * math.pi * t / .6), le=70, re=70, lar=8, rar=8), CROSS, smooth((t - b + .05) / .25)), x=0, y=y(t), mood="angry", mouth=s.says(55, t), hip=None if u(t) <= 0 else 2 - .99 * u(t) - .12 * boing(t, b, 1, 3, 5), fk=(88, 86, 88, 90, u(t)), air=False, pitch=6 - 8 * u(t), nod=4 + 8 * boing(t, b, 1, 2, 4), turn=0), 0, -4.4, 0, feet=F_, k=.4, blinks=[b + .5], plat=lambda t: M4((0, 0, hf(0, y(t))))); s.worm((2.0, 1.4, 0), 16, .26, 2, gx=-.5, gy=.5, turn=-14); s.up(lambda t, i: s.frame((0, y(t) * .5, 4.4 - .8 * u(t)), 6.0 - .4 * t, 3, 8, fy=.37, fx=.5, roll=1.2 * boing(t, b, 1, 7, 6)))
+    hf = hill(s); a, b = s.cue("stomp"), s.cue("sit"); seat(0, 0); sz = WHO["jonah"]["size"]; T0 = a + .02; p = lambda t: np.clip((t + .2) / (T0 + .2), 0, 1); y = lambda t: 1.25 - .65 * p(t); X = lambda t: 3.3 * (1 - p(t)) ** .9; Y_ = lambda t: 78 * (1 - smooth((p(t) - .62) / .38)); F_ = rig.Feet(3.3, 1.25, 78, sz); F_.walk(lambda t: (X(t), y(t), Y_(t)), -.2, T0, .26, 1, .55); u = lambda t: smooth((t - T0 - .02) / .22)
+    s.folk("jonah", lambda t: dict(mix(dict(las=34 * math.sin(2 * math.pi * t / .6), ras=-34 * math.sin(2 * math.pi * t / .6), le=70, re=70, lar=8, rar=8), CROSS, smooth((t - b + .05) / .25)), x=X(t), y=y(t), yaw=Y_(t), hem=.12 * (1 - u(t)), mood="angry", mouth=s.says(55, t), hip=None if u(t) <= 0 else 2 - .99 * u(t) - .12 * boing(t, b, 1, 3, 5), fk=(88, 86, 88, 90, u(t)), air=False, pitch=6 - 8 * u(t), nod=4 + 8 * boing(t, b, 1, 2, 4), turn=-.7 * Y_(t)), 3.3, 1.25, 78, feet=F_, k=.4, blinks=[b + .5], plat=lambda t: M4((0, 0, hf(0, y(t))))); s.worm((-2.3, 1.4, 0), -16, .26, 2, gx=.5, gy=.5, turn=-14); s.up(lambda t, i: s.frame((X(t) * .45, y(t) * .5, 4.4 - .8 * u(t)), 6.0 - .4 * t, 3, 8, fy=.37, fx=.5, roll=1.2 * boing(t, b, 1, 7, 6)))
 
 
 HOT = dict(look="hot")
@@ -64,9 +64,9 @@ def _(s):                                                              # it was 
 
 @cut("56b", WD_[56][3][1] - .10)
 def _(s):                                                              # so God grew him a plant: light on the ground, a little sprout
-    hill(s, "hot", sun=("#ffe6a8", 4.8, 60, 20)); P = Plant(scale=.95); D = mat("#8a6a3e", .95); lathe([(0, .22), (.35, .20), (.75, .09), (1.1, 0)], D, None, 30, loc=(0, 0, 0)); fw = s.cue("fwoop"); w = Worm(None, scale=.62); seat(1.9, -3.6)
+    hill(s, "hot", sun=("#ffe0ae", 3.8, 60, 20)); P = Plant(scale=.95); D = mat("#8a6a3e", .95); lathe([(0, .22), (.35, .20), (.75, .09), (1.1, 0)], D, None, 30, loc=(0, 0, 0)); fw = s.cue("fwoop"); w = Worm(None, scale=.62); seat(1.9, -3.6)
     s.folk("jonah", lambda t: dict(SITG, **SLUMP, mood="sad", lid=.6, nod=10, tilt=12, turn=-30 * smooth((t - .4) / .4), pitch=8), 1.9, -3.6, 0, k=.4)
-    s.up(lambda t, i: (P.set((0, 0, .1), 0, t, grow=.03 + .20 * pop(t, .3, .5) + .015 * math.sin(20 * t) * smooth((t - .8) / .4), brow=(.3, 0, 0), smile=.8, H=4.4), w.set((-1.2, .7, 0), 16, t, gx=.7, gy=.1, turn=24 * smooth((t - .3) / .2), lid=.02, brow=(.7 * smooth((t - .3) / .2), 0, 0), smile=0.), s.frame((.35, 0, 1.75), 5.0 - .4 * t, 4, 8, fy=.38, fx=.5)))
+    s.up(lambda t, i: (P.set((0, 0, .1), 0, t, grow=.03 + .20 * pop(t, .3, .5) + .015 * math.sin(20 * t) * smooth((t - .8) / .4), brow=(.3, 0, 0), smile=.8, H=4.4), w.set((-1.2, .7, 0), 16, t, gx=.7, gy=.1, turn=24 * smooth((t - .3) / .2), lid=.02, brow=(.7 * smooth((t - .3) / .2), 0, 0), smile=0.), s.frame((.62, 0, 1.95), 6.0 - .4 * t, 4, 8, fy=.38, fx=.5)))
 
 
 def shady(s, look="day", **k): hf = hill(s, look, **k); return hf
@@ -78,7 +78,7 @@ def _(s):                                                              # "On it!
     s.folk("jonah", lambda t: dict(SITG, **SLUMP, mood="sad" if t < fw + .12 else "awe", lid=.5 * (t < fw + .12), nod=8 - 20 * smooth((t - fw - .1) / .2), gy=smooth((t - fw - .1) / .1), gx=-.5, turn=16 * smooth((t - fw - .1) / .2)), 1.15, 0, 0, k=.4)
     s.worm((3.0, 1.6, 0), 14, .26, 2, gx=-.6, gy=.8, turn=-18, lid=0, brow=(.7, 0, 0))
     def up(t, i):
-        L["sun"].data.energy = 4.6 - 1.7 * smooth((t - fw) / .2); g = pop(t, fw, .42, 1.6); sal = pop(t, a - .06, .28); P.set((-1.5, -.5, 0), 0, t, grow=max(.22, g), salute=0 if t < a - .1 else sal, **s.talk(57, t), brow=(.5, 0, 0), bend=(1.0 * g + .4 * boing(t, fw, 1, 2.4, 4), .2), H=5.6, spread=1.5, tilt=4)
+        L["sun"].data.energy = 3.7 - .9 * smooth((t - fw) / .2); g = pop(t, fw, .42, 1.6); sal = pop(t, a - .06, .28); P.set((-1.5, -.5, 0), 0, t, grow=max(.22, g), salute=0 if t < a - .1 else sal, **s.talk(57, t), brow=(.5, 0, 0), bend=(1.0 * g + .4 * boing(t, fw, 1, 2.4, 4), .2), H=5.6, spread=1.5, tilt=4)
         for b, q, v, vz in dr: tt = t - fw; tf(b, (-1.5 + (.3 + v * max(0, tt)) * math.cos(q), -.5 + (.3 + v * max(0, tt)) * math.sin(q), max(.05, .1 + vz * max(0, tt) - 8 * max(0, tt) ** 2)), None, 1 if tt > 0 else .01)
         s.frame((0, 0, 4.9), 6.4 - .2 * t, 0, 4, fy=.38, fx=.5)
     s.up(up)
@@ -94,10 +94,10 @@ def _(s):                                                              # "Finall
 @cut("58b", Q["hat2"] - .62)
 def _(s):                                                              # a tiny hat for the plant
     hill(s); P = Plant(scale=1.0); h = s.cue("hat2"); H = strawhat(None, .5); W_ = WHO["jonah"]["size"]; tp = lambda t: np.array([-.70, .25, 6.62])
-    f = s.folk("jonah", lambda t: (lambda v, e: dict(mood="happy", yaw=30, rato=None, lato=(-.42, .75, 6.35 - .35 * smooth((t - h + .12) / .1) + .3 * (1 - v), v * (1 - .9 * e)), nod=-10 * v, turn=-6, gy=.7 * v, las=10, ras=10, lar=6, le=20))(smooth((t + .25) / .3), smooth((t - h - .05) / .22)), 1.25, .1, 30, k=.4)
+    f = s.folk("jonah", lambda t: (lambda v, e: dict(mood="happy", yaw=30, rato=None, lato=(.30, 1.55, 4.9 + 1.7 * smooth((t - h + .32) / .16) - .2 * smooth((t - h + .10) / .1), v * (1 - .9 * e)), nod=-10 * v, turn=-6, gy=.7 * v, las=10, ras=10, lar=6, le=20))(smooth((t + .25) / .3), smooth((t - h - .05) / .22)), 1.25, .1, 30, k=.4)
     def up(t, i):
         P.set((-.72, .20, 0), 0, t, H=4.6, bend=(.05 * math.sin(3 * t), 0), brow=(.4 + .4 * smooth((t - h) / .1), 0, 0), smile=1., gx=.2 * (t < h), gy=.6 * (1 - smooth((t - h) / .1)), tilt=5 * boing(t, h, 1, 2.4, 4)); l = f.spot(i)["l"][0]; M = np.array(P.head.matrix_basis)
-        top = np.array([-.72, .20, 0]) + (M @ TOP)[:3] ; tf(H, top + [0, 0, .06] if t > h else l + np.array([-.35, .15, .28]), M[:3, :3] / np.linalg.norm(M[:3, 0]) if t > h else (0, 6, 0), .62 * (1 + .3 * boing(t, h, 1, 3, 5))); s.frame((-.1, 0, 5.35), 4.9 - .3 * smooth(t / s.d), 0, 2, fy=.36, fx=.5)
+        top = np.array([-.72, .20, 0]) + (M @ TOP)[:3] ; c = smooth((t - h + .22) / .22); q = (l + np.array([-.10, .55, .10])) * (1 - c) + (top + [0, 0, .06]) * c + np.array([0, .5, .9]) * math.sin(math.pi * c); tf(H, q, M[:3, :3] / np.linalg.norm(M[:3, 0]) if t > h else (-26 * (1 - c), 6, 0), .62 * (1 + .3 * boing(t, h, 1, 3, 5))); s.frame((-.1, 0, 5.35), 4.9 - .3 * smooth(t / s.d), 0, 2, fy=.36, fx=.5)
     s.up(up); s.worm((-2.1, 1.3, 3.2), -14, .2, 1) if False else None; s.worm((2.3, 1.7, 2.9), 14, .01, 2)
 
 

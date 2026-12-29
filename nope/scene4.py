@@ -3,14 +3,14 @@ from kit import _link as kit_link
 
 
 def open_sea(s, amp=.12, look="day", **k):
-    s.light(look, **k); sea = Sea(amp, 60, 96, y0=-140, y1=24, c=("#1a86cf", "#4fc0ec", "#ffffff"), foam=.6); s.up(lambda t, i: sea.show(t)); [cloud((x, -120, z), q, seed=i) for i, (x, z, q) in enumerate(((-26, 36, 5), (24, 46, 6)))]; return sea
+    s.light(look, **k); sea = Sea(amp, 60, 96, y0=-140, y1=44, c=("#1a86cf", "#4fc0ec", "#ffffff"), foam=.6); s.up(lambda t, i: sea.show(t)); [cloud((x, -120, z), q, seed=i) for i, (x, z, q) in enumerate(((-26, 36, 5), (24, 46, 6)))]; return sea
 
 
 @cut("35", S[35] - .18)
 def _(s):                                                              # "On it!" ... GULP
     sea = open_sea(s); F = Fish(scale=1.45); a, g = s.S(35), s.cue("gulp"); W_ = WHO["jonah"]["size"]; J0 = np.array([-2.7, 5.2, -1.2]); mz = np.array([0, 3.2, 3.6]); w = Worm(None, scale=.36); b = barrel(None, s=.9)
     def pl(t):
-        u = np.clip((t - g + .26) / .30, 0, 1); p0 = J0 + [0, 0, .25 * math.sin(3 * t) + float(sea.h(np.array(J0[0]), np.array(J0[1]), t))]; p = p0 * (1 - u) + mz * u + np.array([0, 0, 2.6]) * math.sin(math.pi * u); k = 1 - .55 * u ** 2; return M4(p) @ M4(rot=(60 * u, -40 * u, 30 * (1 - u))) @ M4(scale=k if u < 1 else .001)
+        u = np.clip((t - g + .26) / .30, 0, 1); p0 = J0 + [0, 0, .25 * math.sin(3 * t) + float(sea.h(np.array(J0[0]), np.array(J0[1]), t))]; p = p0 * (1 - u) + mz * u + np.array([0, 0, 2.6]) * math.sin(math.pi * u); k = 1 - .55 * u ** 2; return M4(p) @ M4(rot=(-25 * u, 95 * u, 30 * (1 - u))) @ M4(scale=k if u < 1 else .001)
     s.folk("jonah", lambda t: dict(mood="awe", mouth="o" if t > a + .3 else "", hip=1.99, fk=(20 * math.sin(7 * t), 24, -20 * math.sin(7 * t), 24), las=150 + 22 * math.sin(8 * t), ras=150 - 22 * math.sin(8 * t), lar=46, rar=46, le=20, re=20, turn=-34 * smooth((t - a + .1) / .2), nod=-8), 0, 0, 0, feet=still(0, 0, 0, W_), k=.4, wet=.5, plat=pl)
     splash(s, (0, 6, .2), g, 40, 1.3)
     def up(t, i):
@@ -65,7 +65,7 @@ def hump(loc, r=1.6): return ball(r, mat("#c9698c", .45, spec=.4), None, loc, sq
 
 @cut("38", S[38] - .16)
 def _(s):                                                              # three days, three nights, no snacks; a tiny fish slaps him
-    inside(s); sl = s.cue("slap"); hump((0, .1, .0), 1.55); f = s.folk("jonah", lambda t: dict(SITG, mood="neutral" if t < sl else "awe", lid=.45 if t < sl else .1, las=30, ras=30, lar=4, rar=4, lat=20, rat=20, le=50, re=50, nod=6 - 6 * smooth((t - sl) / .1), turn=20 * boing(t, sl, 1, 1.6, 3.5) + 14 * math.exp(-3 * max(0, t - sl)) * (1 if t > sl else 0), tilt=8 * boing(t, sl, 1, 2, 4), gx=.7 * smooth((t - sl - .3) / .1), pitch=4), 0, .6, 0, k=.4, wet=1., blinks=[.9, 2.0]); weeds(s, f); tfh = tinyfish(None, .95); splash(s, (0, 2.2, .2), sl + .05, 10, .5)
+    inside(s); sl = s.cue("slap"); hump((0, .1, .0), 1.55); f = s.folk("jonah", lambda t: dict(SITG, mood="neutral" if t < sl else "awe", mouth="" if t < sl else "o", lid=.45 if t < sl else 0, las=30, ras=30, lar=4, rar=4, lat=20, rat=20, le=50, re=50, nod=6 - 6 * smooth((t - sl) / .1), turn=20 * boing(t, sl, 1, 1.6, 3.5) + 14 * math.exp(-3 * max(0, t - sl)) * (1 if t > sl else 0), tilt=8 * boing(t, sl, 1, 2, 4), gx=.7 * smooth((t - sl - .3) / .1), pitch=4), 0, .6, 0, k=.4, wet=1., blinks=[.9, 2.0]); weeds(s, f); tfh = tinyfish(None, .95); splash(s, (0, 2.2, .2), sl + .05, 10, .5)
     s.worm((-2.55, 1.6, .05), -16, .34, 2, gx=.5, gy=.4, turn=16, lid=.35)
     def up(t, i):
         u = (t - sl) / .30; p = np.array([1.1, 1.75, 3.95]); v = (np.array([3.9 * -u if u < 0 else 2.6 * u, 0, -2.2 * u * u - .2 * u]) if u < 0 else np.array([2.4 * u, .8 * u, 1.3 * u - 1.6 * u * u])); tf(tfh, p + v, (0, 40 * u, 180 + 50 * math.sin(30 * t) * .4), (1 - .4 * max(0, 1 - abs(u) * 4), 1, 1) if abs(u) < 3.5 else .001); s.frame((0, .4, 3.75), 5.8 - .5 * smooth(t / s.d), 0, 6, fy=.37, fx=.5)
@@ -92,7 +92,7 @@ def shaft(s, k):
 
 @cut("41", S[41] - .20)
 def _(s):                                                              # he stops running. Quiet.
-    inside(s); shaft(s, lambda t: smooth((t - .5) / 2.2)); hump((0, .1, .0), 1.55); f = s.folk("jonah", lambda t: dict(SITG, mood="sad", lid=.35 - .2 * smooth((t - 1.4) / .8), las=30, ras=30, lar=2, rar=2, lat=20, rat=20, le=46, re=46, nod=14 - 26 * smooth((t - 1.2) / 1.3), gy=-.6 + 1.5 * smooth((t - 1.2) / 1.), pitch=8 - 8 * smooth((t - 1.2) / 1.4)), 0, .6, 0, k=.4, wet=1., blinks=[.7, 2.6]); weeds(s, f); s.up(lambda t, i: s.frame((0, .4, 3.75), 5.4 - .7 * smooth(t / s.d), 0, 5, fy=.37, fx=.5))
+    inside(s); shaft(s, lambda t: smooth((t - .5) / 2.2)); hump((0, .1, .0), 1.55); f = s.folk("jonah", lambda t: dict(SITG, mood="sad", lid=.12 * (1 - smooth((t - 1.4) / .8)), las=30, ras=30, lar=2, rar=2, lat=20, rat=20, le=46, re=46, nod=14 - 26 * smooth((t - 1.2) / 1.3), gy=-.6 + 1.5 * smooth((t - 1.2) / 1.), pitch=8 - 8 * smooth((t - 1.2) / 1.4)), 0, .6, 0, k=.4, wet=1., blinks=[.7, 2.6]); weeds(s, f); s.up(lambda t, i: s.frame((0, .4, 3.75), 5.4 - .7 * smooth(t / s.d), 0, 5, fy=.37, fx=.5))
 
 
 def pray(s, y=.6, **k): f = s.folk("jonah", lambda t: dict(KNEEL, **{**PRAY, **dict(mouth=s.says(42, t), nod=8 - 2.5 * s.beat(42, t), mood="sad", pitch=4), **{a: b(t) for a, b in k.items()}}), 0, y, 0, k=.4, wet=1., blinks=[1.3, 3.1]); weeds(s, f); return f
@@ -100,12 +100,12 @@ def pray(s, y=.6, **k): f = s.folk("jonah", lambda t: dict(KNEEL, **{**PRAY, **d
 
 @cut("42a", S[42] - .75)
 def _(s):                                                              # he kneels and prays: "God, I ran away from you."
-    inside(s); shaft(s, lambda t: 1.); pray(s, lid=lambda t: .55); s.up(lambda t, i: s.frame((0, .4, 4.0), 5.6 - .5 * smooth(t / s.d), 14 - 5 * t / s.d, 4, fy=.37, fx=.5))
+    inside(s); shaft(s, lambda t: 1.); pray(s, lid=lambda t: 1.); s.up(lambda t, i: s.frame((0, .4, 4.0), 5.6 - .5 * smooth(t / s.d), 14 - 5 * t / s.d, 4, fy=.37, fx=.5))
 
 
 @cut("42b", WD_[42][6][1] - .30)
 def _(s):                                                              # "And you saved me anyway."
-    inside(s); shaft(s, lambda t: 1.1); pray(s, lid=lambda t: .5 * (1 - smooth((t - .3) / .5)), nod=lambda t: 8 - 20 * smooth((t - .3) / .9) - 2 * s.beat(42, t), gy=lambda t: smooth((t - .3) / .6), mood=lambda t: "sad"); s.up(lambda t, i: s.frame((0, .4, 4.1), 3.9 - .3 * smooth(t / s.d), -7, 2, fy=.37, fx=.5))
+    inside(s); shaft(s, lambda t: 1.1); pray(s, lid=lambda t: 1 - smooth((t - .3) / .35), nod=lambda t: 8 - 20 * smooth((t - .3) / .9) - 2 * s.beat(42, t), gy=lambda t: smooth((t - .3) / .6), mood=lambda t: "sad"); s.up(lambda t, i: s.frame((0, .4, 4.1), 3.9 - .3 * smooth(t / s.d), -7, 2, fy=.37, fx=.5))
 
 
 @cut("42c", WD_[42][11][1] - .35)
@@ -137,7 +137,7 @@ def _(s):                                                              # "Oh, th
 @cut("44b", Q["spit"] - .10)
 def _(s):                                                              # BLEHHH: out he flies
     sea = open_sea(s); F = Fish(scale=1.35); a = .10; W_ = WHO["jonah"]["size"]; rg = random.Random(5); DR = mat("#dff4ff", .2, spec=.7); D = [(ball(rg.uniform(.10, .30), DR, seg=10), rg.uniform(-1, 1), rg.uniform(-.5, 1.4), rg.uniform(7, 15), rg.uniform(0, .5)) for _ in range(46)]
-    def pl(t): d = max(0, t - a); p = np.array([-.6 * d, 1.5 + 9.5 * d, 3.6 + 8.2 * d - 6.2 * d * d]); return M4(p) @ M4(rot=(-90 - 330 * d, 0, 18 * d)) @ M4((0, 0, -2.4)) @ M4(scale=(.35 + .65 * min(1, d * 5)) if d > 0 else .001)
+    def pl(t): d = max(0, t - a); p = np.array([-.6 * d, 1.5 + 9.5 * d, 3.6 + 8.2 * d - 6.2 * d * d]); return M4(p) @ M4(rot=(-58 + 26 * d, 0, 10 * math.sin(6 * d))) @ M4(rot=(0, 0, 25 - 380 * d)) @ M4((0, 0, -2.4)) @ M4(scale=(.35 + .65 * min(1, d * 5)) if d > 0 else .001)
     s.folk("jonah", lambda t: dict(mood="awe", mouth="a", hip=1.99, fk=(20 + 12 * math.sin(20 * t), 20, -8 - 12 * math.sin(20 * t), 20), las=150 + 20 * math.sin(22 * t), ras=150 - 20 * math.sin(22 * t), lar=26, rar=26, le=10, re=10), 0, 0, 0, feet=still(0, 0, 0, W_), k=.4, wet=1., plat=pl); w = Worm(None, scale=.40); b = barrel(None, s=1.0)
     def up(t, i):
         o = smooth((t - .02) / .10) * (1 - .8 * smooth((t - .8) / .4)); F.set((0, 0, 3.4 + .06 * math.sin(50 * t) * o), (10 * o, 0, 0), t, mouth=o, lid=.75 * o, brow=(.1, -.4), fins=(.75 * o, .75 * o), full=1 - o, squash=-.14 * o + .3 * boing(t, a, 1, 2, 3), wag=1.5)

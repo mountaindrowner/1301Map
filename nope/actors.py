@@ -140,8 +140,9 @@ class Plant:
 class Cow:
     """A round brown and white cow, about 4 long and 3.6 high at size 1, facing +y. sack = brown sorry clothes worn like a blanket."""
     def __init__(self, parent=None, sack=True, scale=1., col=("#f3ece0", "#7a4a2c")):
+        if sack: col = (col[0], "#a9653a")
         self.root = grp(parent); self.scale = scale; W, B, P, H = mat(col[0], .75), mat(col[1], .75), mat("#eab0a4", .6), mat("#d8c49a", .5); self.body = grp(self.root); ball(1, W, self.body, squash=(1.08, 1.75, 1.0), seg=40)
-        for a, e, q in ((62, 28, .55), (-70, 5, .62), (20, 60, .5), (118, 10, .6), (-128, 30, .55), (175, 20, .5)): d = np.array([math.sin(r_(a)) * math.cos(r_(e)), math.cos(r_(a)) * math.cos(r_(e)), math.sin(r_(e))]); n = d / np.array([1.08, 1.75, 1.]); ball(1, B, self.body, loc=d * np.array([1.08, 1.75, 1.0]) * .965, rot=Rz(-math.atan2(n[0], n[1])) @ Rx(math.asin(n[2])), squash=(q, .10, q), seg=22)
+        for a, e, q in (((175, 5, .5),) if sack else ((62, 28, .55), (-70, 5, .62), (20, 60, .5), (118, 10, .6), (-128, 30, .55), (175, 20, .5))): d = np.array([math.sin(r_(a)) * math.cos(r_(e)), math.cos(r_(a)) * math.cos(r_(e)), math.sin(r_(e))]); n = d / np.array([1.08, 1.75, 1.]); ball(1, B, self.body, loc=d * np.array([1.08, 1.75, 1.0]) * .965, rot=Rz(-math.atan2(n[0], n[1])) @ Rx(math.asin(n[2])), squash=(q, .10, q), seg=22)
         self.legs = []
         for x, y in ((-.62, 1.02), (.62, 1.02), (-.62, -1.05), (.62, -1.05)): g = grp(self.root, (x, y, 1.55)); tube([(0, 0, 0), (0, 0, -1.22)], [.36, .27], W, g, 16); lathe([(.0, -1.56), (.30, -1.56), (.32, -1.45), (.28, -1.22), (0, -1.2)], mat("#4a372a", .5), g, 20); self.legs.append((x, y, g))
         self.head = grp(self.root); self.rad = (.80, .74, .82); ball(1, W, self.head, squash=self.rad, seg=36); ball(1, B, self.head, loc=(.30, .12, .22), squash=(.52, .62, .60), seg=26)
@@ -149,8 +150,8 @@ class Cow:
         for k in (-1, 1): tube(bez((k * .42, 0, .62), (k * .78, 0, .80), (k * .74, .05, 1.18)), np.linspace(.15, .05, 16), H, self.head, 12)
         self.ears = [(k, blob(Fish.round([(0, .1), (k * .35, .24), (k * .75, .10), (k * .80, -.08), (k * .4, -.18), (0, -.1)], 26), B if k > 0 else W, .10, self.head)) for k in (-1, 1)]
         self.face = Face(self.head, self.rad, W, eye=.20, az=25, el=20, mel=-32, brow="#4a2c1a", mw=.24, brow_len=.95, teeth=False, line=.02); self.f2 = Face.__new__(Face); f = self.f2; f.rad, f.mel, f.mw, f.line, f.n, f.E, f.te, f.eye, f.sq, f.brow_len = np.array((.62, .46, .42)), -20, .30, .022, 28, [], None, .1, (1, 1, 1), 1
-        g = grp(self.head, (0, .52, -.40)); f.mo, f.to = Sheet(5, 28, mat("#4a1020", .6), True, g), Sheet(4, 28, mat("#e8697a", .5), True, g); hide(self.face.mo.ob), hide(self.face.to.ob); self.tail = Sheet(14, 8, W, True, self.root); self.tuft = ball(.17, B, self.root, squash=(1, 1, 1.5), seg=14); ball(.30, B, self.head, loc=(0, .28, .72), squash=(1.2, .8, .6), seg=18)
-        if sack: self.sack = Sheet(16, 25, sackcloth(), False, self.root, uv=(2, 1.4)); self.cap = Sheet(6, 24, sackcloth(), True, self.head)
+        g = grp(self.head, (0, .52, -.40)); f.mo, f.to = Sheet(5, 28, mat("#4a1020", .6), True, g), Sheet(4, 28, mat("#e8697a", .5), True, g); hide(self.face.mo.ob), hide(self.face.to.ob); self.tail = Sheet(14, 8, W, True, self.root); self.tuft = ball(.17, B, self.root, squash=(1, 1, 1.5), seg=14); sack or ball(.30, B, self.head, loc=(0, .28, .72), squash=(1.2, .8, .6), seg=18)
+        if sack: self.sack = Sheet(16, 25, sackcloth(), False, self.root, uv=(2, 1.4)); self.cap = Sheet(6, 24, sackcloth(), True, self.head); rp = mat("#cda56a", .85); self.ropes = [Sheet(25, 8, rp, True, self.root) for _ in range(2)]
         else: self.sack = None
 
     def set(self, loc=(0, 0, 0), yaw=0., t=0., walk=None, nod=0., turn=0., tilt=0., k=0., scale=1., squash=0., open_=0., smile=-.5, **f):
@@ -166,8 +167,8 @@ class Cow:
         for k_, e in self.ears: tf(e, (k_ * .68, -.05, .42), Rz(r_(k_ * -12)) @ Ry(r_(k_ * (24 + 6 * math.sin(2.3 * t + k_) + 26 * nod))))
         P = bez((0, -1.65, 2.5), (.1 * math.sin(2 * t + k), -2.35, 2.6), (.35 * math.sin(2 * t + k - .6), -2.15, 1.2), n=14); self.tail.set(tubepts(P, .07, 8)); tf(self.tuft, P[-1])
         if self.sack:
-            u = np.linspace(-1, 1, 25)[None]; v = np.linspace(-1, 1, 16)[:, None]; a = u * 1.95; ry = np.sqrt(np.maximum(.0, 1 - (v * .80) ** 2)); rad = 1.10 * sq[0] * ry + .05; an = np.clip(np.abs(a), 0, np.pi / 2); dr = np.maximum(0, np.abs(a) - np.pi / 2); fold = .05 * np.sin(9 * v + 2 * np.sign(u)) * np.abs(u) ** 3
-            X = np.sign(a) * (rad * np.sin(an) + .10 * dr + fold + .06 * np.abs(u)); Z = b[2] + (1.02 * sq[2] * ry + .06) * np.cos(an) - dr * 1.05 * ry - .03 * np.sin(1.8 * t + k + v) * np.abs(u) ** 3; Y = np.broadcast_to(v * 1.42, X.shape) * (1 + .04 * np.abs(u)); self.sack.set(np.stack([X, Y, Z], -1))
+            u = np.linspace(-1, 1, 25)[None]; v = np.linspace(-1, 1, 16)[:, None]; a = u * 1.95; ry = np.sqrt(np.maximum(.0, 1 - (v * .80) ** 2)); rad = 1.10 * sq[0] * ry + .11; an = np.clip(np.abs(a), 0, np.pi / 2); dr = np.maximum(0, np.abs(a) - np.pi / 2); fold = .05 * np.sin(9 * v + 2 * np.sign(u)) * np.abs(u) ** 3
+            X = np.sign(a) * (rad * np.sin(an) + .10 * dr + fold + .06 * np.abs(u)); Z = b[2] + (1.02 * sq[2] * ry + .12) * np.cos(an) - dr * 1.05 * ry - .03 * np.sin(1.8 * t + k + v) * np.abs(u) ** 3; Y = np.broadcast_to(v * 1.42, X.shape) * (1 + .04 * np.abs(u)); G = np.stack([X, Y, Z], -1); self.sack.set(G); [o.set(tubepts(G[r_i] * np.array([1.02, 1, 1]) + np.array([0, 0, .02]), .055, 8)) for o, r_i in zip(self.ropes, (1, 14))]
             q = np.linspace(0, 2 * np.pi, 24, endpoint=False); e = np.array([.60, .52, .40, .25, .12, .01]); z = np.array([.40, .56, .68, .77, .81, .825]) + .07; self.cap.set(np.stack([e[:, None] * 1.12 * np.cos(q), e[:, None] * np.sin(q) - .02, np.repeat(z[:, None], 24, 1) + .03 * np.sin(6 * q) * e[:, None]], -1))
         f.setdefault("lid", .3); f["lid"] = max(f["lid"], blink(t, k)); f.setdefault("brow", (.1, -.9, 0)); self.face.set(**f); self.f2.set(open_=open_, wide=.35, smile=smile); return self
 

@@ -210,7 +210,7 @@ class Face:
 
 # ------------------------------------------------------------------ light, sky, camera
 LOOK = dict(day=dict(sky=("#bfe4f7", "#5fb2ea", "#2f86d6"), amb=.95, sun=("#fff0d6", 3.6, 48, 35), expo=0.), gold=dict(sky=("#ffe6b4", "#ffcb92", "#9fb4e2"), amb=.88, sun=("#ffcf8c", 3.9, 24, 40), expo=0.),
-            storm=dict(sky=("#6d7f94", "#4a5a70", "#333f54"), amb=.95, sun=("#cfe0ff", 1.5, 60, 30), expo=.1), hot=dict(sky=("#ffe9b8", "#ffd27a", "#6fb8e6"), amb=.95, sun=("#fff0c0", 4.6, 58, 25), expo=0.),
+            storm=dict(sky=("#6d7f94", "#4a5a70", "#333f54"), amb=.95, sun=("#cfe0ff", 1.5, 60, 30), expo=.1), hot=dict(sky=("#ffe2b0", "#ffc878", "#6fb8e6"), amb=.86, sun=("#ffe2b4", 3.7, 58, 25), expo=0.),
             belly=dict(sky=("#8a5a9a", "#5a4a90", "#4a3f80"), amb=.55, sun=("#ffd9e8", .0, 60, 0), expo=.2), below=dict(sky=("#54606e", "#48525f", "#38414c"), amb=.55, sun=("#ffe0b0", .0, 60, 0), expo=.2))
 
 
