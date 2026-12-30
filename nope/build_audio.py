@@ -90,7 +90,7 @@ L = [
  (80,"fish","xF_a",0,0,[],"On it!"),
  (81,"plant","pl_a",0,0,[],"On it!"),
  (82,"worm","wB_a",0,0,[],"ON IT!"),
- (83,"jonah","xJ_a",0,1.15,[.12],"Okay. On it."),
+ (83,"jonah","xJ_a",0,1.15,[.24],"Okay. On it."),
 ]
 # what the captions show where the script has other punctuation than the recording needed
 SHOW = {46: "...On it.", 65: "\"Jonah, you're this sad about a plant. Shouldn't I care about all those people?\"", 68: "So I guess it's your turn."}
@@ -129,6 +129,8 @@ def spoken(ws):                                 # drop the [directions]; the wor
     return out
 WORDS = {k: spoken(v) for k, v in json.load(open("raw/words.json")).items()}
 clean = lambda s: re.sub(r"[^a-z' -]", "", s.lower())
+for w in WORDS["xJ_a"]:                         # the word times that came with this recording are wrong at the end: these were measured
+    if w[1] > 10: w[1:] = {"okay": (9.02, 9.44), "on": (11.20, 11.34), "it": (11.36, 11.55)}[clean(w[0])] if w[1] < 13 else (12.95 + w[1] - 13, 13.4)
 def find(rec, text, nth):
     t = [clean(w) for w in text.split()]; ws = [clean(w[0]) for w in WORDS[rec]]
     hits = [i for i in range(len(ws) - len(t) + 1) if ws[i:i + len(t)] == t]
@@ -158,7 +160,7 @@ for n, who, rec, nth, wait, gaps, text in L:
         for g, grp in enumerate(groups):
             i = next(q for q, w in enumerate(allw) if w is grp[0][3]); j = i + len(grp) - 1
             a, b = cut(x, grp[0][1], grp[-1][2], allw[i - 1][2] - .01 if i else 0, allw[j + 1][1] - .01 if j + 1 < len(allw) else len(x) / SR)
-            segs.append((at, up(fade(x[int(a * SR):int(b * SR)], .006, .02), r))); times += [[w[0], at + max(0, w[1] - a) / r, at + max(.05, min(b, w[2]) - a) / r] for w in grp]; at += (b - a) / r
+            segs.append((at, up(fade(x[int(a * SR):int(b * SR)], .006, .02), r))) if n != 83 or g else segs.append((at, fade(np.tanh(x[int(a * SR):int(b * SR)] * db(level(x[int(11.18 * SR):int(11.57 * SR)]) - level(x[int(a * SR):int(b * SR)])) / .5) * .5, .006, .02))); times += [[w[0], at + max(0, w[1] - a) / r, at + max(.05, min(b, w[2]) - a) / r] for w in grp]; at += (b - a) / r
             if g < len(gaps): at += gaps[g]
         ln = int(at * SR); y = np.zeros(ln + int(2 * PAD * SR))
         for t0, q in segs: i = int((t0 + PAD) * SR); q = q[:len(y) - i]; y[i:i + len(q)] += q
