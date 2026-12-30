@@ -1,0 +1,87 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:A;src:url(../fonts/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0a09}
+#stage{position:absolute;inset:0;overflow:hidden}
+.shot{position:absolute;inset:0;overflow:hidden;display:none}
+.cam{position:absolute;inset:0;transform-origin:50% 48%}
+.ln{position:absolute;font-family:A;white-space:pre;line-height:1;left:0;top:0;transform-origin:0 0;font-weight:900;font-kerning:normal;word-spacing:.09em}
+.wrap{position:absolute}
+.ref{position:absolute;font:800 38px A;font-stretch:125%;letter-spacing:.02em;left:60px}
+.strike{position:absolute;height:26px;background:#ff2b17;transform-origin:0 50%}
+.im{position:absolute;inset:0;background-size:cover;display:none}
+.shade{position:absolute;inset:0}
+#grain{position:absolute;inset:-200px;opacity:.13;mix-blend-mode:overlay;pointer-events:none}
+.pill{position:absolute;left:56px;width:968px;height:118px;border-radius:60px;background:#fff;box-shadow:0 6px 28px rgba(0,0,0,.28);font:500 54px/118px A;color:#202124;padding-left:124px;white-space:pre}
+.pill svg{position:absolute;left:44px;top:34px}.pill i{display:inline-block;width:4px;height:58px;background:#202124;vertical-align:-10px;margin-left:4px}
+.tabs{position:absolute;left:66px;display:flex;gap:52px;font:600 34px A;color:#5f6368}.tabs b{color:#202124;border-bottom:6px solid #202124;padding-bottom:14px}
+.tile{position:absolute;width:474px}.tile img{width:100%;display:block;border-radius:22px}.tile p{font:600 29px/36px A;color:#202124;margin-top:12px}.tile p+p{font-weight:400;color:#5f6368;font-size:26px;margin-top:2px}
+.tag{position:absolute;left:56px;top:404px;background:#0b0a09;color:#fff;font:800 44px/76px A;padding:0 26px;white-space:pre}
+.hole{position:absolute;inset:0;background:url(../img/hole.png);background-size:cover}
+</style><div id=stage></div><div id=grain></div><script src=meta.js></script><script src=shots.js></script><script>
+const FPS=30,BEAT=.4,CAP=.686,$=(c,p)=>{const e=document.createElement('div');e.className=c;p.append(e);return e}
+const C={k:'#0b0a09',b:'#f1ebdf',r:'#ff2b17',w:'#fff'}
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-clamp(x),4)
+const stage=document.getElementById('stage'),grain=document.getElementById('grain')
+let S=[]
+function fit(el,W,H,w=900){ // choose width axis so natural shape matches the box, then absorb the remainder
+  el.style.fontWeight=w;el.style.fontSize='200px';let lo=62,hi=125
+  const asp=()=>el.offsetWidth/(200*CAP)
+  for(let i=0;i<9;i++){const m=(lo+hi)/2;el.style.fontStretch=m+'%';asp()>W/H?hi=m:lo=m}
+  return {sx:W/el.offsetWidth,sy:H/(200*CAP)}
+}
+async function init(){
+  await document.fonts.load('900 100px A');await document.fonts.load('100 100px A')
+  const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d'),d=x.createImageData(512,512);let s=7
+  for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=s%256;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+  x.putImageData(d,0,0);grain.style.backgroundImage=`url(${cv.toDataURL()})`
+  const loads=[]
+  SHOTS.forEach((q,n)=>{
+    const el=$('shot',stage),cam=$('cam',el);el.style.display='block';el.style.background=C[q.bg||'k']
+    const o={q,el,cam,end:(SHOTS[n+1]||{at:96}).at,imgs:[],lines:[],strikes:[]}
+    ;(q.imgs||[]).forEach(im=>{const e=$('im',cam);e.style.backgroundImage=`url(${im.src})`;e.style.backgroundSize=im.size||'cover';e.style.backgroundPosition=im.pos||'50% 50%';e.style.transformOrigin=im.pos||'50% 50%'
+      const p=new Image;p.src=im.src;loads.push(p.decode());o.imgs.push({im,e})})
+    if(q.build)BUILD[q.build](o,cam,loads)
+    if(q.shade)$('shade',cam).style.background=q.shade
+    const top=q.top??270,bot=q.bot??1590,X=q.x??56,W=1080-2*X,gap=q.gap??30,tot=q.lines.reduce((a,l)=>a+(l.h||1),0),U=(bot-top-gap*(q.lines.length-1))/tot
+    let y=top
+    const mk=(l,y,H)=>{const w=$('wrap',cam);w.style.cssText=`left:${X}px;top:${y}px;width:${W}px;height:${H}px;transform-origin:50% 50%`
+      const t=$('ln',w);t.textContent=l.t;t.style.color=C[l.c||q.fg||'b'];const f=fit(t,W,H);t.style.transform=`scale(${f.sx},${f.sy}) translateY(${(-(ASC-CAP))*200}px)`
+      let st=null;if(l.strike!=null){st=$('strike',w);st.style.cssText=`left:-30px;width:${W+60}px;top:${H/2-21}px;height:42px;background:${C[l.sc||'r']}`}
+      o.lines.push({l,w,t,f,H,W,st})}
+    q.lines.forEach(l=>{const H=(l.h||1)*U;mk(l,y,H);y+=H+gap})
+    ;(q.over||[]).forEach(l=>mk(l,l.top,bot-l.top))
+    if(q.ref){o.ref=$('ref',cam);o.ref.textContent=q.ref.t;o.ref.style.color=C[q.ref.c||q.fg||'b'];o.ref.style.top=(q.ref.y??bot+44)+'px'}
+    S.push(o)})
+  await Promise.all(loads);S.forEach(o=>o.el.style.display='none')
+}
+// ascent offset of cap-top inside a line-height:1 box for Archivo (asc .878, desc .21)
+const ASC=.5+(.878-.21)/2
+function render(f){
+  const b=f/FPS/BEAT+1e-4
+  let hit=0
+  for(const o of S){const on=b>=o.q.at&&b<o.end;o.el.style.display=on?'block':'none';if(!on)continue
+    const k=(b-o.q.at)/(o.end-o.q.at)
+    o.lines.forEach(({l,w,t,f:ff,H,W,st},i)=>{const at=l.at??o.q.at,a=(b-at)*BEAT*FPS,vis=b>=at&&(l.off==null||b<l.off);w.style.visibility=vis?'visible':'hidden';if(!vis)return
+      const e=out(a/5);hit=Math.max(hit,Math.exp(-a/2.6)*(l.p??1))
+      const m=l.m||'slam';let tr=''
+      if(m=='slam')tr=`scale(${1+.55*(1-e)})`
+      if(m=='left')tr=`translateX(${-900*(1-e)}px) skewX(${-14*(1-e)}deg)`
+      if(m=='right')tr=`translateX(${900*(1-e)}px) skewX(${14*(1-e)}deg)`
+      if(m=='squash')tr=`scale(1,${.08+.92*e})`
+      if(m=='rise')tr=`translateY(${60*(1-e)}px)`
+      if(m=='grow'){const g=l.g||[.5,1];tr=`scale(${g[0]+(g[1]-g[0])*k+.4*(1-e)})`}
+      w.style.transform=tr
+      if(l.fade){const q=clamp((b-l.fade[0])/(l.fade[1]-l.fade[0])),z=q*q*(3-2*q),wt=900-800*z;const n=fit(t,W,H,wt);t.style.transform=`scale(${n.sx},${n.sy}) translateY(${(-(ASC-CAP))*200}px)`}
+      if(st)st.style.transform=`rotate(${l.rot??-2}deg) scaleX(${out((b-l.strike)*BEAT*FPS/4)})`,st.style.visibility=b>=l.strike?'visible':'hidden'
+    })
+    o.imgs.forEach(({im,e})=>{const v=b>=im.at&&b<(im.off??99);e.style.display=v?'block':'none';if(!v)return
+      const a=(b-im.at)/((im.off??o.end)-im.at),z=im.z||[1.12,1.02];e.style.transform=`scale(${z[0]+(z[1]-z[0])*out(a*.6)}) `})
+    if(o.tag){const c=o.imgs.find(({im})=>b>=im.at&&b<(im.off??99));o.tag.style.display=c&&c.im.k?'block':'none';if(c&&c.im.k){const m=META[c.im.k];o.tag.textContent='SAMSON — '+m.l+(m.y?', '+m.y:'')}}
+    if(o.ref)o.ref.style.visibility=b>=o.q.ref.at?'visible':'hidden'
+    if(o.q.custom)CUSTOM[o.q.custom](o,b,k)
+    const sh=hit*(o.q.shake??22),sg=(f%2?1:-1)
+    o.cam.style.transform=`translate(${sg*sh*.7}px,${-sg*sh}px) rotate(${sg*hit*.5}deg) scale(${1+.035*k+.03*hit})`
+  }
+  const g=Math.floor(f/2);grain.style.transform=`translate(${(g*73)%190}px,${(g*131)%190}px)`
+}
+</script>
