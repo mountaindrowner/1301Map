@@ -33,7 +33,7 @@ Instructions: `reference/nope-instructions.md` (kept out of git). Everything for
 - Length is now 3:42, longer than the 3:15 in the first plan.
 - Jonah's last line was first cut from the wrong part of the recording ("On it. On it."); the times are now measured by hand in `build_audio.py`.
 - After changing timings: `build_audio.py`, `mouths.py`, `cuts.py`, then `shift.py <old cuts.json>` keeps the pictures that are still good.
-- Status: shots 77 and 83 redrawing, then `finish.py final`, then last checks and send.
+- Status: DONE and sent. `nope/out/nope-final.mp4`: 3:42.0, 1080x1920, 269 MB, -14.3 LUFS, sound in sync, no black or frozen parts. Version 1 is kept as `nope-final-v1.mp4`. Nothing is owed unless they ask for changes.
 
 ## Finished
 - Step 1: computer checked. Cloud container: Ubuntu 24.04, 4 CPU cores, 15 GB memory, 61 GB free, no graphics card.
