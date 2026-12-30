@@ -10,8 +10,8 @@ Instructions: `reference/nope-instructions.md` (kept out of git). Everything for
 - [x] 2b. Costume pictures and four test clips in `nope/checks/`. Fixes from them: Jonah now lifts his hem to run and leaves his sandals, the Worm rides the boat tip, faces stay uncovered
 - [x] 3a. All 83 shots written (`scene1.py` to `scene7.py`)
 - [x] 3b. `nope/out/nope-storyboard.mp4` (sent)
-- [ ] 4. Final pictures, one scene at a time (`nope/out/final/`), then `nope/out/nope-final.mp4`
-- [ ] 5. Final checklist
+- [x] 4. Final pictures, one scene at a time (`nope/out/final/`), then `nope/out/nope-final.mp4`
+- [x] 5. Final checklist passed. `nope/out/nope-final.mp4`: 3:13.8, 1080x1920, 232 MB, sent to the user. Nothing is owed unless they ask for changes.
 
 **How to carry on after a break:** `audio/`, `raw/` and `out/` are not in git. If they are gone, run `fetch.py` (recordings are in the ElevenLabs flow named in that file), `build_audio.py`, `mouths.py`, `makefolk.py`, `cuts.py`, then `render.py`, which skips pictures that already exist.
 
@@ -22,6 +22,7 @@ Instructions: `reference/nope-instructions.md` (kept out of git). Everything for
 - The Worm has no arms. His "muscles" only pop up when he flexes.
 - ElevenLabs' own transcribe only repeats the script, so it isn't a real check. faster-whisper (in `/opt/stt`) does that job.
 - Quiet shots 41, 42 and 64 to 66: the Worm is not hidden in them, and there are no effects.
+- Simplified: Jonah's travel sack was not built, the King's change into sackcloth is done with a cut, and the cow has no tear.
 
 ---
 
