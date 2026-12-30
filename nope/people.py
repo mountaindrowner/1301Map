@@ -165,7 +165,7 @@ class Folk:
             self.skirt = Skirt(mat("#ffffff", .85 - .42 * wet, tex=robetex(n), spec=.1 + .3 * wet), w["length"], parent=self.base); self.cl.append(self.skirt)
             z = dict(short=(.55, .60), mid=(.95, .66), long=(1.0, .68))[w["sleeve"]]; tx = mat(w["base"], .85 - .42 * wet, spec=.1 + .3 * wet); tr = mat(w["trim"], .8)
             for kk, side in ((-1, "Left"), (1, "Right")):              # sleeves: open tubes around the upper arm, wider at the end
-                o = self.a["parts"][side + " Arm"]; lathe([(.40, 1.05), (.53, 1.045), (.565, .95), (.58, .6), (z[1], 1.0 - z[0]), (z[1] - .045, 1.0 - z[0])], tx, o, 32, 6.); lathe([(z[1] - .01, 1.0 - z[0] + .10), (z[1] + .012, 1.0 - z[0] + .09), (z[1] + .014, 1.0 - z[0] + .015), (z[1] - .03, 1.0 - z[0] - .004)], tr, o, 32, 6.)
+                o = self.a["parts"][side + " Arm"]; lathe([(0, 1.065), (.40, 1.06), (.53, 1.045), (.565, .95), (.58, .6), (z[1], 1.0 - z[0]), (z[1] - .045, 1.0 - z[0])], tx, o, 32, 6.); lathe([(z[1] - .01, 1.0 - z[0] + .10), (z[1] + .012, 1.0 - z[0] + .09), (z[1] + .014, 1.0 - z[0] + .015), (z[1] - .03, 1.0 - z[0] - .004)], tr, o, 32, 6.)
                 if w["sleeve"] == "long": f = self.low[side + " Forearm"]; lathe([(.55, -.02), (.60, -.25), (.70, -.55), (.66, -.56)], tx, f, 32, 6.); lathe([(.665, -.44), (.695, -.45), (.715, -.55), (.68, -.57)], tr, f, 32, 6.)
             bm, b2 = mat(w["belt"], .7), mat(w["belt2"], .5); T_ = self.a["parts"]["Torso"]
             if w["rope"]:

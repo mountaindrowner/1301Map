@@ -174,10 +174,10 @@ def _(s):                                                              # the pla
 
 @cut("62", S[62] - .18)
 def _(s):                                                              # "I've been training my whole life." A tiny burp.
-    hill(s, city=False); w = Worm(None, scale=1.0); b = s.cue("burp"); lathe([(.50, 0), (.44, .3), (.42, .8), (.30, 1.0), (.10, 1.12), (0, 1.1)], mat("#57a83c", .55), None, 30, loc=(-1.35, 4.4, -.32)); lathe([(0, .16), (.7, .16), (1.3, 0)], mat("#8a6a3e", .95), None, 30, loc=(-1.35, 4.4, -.32)); P = Plant(scale=1.0); [ball(.07, mat("#8fd060", .7), None, (x, y, -.40 - .12 * (y - 5)), seg=8) for x, y in ((-.5, 5.8), (.7, 6.2), (.4, 5.2), (-.9, 6.1))]; pf = [noshadow(ball(.14, mat("#dff5d2", 1., emit=.75, spec=0), None, seg=12)) for _ in range(3)]
+    hill(s, city=False); w = Worm(None, scale=1.0); b = s.cue("burp"); lathe([(.50, 0), (.44, .3), (.42, .8), (.30, 1.0), (.10, 1.12), (0, 1.1)], mat("#57a83c", .55), None, 30, loc=(-1.35, 4.4, -.32)); lathe([(0, .16), (.7, .16), (1.3, 0)], mat("#8a6a3e", .95), None, 30, loc=(-1.35, 4.4, -.32)); P = Plant(scale=1.0); [ball(.07, mat("#8fd060", .7), None, (x, y, -.40 - .12 * (y - 5)), seg=8) for x, y in ((-.5, 5.8), (.7, 6.2), (.4, 5.2), (-.9, 6.1))]; pf = [noshadow(ball(.14, mat("#ffffff", 1., emit=.95, spec=0), None, seg=12)) for _ in range(3)]
     def up(t, i):
         P.set((-.8, -1.2, .05), 0, t, tip=-84, H=5., smile=1., brow=(.5, 0, 0)); hi = s.beat(62, t); bb = bump(t, b - .22, b - .06, b + .02, b + .2); w.set((.35, 5, -.38), 0, t, gx=0, gy=.15 * (t < b), nod=-4 * hi + 5 * bb, stretch=1.04 + .04 * hi - .12 * bump(t, b - .2, b - .1, b - .06, b) + .12 * boing(t, b, 1, 3, 5), smile=.35 * (1 - bb), brow=(.15 + .6 * smooth((t - b) / .08), .15 * (t < b), 0), lid=.24 * (t < b), **(s.talk(62, t) if t < b - .1 else dict(open_=.42 * bump(t, b, b + .04, b + .12, b + .22), wide=0.)))
-        for j, o in enumerate(pf): v = t - b - .04 * j; tf(o, (.35 + .1 * j + .15 * v, 5.95 + .3 * v, 1.12 + .9 * v + .12 * j), None, max(.001, (.5 + 1.5 * v) * (1 - v / .5)) if 0 < v < .5 else .001)
+        for j, o in enumerate(pf): v = t - b - .04 * j; tf(o, (-.34 - .12 * j - .9 * v, 5.75, 1.00 + .55 * v + .10 * j), None, max(.001, (.5 + 1.5 * v) * (1 - v / .5)) if 0 < v < .5 else .001)
         s.frame((0.1, 5, 1.5), 3.7 - .3 * smooth(t / s.d), 0, 4, fy=.37, fx=.5)
     s.up(up)
 
@@ -233,5 +233,5 @@ def _(s):                                                              # He want
     hill(s, "gold", sun=("#ffc886", 4.2, 26, 42)); s.folk("jonah", lambda t: dict(KNEEL, mood="neutral", las=20, ras=20, lat=20, rat=20, le=40, re=40, nod=-2), 0, 0, 180, k=.4); bs = [(bird(None, 1.2, "#fff3dc"), j) for j in range(4)]
     def up(t, i):
         u = t / s.d; s.cam.look((2.0 - .9 * u, 9.6 + 1.6 * u, 8.6 + .9 * u), (-1.0 + .3 * u, -30, .6), 0, 36)
-        for (g, fl), j in bs: fl(.6 * t + j * .3); tf(g, (12 - 3.2 * t - 2.4 * j, -40 - 2 * j, 10 + 1.2 * (j % 2) + .3 * math.sin(2 * t + j)), (0, 0, 80))
+        for (g, fl), j in bs: fl(.6 * t + j * .3); tf(g, (12 - 3.2 * t - 2.4 * j, -40 - 2 * j, 4.2 + 1.2 * (j % 2) + .3 * math.sin(2 * t + j)), (0, 0, 80))
     s.up(up)
