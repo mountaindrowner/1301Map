@@ -70,7 +70,7 @@ def throne(loc):
 
 @cut("50a", Q["king"] - .06)
 def _(s):                                                              # the King climbs down from his throne
-    s.light("day"); city_square(5); throne((0, -4.4, 0)); sz = WHO["king"]["size"]; F_ = rig.Feet(0, -2.0, 0, sz); y = lambda t: -2.0 + 2.6 * smooth(t / .95); F_.walk(lambda t: (0, y(t), 0), -.1, .95, .30, 1, .3); z = lambda t: 1.0 * (1 - smooth(t / .75))
+    s.light("day"); city_square(5); throne((0, -4.4, 0)); sz = WHO["king"]["size"]; F_ = rig.Feet(0, -2.0, 0, sz); y = lambda t: -2.0 + 2.6 * smooth(t / .95); F_.walk(lambda t: (0, y(t), 0), -.1, .95, .30, 1, .16); z = lambda t: .45 * (1 - smooth((y(t) + 1.1) / 1.2)); box((7.0, 5.2, .45), mat("#c99a5c", .9), None, (0, -3.35, .225), bev=.05); box((2.6, 5.22, .02), mat("#8f2f3c", .95), None, (0, -3.35, .455), bev=.005)
     f = s.folk("king", lambda t: dict(x=0, y=y(t), mood="sad", las=16, ras=16, lar=8, rar=8, le=26, re=26, pitch=4, nod=6, tilt=3), 0, -2.0, 0, feet=F_, k=1., plat=lambda t: M4((0, 0, z(t)))); s.worm((2.1, 1.0, 0), 16, .26, 2, gx=-.5, gy=.6, turn=-14, lid=0, brow=(.6, 0, 0)); s.up(lambda t, i: s.frame((0, y(t), 5.8 + z(t) * .6), 6.4 - .4 * t, 0, 2, fy=.35, fx=.5))
 
 
@@ -108,8 +108,8 @@ def _(s):                                                              # "That's
 
 @cut("52", S[52] - .24)
 def _(s):                                                              # the saddest moo ever
-    s.light("day"); city_square(3); c = Cow(scale=1.15); a = s.S(52); W_ = mat("#bfe6ff", .05, emit=.2, spec=1.); T = ball(.085, W_, squash=(1, 1, 1.4), seg=12)
-    def up(t, i): m = s.talk(52, t)["open_"]; u = max(0, t - a - .7); c.set((-.45, -1.1, 0), -26, t, nod=.55 - .75 * bump(t, a - .25, a + .15, a + 1.0, a + 1.5), k=.5, open_=max(m, .55 * bump(t, a, a + .1, a + .7, a + 1.0)), lid=.32, brow=(.4, -1.1, 0), gx=0, gy=.1, tilt=5 * smooth(t / .5), squash=-.05 * bump(t, a, a + .3, a + .8, a + 1.2)); tf(T, (.86, 1.0, 3.55 - .5 * u - 1.6 * u * u), None, 1 if u > 0 else .001); s.frame((0, 1, 3.3), 4.4 - .5 * smooth(t / s.d), 0, 3, fy=.37, fx=.5)
+    s.light("day"); city_square(3); c = Cow(scale=1.15); a = s.S(52); W_ = mat("#a9dcff", .05, emit=.95, spec=1.); T = ball(.10, W_, squash=(1, 1, 1.4), seg=12)
+    def up(t, i): m = s.talk(52, t)["open_"]; u = max(0, t - a - .7); c.set((-.45, -1.1, 0), -26, t, nod=.55 - .75 * bump(t, a - .25, a + .15, a + 1.0, a + 1.5), k=.5, open_=max(m, .55 * bump(t, a, a + .1, a + .7, a + 1.0)), lid=.32, brow=(.4, -1.1, 0), gx=0, gy=.1, tilt=5 * smooth(t / .5), squash=-.05 * bump(t, a, a + .3, a + .8, a + 1.2)); tf(T, (.50, 1.75, 3.30 - .25 * u - 1.9 * max(0, u - .25) ** 2), None, .001); s.frame((0, 1, 3.3), 4.4 - .5 * smooth(t / s.d), 0, 3, fy=.37, fx=.5)
     s.up(up); s.worm((-1.45, 1.9, 0), -12, .28, 2, gx=.5, gy=.6, turn=14, lid=.2, brow=(.3, -.8, 0), smile=-.4)
 
 
