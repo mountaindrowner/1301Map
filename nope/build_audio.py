@@ -46,6 +46,9 @@ L = [
  (35,"fish","fi_b",1,0.5,[],"On it!"),
  (36,"worm","wB_a",0,1.2,[.15],"Everybody says it was a whale. The Bible says a big fish."),
  (37,"fish","fi_b",0,.45,[],"Thank you."),
+ (71,"worm","xW_b",0,.95,[.18],"And down they went. Way, way down."),
+ (72,"jonah","xJ_a",0,1.15,[],"It smells like fish in here!"),
+ (73,"fish","xF_a",0,.55,[.15],"Well... that's rude."),
  (38,"worm","wB_a",0,1.0,[.12,.15],"Three days. Three nights. No snacks."),
  (39,"fish","fi_b",0,1.05,[],"Are you okay in there?"),
  (40,"jonah","jA_a",2,.40,[],"NOPE."),
@@ -55,6 +58,11 @@ L = [
  (44,"fish","fi_b",0,.35,[.25],"Oh, thank goodness. On it."),
  (45,"worm","wB_a",0,2.45,[.2],"God said it again. \"Go to Nineveh.\""),
  (46,"jonah","jA_a",0,.80,[],"On it."),
+ (74,"worm","xW_b",0,.95,[],"Nineveh was a long, long walk away."),
+ (75,"worm","xW_b",0,.45,[],"And the city was so big, it took three days just to walk through it."),
+ (76,"worm","xW_b",0,.45,[.70,.70],"So Jonah walked. And walked. And walked."),
+ (77,"jonah","xJ_a",0,1.0,[.15],"Is this... still Nineveh?"),
+ (78,"worm","xW_b",0,.35,[],"Yep."),
  (47,"jonah","jB_a",0,0.95,[],"In forty days, Nineveh will be destroyed!"),
  (48,"worm","wB_a",0,0.65,[.3,.35],"Seven words. That was the whole sermon. Your pastor could learn a thing or two."),
  (49,"worm","wB_a",0,1.15,[],"And it worked!"),
@@ -77,7 +85,12 @@ L = [
  (67,"worm","wC_a",0,2.7,[.2,.15],"So what did Jonah say? The Bible doesn't tell us. The story just stops."),
  (68,"worm","wC_a",0,.65,[.3],"So... I guess it's your turn."),
  (69,"cow","fx_moo_b",0,0.9,[],"Moo."),
- (70,"worm","wB_a",0,.45,[],"When God says go..."),
+ (70,"worm","xW_b",0,.45,[.30],"So when God says go... what are you gonna say?"),
+ (79,"storm","st_a",0,.55,[],"On it!"),
+ (80,"fish","xF_a",0,0,[],"On it!"),
+ (81,"plant","pl_a",0,0,[],"On it!"),
+ (82,"worm","wB_a",0,0,[],"ON IT!"),
+ (83,"jonah","xJ_a",0,1.15,[.12],"Okay. On it."),
 ]
 # what the captions show where the script has other punctuation than the recording needed
 SHOW = {46: "...On it.", 65: "\"Jonah, you're this sad about a plant. Shouldn't I care about all those people?\"", 68: "So I guess it's your turn."}
@@ -125,7 +138,13 @@ def cut(x, a, b, lo, hi):                       # trim to the actual sound, neve
     a, b = max(lo, a - .10), min(hi, b + .20); s = x[int(a * SR):int(b * SR)]; k = 240; e = np.sqrt(np.convolve(s ** 2, np.ones(k) / k, "same")); e = e > e.max() * .025
     i, j = np.argmax(e), len(s) - np.argmax(e[::-1]); i = max(0, i - int(.02 * SR)); j = min(len(s), j + int(.04 * SR)); return i / SR + a, j / SR + a
 PAD = .3; lines, t = [], 0.
+TOGETHER = {80: .05, 81: .02, 82: .0}                                                      # these start with line 79
+ADDED = {71: 38, 74: 47}; t0_ = {}                                                         # parts added later: each takes a whole number of pictures, so the pictures after it can stay
 for n, who, rec, nth, wait, gaps, text in L:
+    if n in ADDED: t0_[ADDED[n]] = t
+    if n in t0_: t = t0_[n] + int(np.ceil((t - t0_[n]) * 24 - 1e-6)) / 24
+    if n in TOGETHER: t = next(l for l in lines if l["n"] == 79)["start"] + TOGETHER[n]
+    if n == 83: t = max(l["end"] for l in lines)
     r = WORM if who == "worm" else 1.0; x = raw(rec); t += wait; show = SHOW.get(n, text)
     if who == "cow":
         a, b = cut(x, 0, len(x) / SR, 0, len(x) / SR); y = fade(x[int(a * SR):int(b * SR)], .01, .08)[:int(1.5 * SR)]; y = fade(y, .01, .25); y = np.r_[np.zeros(int(PAD * SR)), y, np.zeros(int(PAD * SR))]; ln = len(y) - int(2 * PAD * SR); words = [["Moo.", t, t + ln / SR]]
@@ -153,10 +172,13 @@ for n, who, rec, nth, wait, gaps, text in L:
         d = int(.21 * SR); z = np.r_[y, np.zeros(5 * d)]
         for q in range(1, 5): lp = np.convolve(y, np.ones(9 + 10 * q) / (9 + 10 * q), "same"); z[q * d:q * d + len(y)] += lp * .42 ** q
         y = z
+    if n == 72:                                 # through the side of a fish
+        F = np.fft.rfft(y); f = np.fft.rfftfreq(len(y), 1 / SR); y = np.fft.irfft(F / (1 + (f / 900) ** 4), len(y)); y *= db(-19 - level(y))
+    if n in (79, 80, 81): y *= db(-3)
     name = f"line_{n:02d}_{who}"; sf.write(f"lines/{name}.wav", y, SR)
     lines.append(dict(n=n, who=who, name=name, start=t, end=t + ln / SR, text=show, words=[[w, round(a, 3), round(b, 3)] for w, a, b in words], x=y)); t += ln / SR
 S = {l["n"]: l["start"] for l in lines}; E = {l["n"]: l["end"] for l in lines}; WD = {l["n"]: l["words"] for l in lines}
-TOTAL = round((E[70] + .02) * 24) / 24; N = int(round(TOTAL * SR))
+TOTAL = round((E[83] + 1.45) * 24) / 24; N = int(round(TOTAL * SR))
 vo = np.zeros(N + SR)
 for l in lines: i = int((l["start"] - PAD) * SR); a = max(0, -i); q = l["x"][a:]; i = max(0, i); q = q[:len(vo) - i]; vo[i:i + len(q)] += q
 vo = vo[:N]
@@ -243,7 +265,24 @@ C["tip"] = C["chomp"][2] + .55; put(lib(wh[0]), C["tip"] + .5, -20, .45); C["dow
 def burp(): t_ = np.arange(int(.2 * SR)) / SR; f = 210 + 60 * np.sin(2 * np.pi * 27 * t_) + 160 * t_; return fade(np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * t_ / .2) ** .6, .01, .04)
 C["burp"] = E[62] + .22; put(burp(), C["burp"], -20, 1.5)
 C["kneel2"] = S[63] - .1; put(lib("hit_soft_1"), S[63] + .02, -16)
-C["eyebrow"] = WD[70][1][1]
+C["eyebrow"] = WD[70][5][1]
+# ---- under the sea
+def bub(f0, d=.09): t_ = np.arange(int(d * SR)) / SR; return fade(np.sin(2 * np.pi * (f0 * t_ + f0 * 4 * t_ ** 2)) * np.exp(-22 * t_), .003, .02)
+C["dive"] = S[71] - .30; at_hit("fx_splash_a", C["dive"] + .05, -12, r=.8); rb = np.random.default_rng(3)
+for q in np.arange(C["dive"] + .3, S[38] - .5, .17): put(bub(rb.uniform(260, 780), rb.uniform(.06, .13)), q + rb.uniform(-.06, .06), rb.uniform(-33, -25))
+for q in range(9): put(bub(300 + 60 * q), C["dive"] + .15 + .05 * q, -21)
+C["knock"] = S[72] - .55
+for q in range(3): put(lib("hit_soft_0"), C["knock"] + .15 * q, -18, .6)
+# ---- the long walk
+C["walk0"] = S[74] - .35; C["gate"] = S[75] - .16; C["days"] = [WD[76][0][1] - .14, WD[76][3][1] - .14, WD[76][5][1] - .14]; C["stopwalk"] = S[77] - .62
+for q in range(int((C["gate"] - C["walk0"]) / .34)): put(lib(f"step_grass_{q % 5}"), C["walk0"] + .34 * q + .1, -25, 1.1)
+for d_, (a, b, k, v) in enumerate(((C["days"][0], C["days"][1], .26, -21), (C["days"][1], C["days"][2], .36, -20), (C["days"][2], C["stopwalk"], .52, -18))):
+    for q in np.arange(a + .06, b - .05, k): put(lib(f"step_tile_{int(q * 7) % 3}"), q, v, 1. - .12 * d_)
+    put(lib(wh[d_]), a - .08, -23, 1.3)
+C["giggle2"] = C["days"][1] + .35; at_hit("fx_baby_a", C["giggle2"], -20, dur=.8)
+# ---- everybody
+for n in (79,): put(BIG, S[n] - LEAD, -8)
+put(DING, WD[83][1][1] - LEAD, -11); C["turn"] = E[79] + .45
 # ---- music
 bed = np.zeros((N, 2)); M = {k: ld(f"raw/music_{k}.mp3", 2) for k in ("fun", "storm", "soft") if os.path.exists(f"raw/music_{k}.mp3")}
 if "fun" not in M: print("NOTE: main song not here yet, using the old one"); M["fun"] = ld("../even-if/raw/music_fun.mp3", 2)
@@ -263,13 +302,14 @@ lay("fun", S[51] - .1, C["stop2"], FUN - 1, .1, .03, 40)
 lay("fun", S[56] - .1, S[60] + .3, FUN - 1, .1, .08, 78)
 lay("storm", C["train"] - .1, C["chomp"][0] - .05, FUN, .02, .05, 6)
 lay("soft", S[64] - .5, S[67] - .15, FUN + .5, 1.0, 1.4, 12)
-lay("fun", TOTAL - lead, TOTAL, FUN, .3, .001, F0 - lead)
+lay("fun", TOTAL - lead, TOTAL, FUN, .3, 1.3, F0 - lead)
+a, b = int((S[71] - .2) * SR), int((S[38] - .16) * SR); p_ = SR // 2; q = bed[a - p_:b + p_]; F = np.fft.rfft(q, axis=0); f = np.fft.rfftfreq(len(q), 1 / SR)[:, None]; q = np.fft.irfft(F / (1 + (f / 700) ** 2), len(q), axis=0) * 1.25; e = np.clip(np.minimum(np.arange(b - a), np.arange(b - a)[::-1]) / (.12 * SR), 0, 1)[:, None]; bed[a:b] = bed[a:b] * (1 - e) + q[p_:p_ + b - a] * e      # the song sounds under water too
 k = int(.15 * SR); e = np.convolve(np.abs(vo), np.ones(k) / k, "same"); bed *= (1 - .40 * np.clip(e / .035, 0, 1))[:, None]
 amb = np.zeros(N)
 def air(x, t0, t1, lev, f=.25):
     n = int((t1 - t0) * SR); s = np.tile(x, 1 + n // len(x))[:n]; s = fade(s / np.sqrt((s ** 2).mean()) * db(lev), f, f); i = int(t0 * SR); amb[i:i + n] += s[:N - i]
 air(raw("fx_calm"), S[14] - 1.0, C["boom"], -43); air(raw("fx_storm"), C["boom"], C["splash"] + .15, -37, .06); air(raw("fx_calm"), C["sun"], S[36], -41)
-air(raw("fx_belly"), S[38] - .2, S[43] - .1, -40); air(raw("fx_calm"), C["spit"] + .4, S[47] - .5, -42); air(raw("fx_crowd"), S[47] - .4, S[50] - 1.2, -46); air(raw("fx_crowd"), S[53], S[55] - .3, -45)
+air(raw("fx_belly"), S[71] - .1, S[38] - .2, -38); air(raw("fx_belly"), S[38] - .2, S[43] - .1, -40); air(raw("fx_calm"), C["spit"] + .4, S[75] - .1, -42); air(raw("fx_crowd"), S[75] - .2, S[50] - 1.2, -46); air(raw("fx_crowd"), S[53], S[55] - .3, -45)
 mix = (vo + fx + amb)[:, None] + bed
 for nm, x in (("vo", vo), ("bed", bed), ("fx", fx), ("amb", amb)): sf.write(f"audio/{nm}.wav", x, SR)
 sf.write("audio/mix_raw.wav", mix, SR, subtype="FLOAT")

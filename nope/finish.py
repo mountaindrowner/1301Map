@@ -23,6 +23,7 @@ def caps():
     """One to three words at a time, following the voice."""
     out = []
     for l in TM["lines"]:
+        if l["n"] in (79, 80, 81): continue                    # said together with line 82: one caption is enough
         ws, k = l["words"], 0
         while k < len(ws):
             w = ws[k][0]; two = " ".join(clean(q[0]).lower().strip(".!") for q in ws[k:k + 2])
